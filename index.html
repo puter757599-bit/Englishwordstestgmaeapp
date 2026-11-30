@@ -49,7 +49,7 @@
       font-size: 24px;
     }
     .app-title { font-weight: 700; font-size: 16px; letter-spacing: 0.5px; }
-    .user-sub { font-size: 12px; opacity: 0.95; margin-top: 2px; display: flex; align-items: center; gap: 4px; }
+    .user-sub { font-size: 12px; opacity: 0.95; margin-top: 2px; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
     .edit-tag {
       background: rgba(255,255,255,0.22);
       padding: 1px 6px;
@@ -252,13 +252,28 @@
     .avatar-card {
       border: 1.5px solid var(--border);
       border-radius: 14px;
-      padding: 12px;
+      padding: 14px 10px;
       text-align: center;
       background: #FAF8F5;
       cursor: pointer;
     }
     .avatar-card.unlocked { background: #fff; border-color: var(--sage); }
     .avatar-card.selected { border: 2.5px solid var(--primary); background: #F0F5F7; }
+    .avatar-en {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--text);
+      margin-top: 6px;
+      line-height: 1.25;
+    }
+    .avatar-zh {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+      margin-top: 2px;
+      margin-bottom: 6px;
+      line-height: 1.2;
+    }
     .rank-row {
       display: flex; align-items: center; justify-content: space-between;
       padding: 10px 12px;
@@ -282,7 +297,7 @@
       <div>
         <div class="app-title">☀️ 單字聽寫小達人</div>
         <div class="user-sub">
-          <span id="hdrName">YUNA</span> ・ <span id="hdrAvatarName">可愛的五色鳥</span>
+          <span id="hdrName">YUNA</span> ・ <span id="hdrAvatarName">An Egg (一顆雞蛋)</span>
           <span class="edit-tag">✏️ 改暱稱</span>
         </div>
       </div>
@@ -298,13 +313,11 @@
     <!-- 分頁 1：聽寫闖關 -->
     <section id="tab-quiz" class="tab-page active">
       <div class="card">
-        <!-- 暱稱登入列 -->
         <div class="login-bar">
           <input type="text" id="nicknameInput" placeholder="輸入你的暱稱..." maxlength="15" />
           <button class="btn btn-sage btn-sm" onclick="loginWithNickname()">登入</button>
         </div>
 
-        <!-- 學段與出題模式下拉選單 -->
         <div class="controls-row">
           <select id="gradeSelect" onchange="onGradeSelectChange()">
             <option value="elementary">📘 國小 (每日10字)</option>
@@ -319,7 +332,6 @@
           </select>
         </div>
 
-        <!-- 初級 / 中級 / 高級等級切換 -->
         <div class="diff-grid">
           <button class="diff-btn active" id="diff-easy" onclick="setDiff('easy')">
             🌱 初級
@@ -335,7 +347,6 @@
           </button>
         </div>
 
-        <!-- 闖關作答區 -->
         <div id="quizPlayArea">
           <div class="word-box">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
@@ -350,7 +361,6 @@
             </div>
           </div>
 
-          <!-- 音節積木拼圖互動區 -->
           <div id="puzzleArea" style="display:none;">
             <div class="syllable-slot-area" id="puzzleSlots" onclick="clearPuzzleSelection()"></div>
             <div class="syllable-pool" id="puzzlePool"></div>
@@ -359,7 +369,6 @@
             </div>
           </div>
 
-          <!-- 文字輸入區（克漏字 / 全真聽寫） -->
           <div id="textInputArea">
             <input type="text" id="spellInput" class="spell-input" placeholder="請輸入英文單字..." autocomplete="off" autocapitalize="none" spellcheck="false" onkeydown="if(event.key==='Enter') checkAnswer()" />
           </div>
@@ -372,7 +381,6 @@
           </div>
         </div>
 
-        <!-- 當天 10 題完成提示卡片 -->
         <div id="roundCompleteArea" class="complete-banner" style="display:none;">
           <div class="complete-title">🎉 恭喜完成當天 10 題挑戰！</div>
           <div class="complete-sub">
@@ -469,16 +477,16 @@
     const DAY_MS = 24 * 60 * 60 * 1000;
 
     const AVATARS = [
-      { id: 'egg', icon: '🥚', name: '一顆雞蛋', cost: 0 },
-      { id: 'bird', icon: '🐦', name: '可愛的五色鳥', cost: 2000 },
-      { id: 'cat', icon: '🐈', name: '三花貓', cost: 5000 },
-      { id: 'shiba', icon: '🐕', name: '柴犬', cost: 8000 },
-      { id: 'penguin', icon: '🐧', name: '企鵝', cost: 10000 },
-      { id: 'polar', icon: '🐻‍❄️', name: '北極熊', cost: 12000 },
-      { id: 'giraffe', icon: '🦒', name: '長頸鹿', cost: 13000 },
-      { id: 'whale', icon: '🐋', name: '白鯨', cost: 14000 },
-      { id: 'elephant', icon: '🐘', name: '大象', cost: 15000 },
-      { id: 'lion', icon: '🦁', name: '獅子王', cost: 18000 }
+      { id: 'egg', icon: '🥚', en: 'An Egg', zh: '一顆雞蛋', cost: 0 },
+      { id: 'bird', icon: '🐦', en: 'Cute Taiwan Barbet', zh: '可愛的五色鳥', cost: 2000 },
+      { id: 'cat', icon: '🐈', en: 'Calico Cat', zh: '三花貓', cost: 5000 },
+      { id: 'shiba', icon: '🐕', en: 'Shiba Inu', zh: '柴犬', cost: 8000 },
+      { id: 'penguin', icon: '🐧', en: 'Penguin', zh: '企鵝', cost: 10000 },
+      { id: 'polar', icon: '🐻‍❄️', en: 'Polar Bear', zh: '北極熊', cost: 12000 },
+      { id: 'giraffe', icon: '🦒', en: 'Giraffe', zh: '長頸鹿', cost: 13000 },
+      { id: 'whale', icon: '🐋', en: 'Beluga Whale', zh: '白鯨', cost: 14000 },
+      { id: 'elephant', icon: '🐘', en: 'Elephant', zh: '大象', cost: 15000 },
+      { id: 'lion', icon: '🦁', en: 'Lion King', zh: '獅子王', cost: 18000 }
     ];
 
     const FALLBACK_WORDS = {
@@ -565,7 +573,7 @@
 
       document.getElementById('hdrAvatar').textContent = av.icon;
       document.getElementById('hdrName').textContent = state.nickname || '訪客同學';
-      document.getElementById('hdrAvatarName').textContent = av.name;
+      document.getElementById('hdrAvatarName').textContent = `${av.en} (${av.zh})`;
       document.getElementById('pillPoints').textContent = state.points.toLocaleString();
       document.getElementById('pillStreak').textContent = state.streak;
       document.getElementById('pillProgress').textContent = `${Math.min(currentIdx, sessionQueue.length)}/${sessionQueue.length || 10}`;
@@ -652,12 +660,10 @@
       if (state.mode === 'cloze_dictation') return 'cloze_dictation';
       if (state.mode === 'full_dictation') return 'full_dictation';
       if (state.mode === 'progressive_3') {
-        // 三階段漸進闖關：1-3 題音節拼圖、4-7 題聽寫克漏字、8-10 題全真聽寫
         if (qIndex < 3) return 'syllable_puzzle';
         if (qIndex < 7) return 'cloze_dictation';
         return 'full_dictation';
       }
-      // 預設：依挑戰等級出題（初級：音節拼圖・35s；中級：克漏字・25s；高級：純聽寫・18s）
       if (state.difficulty === 'easy') return 'syllable_puzzle';
       if (state.difficulty === 'medium') return 'cloze_dictation';
       return 'full_dictation';
@@ -938,7 +944,8 @@
         return `
           <div class="avatar-card ${unlocked ? 'unlocked' : ''} ${selected ? 'selected' : ''}" onclick="${unlocked ? `selectAvatar('${av.id}')` : ''}">
             <div style="font-size:38px;">${av.icon}</div>
-            <div style="font-weight:700; margin:4px 0;">${av.name}</div>
+            <div class="avatar-en">${av.en}</div>
+            <div class="avatar-zh">${av.zh}</div>
             <div style="font-size:12px; color:${unlocked ? '#2E5A32' : '#888'};">
               ${selected ? '✨ 目前使用中' : unlocked ? '✅ 已解鎖（點擊更換）' : `🔒 需 ${av.cost.toLocaleString()} 分`}
             </div>
@@ -999,7 +1006,7 @@
             action: 'submitScore',
             nickname: state.nickname || '訪客同學',
             avatarIcon: av.icon,
-            avatarName: av.name,
+            avatarName: `${av.en} (${av.zh})`,
             grade: state.grade === 'elementary' ? '國小' : '國中',
             difficulty: state.difficulty,
             score: state.points,
