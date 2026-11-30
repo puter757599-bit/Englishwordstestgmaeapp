@@ -663,7 +663,6 @@
       border: 1px solid var(--border);
     }
 
-    /* 單字加油區樣式 */
     .zone-summary-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -948,7 +947,7 @@
               <option value="junior">📗 國中（每日10字）</option>
               <option value="custom">✏️ 自訂單字庫</option>
             </select>
-            <select id="mode-select" onchange="loadDailyQueue(false)">
+            <select id="mode-select" onchange="restartCurrentMode()">
               <option value="auto">🎯 依挑戰等級出題</option>
               <option value="progressive">🚀 三階段漸進闖關</option>
               <option value="syllable">🧩 音節積木拼圖</option>
@@ -1500,23 +1499,31 @@
     let difficulty = "easy";
     let progressMap = JSON.parse(localStorage.getItem("app_word_schedule_v1") || "{}");
 
-    // 跨日持久化記錄每天已抽過的單字，避免同一天重開網頁或加碼挑戰重複出現
-    let dailyHistoryMap = JSON.parse(localStorage.getItem("app_daily_seen_words_v1") || "{}");
-    function getSeenSetForToday(scope) {
-      const key = `${scope}:${getTodayDay()}`;
-      if (!Array.isArray(dailyHistoryMap[key])) {
-        // 清除過期天數的舊紀錄，保持 localStorage 輕量
-        Object.keys(dailyHistoryMap).forEach(k => {
-          if (!k.endsWith(`:${getTodayDay()}`)) delete dailyHistoryMap[k];
-        });
-        dailyHistoryMap[key] = [];
-      }
-      return new Set(dailyHistoryMap[key]);
+    // 每日已選題庫快取：儲存「當天固定抽出的 10 個單字」與「當天所有已出現過的單字」
+    let dailySessionStore = JSON.parse(localStorage.getItem("app_daily_session_v2") || "{}");
+
+    function getSessionKey(scope) {
+      return `${scope}:${getTodayDay()}`;
     }
-    function saveSeenSetForToday(scope, seenSet) {
-      const key = `${scope}:${getTodayDay()}`;
-      dailyHistoryMap[key] = Array.from(seenSet);
-      localStorage.setItem("app_daily_seen_words_v1", JSON.stringify(dailyHistoryMap));
+
+    function getTodaySession(scope) {
+      const key = getSessionKey(scope);
+      if (!dailySessionStore[key]) {
+        // 清理過期日期的舊資料
+        Object.keys(dailySessionStore).forEach(k => {
+          if (!k.endsWith(`:${getTodayDay()}`)) delete dailySessionStore[k];
+        });
+        dailySessionStore[key] = {
+          seenWords: [],       // 今天所有已出現過的單字（跨輪次、重整網頁、切換難度皆累計）
+          activeBatch: [],     // 目前這一輪的 10 個單字完整列表（未答完重整可接續，不會換題）
+          completedWords: []   // 目前這一輪已經答完的單字
+        };
+      }
+      return dailySessionStore[key];
+    }
+
+    function saveTodaySession() {
+      localStorage.setItem("app_daily_session_v2", JSON.stringify(dailySessionStore));
     }
 
     let bonusRoundCount = 0;
@@ -1579,6 +1586,19 @@
       }, 1000);
     }
 
+    function markWordCompletedToday(word) {
+      if (isReEncourageDrillMode) return;
+      const sess = getTodaySession(activeScope);
+      const wl = String(word || "").toLowerCase();
+      if (!sess.completedWords.includes(wl)) {
+        sess.completedWords.push(wl);
+      }
+      if (!sess.seenWords.includes(wl)) {
+        sess.seenWords.push(wl);
+      }
+      saveTodaySession();
+    }
+
     function moveWordToReEncourageZone(wordObj) {
       const rec = getRecord(activeScope, wordObj.word);
       const today = getTodayDay();
@@ -1607,6 +1627,7 @@
       if (currentWrongCount >= 3) {
         roundOver = true;
         dailyFinished++;
+        markWordCompletedToday(current.word);
         updateHeader();
         document.getElementById("error-heading").textContent =
           `⏱️ 時間到且累計錯 ${currentWrongCount} 次，已收入「💪 單字加油區」進行 3 天循環測試：`;
@@ -1720,11 +1741,24 @@
       }).join("");
     }
 
+    // 切換難度（簡單/中等/困難）只更新目前題目的作答方式與計時，不會重抽新的 10 題造成重複
     function setDifficulty(level, el) {
       difficulty = level;
       document.querySelectorAll(".diff-tab").forEach(b => b.classList.remove("active"));
       if (el) el.classList.add("active");
-      loadDailyQueue(false);
+      if (current && !roundOver) {
+        renderCurrentQuestionUI();
+      } else if (!current && dailyQueue.length === 0) {
+        loadDailyQueue(false);
+      }
+    }
+
+    function restartCurrentMode() {
+      if (current && !roundOver) {
+        renderCurrentQuestionUI();
+      } else {
+        loadDailyQueue(false);
+      }
     }
 
     function saveProgress() {
@@ -1974,18 +2008,19 @@
       return BANKS.elem.length > 0 ? BANKS.elem : FALLBACK_ELEM;
     }
 
-    function filterPoolByDifficulty(pool) {
-      if (pool.length <= 15) return pool;
-      if (difficulty === "easy") {
-        const sub = pool.filter(w => w.word.length <= 6);
-        return sub.length >= 10 ? sub : pool;
-      }
-      if (difficulty === "medium") {
-        const sub = pool.filter(w => w.word.length >= 6 && w.word.length <= 9);
-        return sub.length >= 10 ? sub : pool;
-      }
-      const sub = pool.filter(w => w.word.length >= 8);
-      return sub.length >= 10 ? sub : pool;
+    // 去除字庫本身的重複單字（以小寫單字為唯一鍵）
+    function getUniqueBankList(scopeOverride) {
+      const raw = getActiveBankList(scopeOverride);
+      const seen = new Set();
+      const unique = [];
+      raw.forEach(item => {
+        const wl = String(item.word || "").trim().toLowerCase();
+        if (wl && !seen.has(wl)) {
+          seen.add(wl);
+          unique.push(item);
+        }
+      });
+      return unique;
     }
 
     function shuffleArray(arr) {
@@ -1997,7 +2032,7 @@
       return copy;
     }
 
-    function loadDailyQueue(isExtraRound = false) {
+    function loadDailyQueue(isExtraRound = false, forceNewBatch = false) {
       stopTimer();
       isReEncourageDrillMode = false;
       document.getElementById("re-drill-banner").style.display = "none";
@@ -2009,20 +2044,53 @@
         totalScore = 0;
       }
 
-      const fullBank = getActiveBankList();
-      const bank = filterPoolByDifficulty(fullBank);
+      const uniqueBank = getUniqueBankList();
       const today = getTodayDay();
-      let seenToday = getSeenSetForToday(activeScope);
+      const sess = getTodaySession(activeScope);
 
-      const pickUniqueCandidates = (sourcePool) => {
+      // 建立單字快速對照表
+      const wordMap = {};
+      uniqueBank.forEach(it => {
+        wordMap[it.word.toLowerCase()] = it;
+      });
+
+      // 若不是按「繼續挑戰」，且今天已經有抽出過一輪尚未全部完成的單字，直接接續同一輪（不會重新抽題重複）
+      if (!isExtraRound && !forceNewBatch && Array.isArray(sess.activeBatch) && sess.activeBatch.length > 0) {
+        const validBatchItems = sess.activeBatch
+          .map(w => wordMap[w])
+          .filter(Boolean);
+
+        const remainingItems = validBatchItems.filter(
+          it => !sess.completedWords.includes(it.word.toLowerCase())
+        );
+
+        if (remainingItems.length > 0) {
+          dailyQueue = remainingItems.map(it => ({
+            ...it,
+            scope: activeScope,
+            rec: getRecord(activeScope, it.word)
+          }));
+          dailyTotal = validBatchItems.length;
+          dailyFinished = validBatchItems.length - remainingItems.length;
+          updateBoostBadge();
+          updateHeader();
+          nextCard();
+          return;
+        }
+      }
+
+      // 需要抽出全新一輪 10 個不重複單字
+      let seenTodaySet = new Set(sess.seenWords || []);
+
+      const pickFreshBatch = () => {
         const dueRe = [];
         const dueMaster = [];
         const freshNew = [];
         const waitingPool = [];
 
-        sourcePool.forEach(item => {
-          const wLower = item.word.toLowerCase();
-          if (seenToday.has(wLower)) return;
+        uniqueBank.forEach(item => {
+          const wl = item.word.toLowerCase();
+          if (seenTodaySet.has(wl)) return;
           const rec = getRecord(activeScope, item.word);
 
           // 已確認精熟（重複3次通過）的單字不再出現
@@ -2040,55 +2108,45 @@
           }
         });
 
-        const result = [];
-        const usedInBatch = new Set();
-        const addUnique = (list) => {
+        const picked = [];
+        const pickedKeys = new Set();
+        const addFromList = (list) => {
           for (const it of shuffleArray(list)) {
-            if (result.length >= 10) break;
+            if (picked.length >= 10) break;
             const wl = it.word.toLowerCase();
-            if (!usedInBatch.has(wl) && !seenToday.has(wl)) {
-              usedInBatch.add(wl);
-              result.push(it);
+            if (!pickedKeys.has(wl) && !seenTodaySet.has(wl)) {
+              pickedKeys.add(wl);
+              picked.push(it);
             }
           }
         };
 
-        // 依序優先選取：到期加油區 -> 到期精熟區 -> 尚未學過的新字 -> 尚未到期的複習字
-        addUnique(dueRe);
-        addUnique(dueMaster);
-        addUnique(freshNew);
-        addUnique(waitingPool);
-        return result;
+        // 依優先順序挑選：今日到期加油區 -> 今日到期精熟區 -> 尚未學過的新字 -> 尚未到期的複習字
+        addFromList(dueRe);
+        addFromList(dueMaster);
+        addFromList(freshNew);
+        addFromList(waitingPool);
+        return picked;
       };
 
-      // 1. 先從目前難度池挑選今天還沒出現過的 10 個不重複單字
-      let chosen = pickUniqueCandidates(bank);
+      let chosen = pickFreshBatch();
 
-      // 2. 若該難度池今天未選過的字不足 10 個，從整個學段字庫中補齊今天沒考過的新字
-      if (chosen.length < 10 && bank.length < fullBank.length) {
-        const extraFromFull = pickUniqueCandidates(fullBank);
-        for (const it of extraFromFull) {
-          if (chosen.length >= 10) break;
-          const wl = it.word.toLowerCase();
-          if (!chosen.some(c => c.word.toLowerCase() === wl)) {
-            chosen.push(it);
-          }
-        }
-      }
-
-      // 3. 若整本字庫（未畢業單字）在今天已經全部輪完一輪，才重置今日已選紀錄並重新洗牌
-      const availableUngraduated = fullBank.filter(
+      // 只有當整本字庫（未畢業單字）今天全部都輪完過一輪（剩下 0 個未考單字），才清空今日紀錄重新開始新循環
+      const ungraduatedAll = uniqueBank.filter(
         it => getRecord(activeScope, it.word).zone !== "graduated"
       );
-      if (chosen.length === 0 && availableUngraduated.length > 0) {
-        seenToday = new Set();
-        saveSeenSetForToday(activeScope, seenToday);
-        chosen = pickUniqueCandidates(fullBank);
+      if (chosen.length === 0 && ungraduatedAll.length > 0) {
+        seenTodaySet = new Set();
+        sess.seenWords = [];
+        chosen = pickFreshBatch();
       }
 
-      // 將本輪選出的單字寫入今日已選清單（持久化儲存，整天絕不重複選取）
-      chosen.forEach(c => seenToday.add(c.word.toLowerCase()));
-      saveSeenSetForToday(activeScope, seenToday);
+      // 儲存本輪 10 題清單，並將這 10 個單字永久登錄進今日已出現清單
+      sess.activeBatch = chosen.map(c => c.word.toLowerCase());
+      sess.completedWords = [];
+      chosen.forEach(c => seenTodaySet.add(c.word.toLowerCase()));
+      sess.seenWords = Array.from(seenTodaySet);
+      saveTodaySession();
 
       dailyQueue = chosen;
       dailyTotal = dailyQueue.length;
@@ -2106,7 +2164,7 @@
       }
       bonusRoundCount++;
       launchConfetti(40);
-      loadDailyQueue(true);
+      loadDailyQueue(true, true);
     }
 
     function showDailyCompleteBanner() {
@@ -2128,24 +2186,14 @@
         document.getElementById("daily-complete-summary").textContent =
           `已完成${roundText}挑戰，本輪獲得 ${totalScore.toLocaleString()} 分！想繼續挑戰嗎？`;
         document.getElementById("continue-challenge-btn").textContent =
-          `🚀 繼續挑戰（再練 ${Math.min(10, Math.max(1, getActiveBankList().length))} 題）`;
+          `🚀 繼續挑戰（再練 ${Math.min(10, Math.max(1, getUniqueBankList().length))} 題不重複單字）`;
       }
       box.style.display = "block";
       updateHeader();
     }
 
-    function nextCard() {
-      roundOver = false;
-      currentWrongCount = 0;
-      document.getElementById("praise-box").style.display = "none";
-      document.getElementById("error-box").style.display = "none";
-
-      if (dailyQueue.length === 0) {
-        showDailyCompleteBanner();
-        return;
-      }
-
-      current = dailyQueue.shift();
+    function renderCurrentQuestionUI() {
+      if (!current) return;
       const rec = getRecord(activeScope, current.word);
       current.rec = rec;
 
@@ -2162,7 +2210,7 @@
         phoneticEl.textContent = current.phonetic || "";
       }
 
-      document.getElementById("err-counter").textContent = "錯：0 次";
+      document.getElementById("err-counter").textContent = `錯：${currentWrongCount} 次`;
       picVisible = (difficulty === "easy");
       updateVisualPicDisplay();
 
@@ -2224,6 +2272,21 @@
 
       updateHeader();
       startTimer();
+    }
+
+    function nextCard() {
+      roundOver = false;
+      currentWrongCount = 0;
+      document.getElementById("praise-box").style.display = "none";
+      document.getElementById("error-box").style.display = "none";
+
+      if (dailyQueue.length === 0) {
+        showDailyCompleteBanner();
+        return;
+      }
+
+      current = dailyQueue.shift();
+      renderCurrentQuestionUI();
     }
 
     function applyEqualColumns(el, count) {
@@ -2330,6 +2393,7 @@
       roundOver = true;
       stopTimer();
       dailyFinished++;
+      markWordCompletedToday(current.word);
       combo++;
       if (combo > maxCombo) {
         maxCombo = combo;
@@ -2385,6 +2449,7 @@
         roundOver = true;
         stopTimer();
         dailyFinished++;
+        markWordCompletedToday(current.word);
         updateHeader();
         document.getElementById("error-heading").textContent =
           `已錯 ${currentWrongCount} 次，單字已收入「💪 單字加油區」進行 3 天循環測試：`;
@@ -2519,7 +2584,7 @@
           localStorage.setItem(targetScope === "junior" ? "app_sheet_junior_bank" : "app_sheet_elem_bank", JSON.stringify(res.words));
           statusEl.textContent = `✅ 已從「${res.sheetName || "字庫"}」載入 ${res.words.length} 個單字！`;
           switchTab("practice", document.querySelectorAll(".nav-item")[0]);
-          loadDailyQueue(false);
+          loadDailyQueue(false, true);
         })
         .catch(err => {
           statusEl.textContent = "⚠️ " + (err && err.message ? err.message : err) + "（目前使用內建／本機字庫）";
@@ -2559,7 +2624,7 @@
       activeScope = "custom";
       document.getElementById("grade-select").value = "custom";
       switchTab("practice", document.querySelectorAll(".nav-item")[0]);
-      loadDailyQueue(false);
+      loadDailyQueue(false, true);
     }
 
     document.addEventListener("keydown", e => {
@@ -2584,7 +2649,7 @@
       ensureNicknameProfile(currentNickname);
     }
     buildKeyboard();
-    loadDailyQueue(false);
+    loadDailyQueue(false, false);
     updateBoostBadge();
     renderAvatarShop();
     refreshCloudLeaderboard();
