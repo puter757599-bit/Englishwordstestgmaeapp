@@ -2482,8 +2482,7 @@
     function loadCustomTextarea() {
       const box = document.getElementById("custom-words-input");
       if (!box || BANKS.custom.length === 0) return;
-      box.value = BANKS.custom.map(w => `${w.word}, ${w.meaning}`).join("
-");
+      box.value = BANKS.custom.map(w => `${w.word}, ${w.meaning}`).join("\n");
     }
 
     function saveCustomWords() {
