@@ -1499,7 +1499,26 @@
     let activeScope = "elem";
     let difficulty = "easy";
     let progressMap = JSON.parse(localStorage.getItem("app_word_schedule_v1") || "{}");
-    let usedTodayWords = new Set();
+
+    // 跨日持久化記錄每天已抽過的單字，避免同一天重開網頁或加碼挑戰重複出現
+    let dailyHistoryMap = JSON.parse(localStorage.getItem("app_daily_seen_words_v1") || "{}");
+    function getSeenSetForToday(scope) {
+      const key = `${scope}:${getTodayDay()}`;
+      if (!Array.isArray(dailyHistoryMap[key])) {
+        // 清除過期天數的舊紀錄，保持 localStorage 輕量
+        Object.keys(dailyHistoryMap).forEach(k => {
+          if (!k.endsWith(`:${getTodayDay()}`)) delete dailyHistoryMap[k];
+        });
+        dailyHistoryMap[key] = [];
+      }
+      return new Set(dailyHistoryMap[key]);
+    }
+    function saveSeenSetForToday(scope, seenSet) {
+      const key = `${scope}:${getTodayDay()}`;
+      dailyHistoryMap[key] = Array.from(seenSet);
+      localStorage.setItem("app_daily_seen_words_v1", JSON.stringify(dailyHistoryMap));
+    }
+
     let bonusRoundCount = 0;
     let isReEncourageDrillMode = false;
     let dailyQueue = [];
@@ -1969,6 +1988,15 @@
       return sub.length >= 10 ? sub : pool;
     }
 
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
     function loadDailyQueue(isExtraRound = false) {
       stopTimer();
       isReEncourageDrillMode = false;
@@ -1977,7 +2005,6 @@
       document.getElementById("question-panel").style.display = "block";
 
       if (!isExtraRound) {
-        usedTodayWords = new Set();
         bonusRoundCount = 0;
         totalScore = 0;
       }
@@ -1985,63 +2012,83 @@
       const fullBank = getActiveBankList();
       const bank = filterPoolByDifficulty(fullBank);
       const today = getTodayDay();
-      const dueRe = [];
-      const dueMaster = [];
-      const freshNew = [];
-      const remainingPool = [];
+      let seenToday = getSeenSetForToday(activeScope);
 
-      bank.forEach(item => {
-        const wLower = item.word.toLowerCase();
-        if (usedTodayWords.has(wLower)) return;
-        const rec = getRecord(activeScope, item.word);
+      const pickUniqueCandidates = (sourcePool) => {
+        const dueRe = [];
+        const dueMaster = [];
+        const freshNew = [];
+        const waitingPool = [];
 
-        if (rec.zone === "graduated") return;
+        sourcePool.forEach(item => {
+          const wLower = item.word.toLowerCase();
+          if (seenToday.has(wLower)) return;
+          const rec = getRecord(activeScope, item.word);
 
-        const entry = { ...item, scope: activeScope, rec };
-        if (rec.zone === "re_encourage") {
-          if (today >= rec.nextDueDay) dueRe.push(entry);
-        } else if (rec.zone === "mastered") {
-          if (today >= rec.nextDueDay) dueMaster.push(entry);
-        } else {
-          freshNew.push(entry);
-          remainingPool.push(entry);
-        }
-      });
+          // 已確認精熟（重複3次通過）的單字不再出現
+          if (rec.zone === "graduated") return;
 
-      dueMaster.sort(() => Math.random() - 0.5);
-      remainingPool.sort(() => Math.random() - 0.5);
+          const entry = { ...item, scope: activeScope, rec };
+          if (rec.zone === "re_encourage") {
+            if (today >= rec.nextDueDay) dueRe.push(entry);
+            else waitingPool.push(entry);
+          } else if (rec.zone === "mastered") {
+            if (today >= rec.nextDueDay) dueMaster.push(entry);
+            else waitingPool.push(entry);
+          } else {
+            freshNew.push(entry);
+          }
+        });
 
-      let chosen = [...dueRe, ...dueMaster].slice(0, 10);
-      if (chosen.length < 10) {
-        for (const it of freshNew) {
+        const result = [];
+        const usedInBatch = new Set();
+        const addUnique = (list) => {
+          for (const it of shuffleArray(list)) {
+            if (result.length >= 10) break;
+            const wl = it.word.toLowerCase();
+            if (!usedInBatch.has(wl) && !seenToday.has(wl)) {
+              usedInBatch.add(wl);
+              result.push(it);
+            }
+          }
+        };
+
+        // 依序優先選取：到期加油區 -> 到期精熟區 -> 尚未學過的新字 -> 尚未到期的複習字
+        addUnique(dueRe);
+        addUnique(dueMaster);
+        addUnique(freshNew);
+        addUnique(waitingPool);
+        return result;
+      };
+
+      // 1. 先從目前難度池挑選今天還沒出現過的 10 個不重複單字
+      let chosen = pickUniqueCandidates(bank);
+
+      // 2. 若該難度池今天未選過的字不足 10 個，從整個學段字庫中補齊今天沒考過的新字
+      if (chosen.length < 10 && bank.length < fullBank.length) {
+        const extraFromFull = pickUniqueCandidates(fullBank);
+        for (const it of extraFromFull) {
           if (chosen.length >= 10) break;
-          if (!chosen.some(c => c.word.toLowerCase() === it.word.toLowerCase())) {
+          const wl = it.word.toLowerCase();
+          if (!chosen.some(c => c.word.toLowerCase() === wl)) {
             chosen.push(it);
           }
         }
       }
-      if (chosen.length < 10) {
-        for (const it of remainingPool) {
-          if (chosen.length >= 10) break;
-          if (!chosen.some(c => c.word.toLowerCase() === it.word.toLowerCase())) {
-            chosen.push(it);
-          }
-        }
+
+      // 3. 若整本字庫（未畢業單字）在今天已經全部輪完一輪，才重置今日已選紀錄並重新洗牌
+      const availableUngraduated = fullBank.filter(
+        it => getRecord(activeScope, it.word).zone !== "graduated"
+      );
+      if (chosen.length === 0 && availableUngraduated.length > 0) {
+        seenToday = new Set();
+        saveSeenSetForToday(activeScope, seenToday);
+        chosen = pickUniqueCandidates(fullBank);
       }
 
-      if (chosen.length < 10) {
-        const ungraduated = bank
-          .filter(it => getRecord(activeScope, it.word).zone !== "graduated")
-          .sort(() => Math.random() - 0.5);
-        for (const it of ungraduated) {
-          if (chosen.length >= 10) break;
-          if (!chosen.some(c => c.word.toLowerCase() === it.word.toLowerCase())) {
-            chosen.push({ ...it, scope: activeScope, rec: getRecord(activeScope, it.word) });
-          }
-        }
-      }
-
-      chosen.forEach(c => usedTodayWords.add(c.word.toLowerCase()));
+      // 將本輪選出的單字寫入今日已選清單（持久化儲存，整天絕不重複選取）
+      chosen.forEach(c => seenToday.add(c.word.toLowerCase()));
+      saveSeenSetForToday(activeScope, seenToday);
 
       dailyQueue = chosen;
       dailyTotal = dailyQueue.length;
