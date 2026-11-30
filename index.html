@@ -999,27 +999,39 @@
         return;
       }
       const av = AVATARS.find(a => a.id === state.avatarId) || AVATARS[0];
+      const params = new URLSearchParams({
+        action: 'submitScore',
+        nickname: state.nickname || '訪客同學',
+        avatarIcon: av.icon,
+        avatarName: `${av.en} (${av.zh})`,
+        grade: state.grade === 'elementary' ? '國小' : '國中',
+        difficulty: state.difficulty,
+        score: String(state.points),
+        streak: String(state.streak)
+      });
       try {
-        const res = await fetch(state.gasUrl, {
-          method: 'POST',
-          body: JSON.stringify({
-            action: 'submitScore',
-            nickname: state.nickname || '訪客同學',
-            avatarIcon: av.icon,
-            avatarName: `${av.en} (${av.zh})`,
-            grade: state.grade === 'elementary' ? '國小' : '國中',
-            difficulty: state.difficulty,
-            score: state.points,
-            streak: state.streak
-          })
-        });
+        // 優先透過 GET 查詢參數提交，避開 GitHub Pages 對 GAS POST 的跨網域 (CORS) 阻擋
+        const res = await fetch(`${state.gasUrl}?${params.toString()}`);
         const data = await res.json();
         if (data.status === 'success') {
           renderLeaderboard(data.leaderboard || []);
-          alert(`🎉 「${state.nickname}」的成績（${state.points.toLocaleString()} 分）已上傳至排行榜！`);
+          alert(`🎉 「${state.nickname}」的成績（${state.points.toLocaleString()} 分）已成功上傳至排行榜！`);
+          return;
         }
+        throw new Error(data.message || '伺服器回傳異常');
       } catch (err) {
-        alert('上傳失敗：' + err.message);
+        // 備援：以 no-cors POST 寫入
+        try {
+          await fetch(state.gasUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(Object.fromEntries(params))
+          });
+          alert(`🎉 「${state.nickname}」的成績（${state.points.toLocaleString()} 分）已送出至雲端！`);
+        } catch (e2) {
+          alert('上傳失敗：' + err.message);
+        }
       }
     }
 
