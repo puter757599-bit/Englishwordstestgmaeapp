@@ -1,0 +1,2547 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="單字小達人" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#6E8B7A" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%236E8B7A%22/><text y=%22.9em%22 font-size=%2276%22 x=%2212%22>🌟</text></svg>" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%236E8B7A%22/><text y=%22.9em%22 font-size=%2276%22 x=%2212%22>🌟</text></svg>" />
+  <title>單字聽寫小達人 App</title>
+  <style>
+    :root {
+      --bg-app: #F4F2EC;
+      --bg-card: #FFFFFF;
+      --sage: #6E8B7A;
+      --sage-dark: #4F6B5B;
+      --sage-light: #E6EFE9;
+      --mist-blue: #6B86A1;
+      --mist-light: #E6EEF5;
+      --dusty-rose: #C9857D;
+      --rose-light: #F9EAE8;
+      --amber: #D69749;
+      --amber-light: #FDF3E4;
+      --text-main: #2A312E;
+      --text-sub: #636E69;
+      --border: #DFD9CE;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg-app);
+      color: var(--text-main);
+      overflow-x: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+      max-width: 540px;
+      margin: 0 auto;
+      background: var(--bg-app);
+      padding-bottom: calc(70px + var(--safe-bottom));
+    }
+
+    .app-header {
+      background: linear-gradient(135deg, var(--sage) 0%, var(--mist-blue) 100%);
+      color: #fff;
+      padding: calc(10px + var(--safe-top)) 14px 10px;
+      border-bottom-left-radius: 18px;
+      border-bottom-right-radius: 18px;
+      box-shadow: 0 4px 12px rgba(42, 49, 46, 0.1);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .student-identity {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .header-avatar-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.22);
+      font-size: 1.35rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .student-meta { min-width: 0; }
+
+    .app-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .student-nick-sub {
+      font-size: 0.72rem;
+      opacity: 0.92;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-badges {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .top-chip {
+      background: rgba(255, 255, 255, 0.22);
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+
+    .top-chip.hot {
+      background: #FFD166;
+      color: #5E3700;
+    }
+
+    .tab-page {
+      display: none;
+      padding: 10px 14px 16px;
+      flex: 1;
+    }
+
+    .tab-page.active { display: block; }
+
+    .main-unified-card {
+      background: var(--bg-card);
+      border-radius: 22px;
+      padding: 14px 16px 18px;
+      box-shadow: 0 6px 20px rgba(42, 49, 46, 0.05);
+      border: 1px solid var(--border);
+    }
+
+    .compact-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #EFECE4;
+      margin-bottom: 12px;
+    }
+
+    .nick-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .nick-row input {
+      flex: 1;
+      height: 36px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #FAF9F6;
+      padding: 0 10px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-main);
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .nick-btn {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: none;
+      background: var(--sage);
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .filter-row select {
+      flex: 1;
+      height: 36px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #FAF9F6;
+      padding: 0 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .diff-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: #F1EFE8;
+      padding: 3px;
+      border-radius: 11px;
+    }
+
+    .diff-tab {
+      border: none;
+      background: transparent;
+      border-radius: 8px;
+      height: 32px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--text-sub);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .diff-tab.active[data-diff="easy"] { background: var(--sage); color: #fff; }
+    .diff-tab.active[data-diff="medium"] { background: var(--mist-blue); color: #fff; }
+    .diff-tab.active[data-diff="hard"] { background: var(--dusty-rose); color: #fff; }
+
+    .re-drill-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--rose-light);
+      border: 1px solid #EBC1BC;
+      color: #8E2B22;
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .re-drill-exit-btn {
+      border: none;
+      background: #8E2B22;
+      color: #fff;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .timer-slim {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text-sub);
+    }
+
+    .timer-track {
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: #ECE8DF;
+      overflow: hidden;
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--sage);
+      transition: width 0.25s linear, background-color 0.25s ease;
+    }
+
+    .timer-fill.warn { background: var(--amber); }
+    .timer-fill.danger { background: var(--dusty-rose); }
+    .timer-sec.urgent { color: #B42318; }
+
+    .card-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+      font-size: 0.76rem;
+    }
+
+    .stage-badge { color: #38526B; font-weight: 800; }
+
+    .zone-pill {
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 800;
+    }
+
+    .zone-new { background: var(--mist-light); color: #38526B; }
+    .zone-re { background: var(--rose-light); color: #96342B; }
+    .zone-master { background: var(--sage-light); color: #2E5A42; }
+
+    .err-counter { font-weight: 700; color: var(--text-sub); }
+
+    .prompt-box {
+      text-align: center;
+      padding: 6px 0 12px;
+    }
+
+    .word-meaning {
+      font-size: 1.72rem;
+      font-weight: 900;
+      color: var(--text-main);
+      margin-bottom: 3px;
+    }
+
+    .word-meaning.blind-mode {
+      font-size: 1.15rem;
+      color: var(--dusty-rose);
+    }
+
+    .word-phonetic {
+      font-size: 0.92rem;
+      color: var(--text-sub);
+      margin-bottom: 12px;
+    }
+
+    .action-chip-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .speak-btn, .pic-toggle-btn {
+      border-radius: 999px;
+      height: 40px;
+      padding: 0 16px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .speak-btn {
+      background: var(--sage-light);
+      color: var(--sage-dark);
+      border: 1px solid #B9CEC1;
+    }
+
+    .pic-toggle-btn {
+      background: var(--amber-light);
+      color: #8A5314;
+      border: 1px solid #EBD0A8;
+    }
+
+    .visual-pic-card {
+      display: none;
+      width: 100%;
+      margin: 10px 0 4px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: #FAF8F3;
+      text-align: center;
+    }
+
+    .visual-pic-card.show { display: block; }
+
+    .pic-emoji-stage {
+      font-size: 2.2rem;
+      line-height: 1.2;
+      margin-bottom: 3px;
+    }
+
+    .pic-caption {
+      font-size: 0.8rem;
+      color: var(--text-sub);
+      font-weight: 700;
+    }
+
+    .assembled-slots {
+      width: 100%;
+      min-height: 54px;
+      border: 1.5px dashed var(--sage);
+      border-radius: 14px;
+      background: #FAFBF9;
+      padding: 8px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .syllable-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+      gap: 8px;
+    }
+
+    .syl-btn {
+      width: 100%;
+      min-height: 46px;
+      padding: 8px 10px;
+      border-radius: 13px;
+      border: 1.5px solid #BFD0E0;
+      background: var(--mist-light);
+      color: #2E465E;
+      font-size: 1.12rem;
+      font-weight: 800;
+      text-align: center;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .slot-chip {
+      width: 100%;
+      min-height: 38px;
+      padding: 6px 10px;
+      border-radius: 11px;
+      border: 1.5px solid #6E8B7A;
+      background: #E6EFE9;
+      color: #2E465E;
+      font-size: 1.05rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    .reset-syl-btn {
+      width: 100%;
+      height: 40px;
+      margin-top: 10px;
+      border-radius: 13px;
+      border: none;
+      background: var(--rose-light);
+      color: #96433B;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .syl-btn:active { transform: scale(0.95); }
+    .syl-btn.used { opacity: 0.28; pointer-events: none; }
+
+    .cloze-pattern {
+      text-align: center;
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: 4px;
+      color: var(--mist-blue);
+      margin-bottom: 8px;
+      font-family: "Courier New", monospace;
+    }
+
+    .typed-screen {
+      width: 100%;
+      min-height: 48px;
+      border: 1.5px solid var(--mist-blue);
+      border-radius: 14px;
+      background: #F9FBFD;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.48rem;
+      font-weight: 800;
+      letter-spacing: 3px;
+      color: var(--text-main);
+      padding: 6px 12px;
+      margin-bottom: 10px;
+    }
+
+    .typed-placeholder {
+      color: #A0ABA6;
+      font-size: 0.9rem;
+      letter-spacing: 0;
+      font-weight: 600;
+    }
+
+    .app-keyboard {
+      background: #EAE7DF;
+      padding: 7px 5px;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .kb-row {
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .key-btn {
+      flex: 1;
+      max-width: 36px;
+      height: 42px;
+      border-radius: 9px;
+      border: none;
+      background: #FFFFFF;
+      color: var(--text-main);
+      font-size: 1.1rem;
+      font-weight: 800;
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.14);
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .key-btn:active {
+      background: var(--sage-light);
+      transform: translateY(1px);
+    }
+
+    .key-action {
+      flex: 1.5;
+      max-width: 76px;
+      font-size: 0.84rem;
+      background: #D6D1C7;
+    }
+
+    .key-submit {
+      flex: 2;
+      max-width: 110px;
+      background: var(--sage);
+      color: #fff;
+      font-size: 0.9rem;
+    }
+
+    .praise-box {
+      display: none;
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 16px;
+      background: #F3F8F4;
+      border: 1.5px solid #B5D1C0;
+      text-align: center;
+    }
+
+    .praise-title {
+      font-size: 1.1rem;
+      font-weight: 900;
+      color: var(--sage-dark);
+      margin-bottom: 4px;
+    }
+
+    .praise-desc {
+      font-size: 0.85rem;
+      color: var(--text-sub);
+      font-weight: 700;
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
+
+    .daily-complete-box {
+      display: none;
+      padding: 18px 14px;
+      border-radius: 18px;
+      background: #F6FAF7;
+      text-align: center;
+    }
+
+    .daily-complete-title {
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: var(--sage-dark);
+      margin-bottom: 6px;
+    }
+
+    .daily-complete-sub {
+      font-size: 0.88rem;
+      color: var(--text-main);
+      font-weight: 700;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .continue-challenge-btn {
+      width: 100%;
+      height: 48px;
+      border-radius: 14px;
+      border: none;
+      background: var(--amber);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .error-box {
+      display: none;
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 16px;
+      background: var(--rose-light);
+      text-align: center;
+    }
+
+    .diff-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 8px 0;
+    }
+
+    .diff-char {
+      width: 28px;
+      height: 34px;
+      line-height: 34px;
+      border-radius: 8px;
+      font-weight: 900;
+      font-size: 1rem;
+    }
+
+    .ok-char { background: #D7EFE0; color: #1E5C36; }
+    .bad-char { background: #F9D2CE; color: #96251B; }
+
+    .big-cta-btn {
+      width: 100%;
+      height: 44px;
+      border-radius: 13px;
+      border: none;
+      background: var(--sage);
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 6px 20px rgba(42, 49, 46, 0.05);
+      border: 1px solid var(--border);
+    }
+
+    /* 單字加油區樣式 */
+    .zone-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .zone-stat-box {
+      border-radius: 14px;
+      padding: 10px 6px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+
+    .zone-stat-box.re { background: var(--rose-light); border-color: #ECC5C0; color: #8E2B22; }
+    .zone-stat-box.master { background: var(--sage-light); border-color: #B9CEC1; color: #2E5A42; }
+    .zone-stat-box.grad { background: var(--amber-light); border-color: #EBD0A8; color: #8A5314; }
+
+    .zone-stat-num {
+      font-size: 1.35rem;
+      font-weight: 900;
+      line-height: 1.2;
+    }
+
+    .zone-stat-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .rule-tip-box {
+      background: #FAF9F5;
+      border: 1px solid #EAE6DC;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.78rem;
+      color: var(--text-sub);
+      line-height: 1.55;
+      margin-bottom: 12px;
+    }
+
+    .re-word-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 13px;
+      background: #FFF9F8;
+      border: 1px solid #F1D3CF;
+      margin-bottom: 8px;
+    }
+
+    .re-word-main {
+      font-size: 1rem;
+      font-weight: 900;
+      color: #8E2B22;
+    }
+
+    .re-word-sub {
+      font-size: 0.78rem;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .re-word-badge {
+      font-size: 0.73rem;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #F9D2CE;
+      color: #8E2B22;
+      white-space: nowrap;
+    }
+
+    .re-word-badge.due {
+      background: #C9857D;
+      color: #fff;
+    }
+
+    .avatar-hero-banner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #F7F6F1;
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .avatar-hero-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 999px;
+      background: #fff;
+      border: 2px solid var(--sage);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.1rem;
+      flex-shrink: 0;
+    }
+
+    .avatar-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .avatar-item-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 10px;
+      background: #FAF9F5;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .avatar-item-card.unlocked {
+      background: #FFFFFF;
+      border-color: #B5C9BD;
+    }
+
+    .avatar-item-card.equipped {
+      background: #EDF5F0;
+      border-color: var(--sage);
+      box-shadow: 0 2px 8px rgba(110, 139, 122, 0.16);
+    }
+
+    .avatar-item-card.crown-tier.unlocked {
+      background: linear-gradient(180deg, #FFFDF5 0%, #FFF6D6 100%);
+      border-color: #E5B94C;
+    }
+
+    .avatar-emoji-big {
+      font-size: 2.1rem;
+      line-height: 1.2;
+    }
+
+    .avatar-name {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .avatar-req {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .avatar-action-btn {
+      width: 100%;
+      height: 32px;
+      border-radius: 9px;
+      border: none;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-equip { background: var(--sage); color: #fff; }
+    .btn-equipped { background: var(--sage-light); color: var(--sage-dark); }
+    .btn-locked { background: #E5E1D8; color: #7A827E; cursor: not-allowed; }
+
+    .custom-textarea {
+      width: 100%;
+      min-height: 86px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #FAF9F6;
+      padding: 10px;
+      font-size: 0.85rem;
+      color: var(--text-main);
+      resize: vertical;
+      margin-bottom: 8px;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 540px;
+      height: calc(64px + var(--safe-bottom));
+      padding-bottom: var(--safe-bottom);
+      background: #FFFFFF;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 100;
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--text-sub);
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+      position: relative;
+      padding: 0;
+    }
+
+    .nav-item .nav-icon { font-size: 1.18rem; }
+    .nav-item.active { color: var(--sage-dark); }
+
+    .nav-badge {
+      position: absolute;
+      top: 5px;
+      right: 14%;
+      background: var(--dusty-rose);
+      color: #fff;
+      font-size: 0.65rem;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 999px;
+      display: none;
+    }
+
+    .lb-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #F8F7F2;
+      margin-bottom: 8px;
+    }
+
+    .lb-row.top1 { background: #FFF8E3; border: 1px solid #F3DC96; }
+    .lb-row.top2 { background: #F2F5F8; }
+    .lb-row.top3 { background: #FDF1EE; }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="student-identity">
+        <button type="button" class="header-avatar-btn" onclick="switchTab('avatar', document.querySelectorAll('.nav-item')[2])" title="點數兌換大頭貼">
+          <span id="header-avatar-emoji">🥚</span>
+        </button>
+        <div class="student-meta">
+          <div class="app-title">🌟 單字聽寫小達人</div>
+          <div class="student-nick-sub" id="header-student-sub">尚未登入 · 一顆雞蛋</div>
+        </div>
+      </div>
+      <div class="header-badges">
+        <div class="top-chip" id="stat-daily">1/10</div>
+        <div class="top-chip">⭐ <span id="score-num">0</span></div>
+        <div class="top-chip" id="combo-pill">🔥 <span id="combo-num">0</span></div>
+      </div>
+    </header>
+
+    <!-- 1. 聽寫闖關 -->
+    <main class="tab-page active" id="tab-practice">
+      <div class="main-unified-card">
+        <div class="compact-controls">
+          <div class="nick-row">
+            <input type="text" id="login-nickname-input" placeholder="輸入暱稱登入（首次為雞蛋 🥚）" />
+            <button type="button" class="nick-btn" onclick="loginStudentNickname()">登入</button>
+          </div>
+          <div id="login-status-msg" style="font-size:0.75rem; color:var(--sage-dark); font-weight:700; display:none;"></div>
+
+          <div class="filter-row">
+            <select id="grade-select" onchange="switchGradeOrBank()">
+              <option value="elem">📘 國小（每日10字）</option>
+              <option value="junior">📗 國中（每日10字）</option>
+              <option value="custom">✏️ 自訂單字庫</option>
+            </select>
+            <select id="mode-select" onchange="loadDailyQueue(false)">
+              <option value="auto">🎯 依挑戰等級出題</option>
+              <option value="progressive">🚀 三階段漸進闖關</option>
+              <option value="syllable">🧩 音節積木拼圖</option>
+              <option value="cloze">🔍 聽寫克漏字</option>
+              <option value="dictation">✍️ 全真聽寫挑戰</option>
+            </select>
+          </div>
+
+          <div class="diff-selector">
+            <button type="button" class="diff-tab active" data-diff="easy" onclick="setDifficulty('easy', this)">
+              🌱 簡單 (35s)
+            </button>
+            <button type="button" class="diff-tab" data-diff="medium" onclick="setDifficulty('medium', this)">
+              ⚡ 中等 (25s)
+            </button>
+            <button type="button" class="diff-tab" data-diff="hard" onclick="setDifficulty('hard', this)">
+              🔥 困難 (18s)
+            </button>
+          </div>
+        </div>
+
+        <div class="re-drill-banner" id="re-drill-banner">
+          <span>💪 單字加油區特訓模式（答對即晉級精熟區）</span>
+          <button type="button" class="re-drill-exit-btn" onclick="exitReEncourageDrill()">返回一般練習</button>
+        </div>
+
+        <div class="daily-complete-box" id="daily-complete-box">
+          <div class="daily-complete-title" id="daily-complete-title">🎊 恭喜完成當天 10 題挑戰！</div>
+          <div class="daily-complete-sub" id="daily-complete-summary">
+            本輪已累積 0 分，想繼續挑戰嗎？
+          </div>
+          <button type="button" class="continue-challenge-btn" id="continue-challenge-btn" onclick="continueExtraChallenge()">
+            🚀 繼續挑戰（再練 10 題）
+          </button>
+        </div>
+
+        <div id="question-panel">
+          <div class="timer-slim">
+            <span>⏱️</span>
+            <div class="timer-track">
+              <div class="timer-fill" id="timer-fill"></div>
+            </div>
+            <span class="timer-sec" id="timer-sec">35s</span>
+          </div>
+
+          <div class="card-top-bar">
+            <span class="stage-badge" id="stage-badge">🌱 簡單｜音節積木拼圖</span>
+            <span class="zone-pill zone-new" id="zone-pill">🆕 今日新字</span>
+            <span class="err-counter" id="err-counter">錯：0 次</span>
+          </div>
+
+          <div class="prompt-box">
+            <div class="word-meaning" id="word-meaning">美味的</div>
+            <div class="word-phonetic" id="word-phonetic">/dɪˈlɪʃəs/</div>
+            <div class="action-chip-row">
+              <button class="speak-btn" type="button" onclick="speakWord()">
+                🔈 聽發音
+              </button>
+              <button class="pic-toggle-btn" type="button" id="pic-toggle-btn" onclick="toggleVisualPic()">
+                🖼️ 顯示圖片
+              </button>
+            </div>
+
+            <div class="visual-pic-card" id="visual-pic-card">
+              <div class="pic-emoji-stage" id="pic-emoji-stage">🍽️😋</div>
+              <div class="pic-caption" id="pic-caption">圖像聯想：美味餐點</div>
+            </div>
+          </div>
+
+          <div id="area-syllable" style="display:none;">
+            <div class="assembled-slots" id="assembled-slots">
+              <span style="color:#9AA39F; font-size:0.86rem; text-align:center;">請依序點擊下方音節積木</span>
+            </div>
+            <div class="syllable-grid" id="syllable-grid"></div>
+            <button type="button" class="reset-syl-btn" onclick="resetSyllables()">
+              ↺ 清除重排積木
+            </button>
+          </div>
+
+          <div id="area-keyboard" style="display:none;">
+            <div class="cloze-pattern" id="cloze-pattern" style="display:none;"></div>
+            <div class="typed-screen" id="typed-screen">
+              <span class="typed-placeholder">請用下方鍵盤拼出單字</span>
+            </div>
+            <div class="app-keyboard" id="app-keyboard"></div>
+          </div>
+
+          <div class="praise-box" id="praise-box">
+            <div class="praise-title" id="praise-title">🎉 太神啦！一次全對！</div>
+            <div class="praise-desc" id="praise-desc">繼續保持連勝！</div>
+            <button type="button" class="big-cta-btn" onclick="nextCard()">➡️ 挑戰下一題</button>
+          </div>
+
+          <div class="error-box" id="error-box">
+            <div style="font-weight:800; color:#8E2B22; font-size:0.92rem;" id="error-heading">差一點點！比對看看哪個字母不同：</div>
+            <div class="diff-row" id="diff-row"></div>
+            <div style="font-size:0.88rem; color:#4A3533; margin-bottom:10px;">
+              正確拼法：<strong id="reveal-word" style="font-size:1.08rem; letter-spacing:1px;"></strong>
+            </div>
+            <button type="button" id="retry-or-next-btn" class="big-cta-btn" onclick="handleErrorAction()">💪 再試一次</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- 2. 單字加油區 -->
+    <section class="tab-page" id="tab-boost">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h3 style="margin:0; color:#8E2B22;">💪 單字加油區</h3>
+          <span style="font-size:0.76rem; font-weight:800; color:var(--text-sub);" id="boost-scope-label">目前學段：國小</span>
+        </div>
+
+        <div class="zone-summary-grid">
+          <div class="zone-stat-box re">
+            <div class="zone-stat-num" id="stat-re-count">0</div>
+            <div class="zone-stat-label">💪 加油區 (3天循環)</div>
+          </div>
+          <div class="zone-stat-box master">
+            <div class="zone-stat-num" id="stat-master-count">0</div>
+            <div class="zone-stat-label">🌟 精熟區 (7天複習)</div>
+          </div>
+          <div class="zone-stat-box grad">
+            <div class="zone-stat-num" id="stat-grad-count">0</div>
+            <div class="zone-stat-label">🎓 已確認精熟</div>
+          </div>
+        </div>
+
+        <div class="rule-tip-box">
+          <strong>📌 記憶循環規則：</strong><br />
+          1. 回答錯字的單字會自動放入<strong>單字加油區</strong>，進行 <strong>3 天循環測試</strong>。<br />
+          2. 等回答正確後進入<strong>精熟區</strong>，<strong>7 天後</strong>會再次測驗。<br />
+          3. 在精熟區重複通過 <strong>3 次</strong>後確認精熟，之後<strong>不再出現</strong>。
+        </div>
+
+        <button type="button" class="big-cta-btn" id="start-boost-drill-btn" onclick="startReEncourageDrill()" style="background:var(--dusty-rose); margin-bottom:12px;">
+          🔥 立即特訓加油區單字
+        </button>
+
+        <div id="boost-word-list"></div>
+      </div>
+    </section>
+
+    <!-- 3. 兌換頭貼 -->
+    <section class="tab-page" id="tab-avatar">
+      <div class="card">
+        <h3 style="margin:0 0 8px; color:#38526B;">🎭 點數兌換大頭貼</h3>
+        <div class="avatar-hero-banner">
+          <div class="avatar-hero-icon" id="shop-current-emoji">🥚</div>
+          <div>
+            <div style="font-weight:900; font-size:1rem;" id="shop-current-title">目前大頭貼：一顆雞蛋</div>
+            <div style="font-size:0.8rem; color:var(--text-sub); margin-top:2px;" id="shop-points-info">
+              尚未登入｜累計積分：0 分
+            </div>
+            <div style="font-size:0.76rem; color:var(--sage-dark); font-weight:700; margin-top:2px;" id="shop-next-goal">
+              下一款解鎖：可愛的五色鳥（需達 2,000 分）
+            </div>
+          </div>
+        </div>
+        <div class="avatar-grid" id="avatar-shop-grid"></div>
+      </div>
+    </section>
+
+    <!-- 4. 排行榜 -->
+    <section class="tab-page" id="tab-ranking">
+      <div class="card">
+        <h3 style="margin:0 0 6px; color:#8C5314;">🏅 暱稱積分排行榜</h3>
+        <p style="font-size:0.8rem; color:var(--text-sub); margin:0 0 10px;" id="lb-source-hint">
+          同一暱稱累積積分與大頭貼會自動保存並參與排名。
+        </p>
+        <div id="leaderboard-list"></div>
+        <button type="button" onclick="refreshCloudLeaderboard()" style="width:100%; height:38px; margin-top:6px; border-radius:12px; border:1px solid var(--border); background:#F5F4F0; color:var(--text-main); font-weight:700; cursor:pointer;">
+          🔄 重新整理排行榜
+        </button>
+      </div>
+    </section>
+
+    <!-- 5. 字庫同步 -->
+    <section class="tab-page" id="tab-custom">
+      <div class="card">
+        <h3 style="margin-top:0;">📊 從 Google 試算表同步單字</h3>
+        <p style="font-size:0.82rem; color:var(--text-sub); line-height:1.5; margin-top:0;">
+          依目前選擇的學段自動讀取「國小字庫」或「國中字庫」分頁：
+        </p>
+        <button type="button" class="big-cta-btn" onclick="loadFromGoogleSheet()" style="background:var(--mist-blue); margin-bottom:8px;">
+          🔄 一鍵同步 Google 試算表單字
+        </button>
+        <div id="sheet-status" style="font-size:0.82rem; color:var(--sage-dark); font-weight:700; margin-bottom:10px;"></div>
+
+        <details style="background:#F8F7F2; border-radius:12px; padding:10px; margin-bottom:12px; font-size:0.8rem;">
+          <summary style="font-weight:800; color:#38526B; cursor:pointer;">⚙️ GitHub 雲端連線設定（Apps Script API 網址）</summary>
+          <p style="color:var(--text-sub); margin:6px 0;">貼上 Google Apps Script 部署後的網頁應用程式網址（結尾為 <code>/exec</code>）：</p>
+          <div class="nick-row">
+            <input type="text" id="gas-api-url-input" placeholder="https://script.google.com/macros/s/.../exec" />
+            <button type="button" class="nick-btn" onclick="saveGasApiUrl()">儲存</button>
+          </div>
+        </details>
+
+        <hr style="border:none; border-top:1px solid #EFECE4; margin:12px 0;" />
+
+        <h3 style="margin:0 0 6px;">✏️ 自訂單字庫匯入</h3>
+        <p style="font-size:0.8rem; color:var(--text-sub); margin:0 0 8px; line-height:1.45;">
+          每行一個單字，格式：<strong>英文單字, 中文解釋</strong>（例如：<code>apple, 蘋果</code>）
+        </p>
+        <textarea id="custom-words-input" class="custom-textarea" placeholder="apple, 蘋果&#10;banana, 香蕉&#10;elephant, 大象"></textarea>
+        <button type="button" class="big-cta-btn" onclick="saveCustomWords()" style="background:var(--sage); margin-bottom:14px;">
+          💾 儲存並練習自訂單字
+        </button>
+
+        <div style="background:#FAF9F5; border-radius:14px; padding:12px; line-height:1.85; font-size:0.88rem; margin-bottom:10px;">
+          <div>🪪 目前暱稱：<strong id="award-nick">尚未登入</strong></div>
+          <div>⭐ 暱稱累積積分：<strong id="award-cur-score">0 分</strong></div>
+          <div>🔥 歷史最高連勝：<strong id="award-max-combo">0 連勝</strong></div>
+        </div>
+        <button type="button" class="big-cta-btn" onclick="launchConfetti(60)" style="background:var(--amber);">
+          🎉 放彩帶慶祝一下！
+        </button>
+      </div>
+    </section>
+
+    <nav class="bottom-nav">
+      <button type="button" class="nav-item active" onclick="switchTab('practice', this)">
+        <span class="nav-icon">🎯</span><span>聽寫闖關</span>
+      </button>
+      <button type="button" class="nav-item" onclick="switchTab('boost', this)">
+        <span class="nav-badge" id="nav-boost-badge">0</span>
+        <span class="nav-icon">💪</span><span>加油區</span>
+      </button>
+      <button type="button" class="nav-item" onclick="switchTab('avatar', this)">
+        <span class="nav-icon">🎭</span><span>兌換頭貼</span>
+      </button>
+      <button type="button" class="nav-item" onclick="switchTab('ranking', this)">
+        <span class="nav-icon">🏆</span><span>排行榜</span>
+      </button>
+      <button type="button" class="nav-item" onclick="switchTab('custom', this)">
+        <span class="nav-icon">📊</span><span>字庫同步</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    const DEFAULT_GAS_API_URL = "";
+    let gasApiUrl = localStorage.getItem("app_gas_api_url") || DEFAULT_GAS_API_URL;
+
+    function saveGasApiUrl() {
+      const inp = document.getElementById("gas-api-url-input");
+      gasApiUrl = (inp ? inp.value : "").trim();
+      localStorage.setItem("app_gas_api_url", gasApiUrl);
+      alert(gasApiUrl ? "✅ 已儲存雲端 API 網址！" : "已清除雲端 API 網址。");
+    }
+
+    function callBackendApi(action, params = {}) {
+      return new Promise((resolve, reject) => {
+        if (typeof google !== "undefined" && google.script && google.script.run) {
+          const runner = google.script.run
+            .withSuccessHandler(resolve)
+            .withFailureHandler(reject);
+          if (action === "getWords") runner.getSheetWords(params.scope);
+          else if (action === "submitScore") runner.submitLeaderboardScore(params.payload);
+          else if (action === "getLeaderboard") runner.getLeaderboardScores();
+          return;
+        }
+
+        if (!gasApiUrl) {
+          reject(new Error("尚未設定 Google Apps Script 網址"));
+          return;
+        }
+
+        fetch(gasApiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action, ...params })
+        })
+          .then(res => res.json())
+          .then(resolve)
+          .catch(reject);
+      });
+    }
+
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const getTodayDay = () => Math.floor(Date.now() / DAY_MS);
+
+    const AVATAR_TIERS = [
+      { id: "egg",       points: 0,     emoji: "🥚",   name: "一顆雞蛋" },
+      { id: "barbet",    points: 2000,  emoji: "🐦",   name: "可愛的五色鳥" },
+      { id: "calico",    points: 5000,  emoji: "🐱",   name: "可愛的三花喵" },
+      { id: "shiba",     points: 8000,  emoji: "🐕",   name: "可愛的柴犬" },
+      { id: "penguin",   points: 10000, emoji: "🐧",   name: "可愛的企鵝" },
+      { id: "polarbear", points: 12000, emoji: "🐻‍❄️", name: "可愛的大白熊" },
+      { id: "giraffe",   points: 13000, emoji: "🦒",   name: "可愛的長頸鹿" },
+      { id: "beluga",    points: 14000, emoji: "🐳",   name: "可愛的小白鯨" },
+      { id: "dumbo",     points: 15000, emoji: "🐘",   name: "可愛的大飛象" },
+      { id: "lionking",  points: 18000, emoji: "🦁",   name: "可愛的獅子王" },
+      { id: "capybara",  points: 20000, emoji: "🦫",   name: "可愛的卡比巴拉" },
+      { id: "crown",     points: 20001, emoji: "👑",   name: "高級皇冠" }
+    ];
+
+    const DIFF_CONFIG = {
+      easy:   { seconds: 35, baseScore: 250, label: "🌱 簡單" },
+      medium: { seconds: 25, baseScore: 400, label: "⚡ 中等" },
+      hard:   { seconds: 18, baseScore: 600, label: "🔥 困難" }
+    };
+
+    const BANKS = {
+      elem: JSON.parse(localStorage.getItem("app_sheet_elem_bank") || "[]"),
+      junior: JSON.parse(localStorage.getItem("app_sheet_junior_bank") || "[]"),
+      custom: JSON.parse(localStorage.getItem("app_custom_bank") || "[]")
+    };
+
+    const FALLBACK_ELEM = [
+      { word: "delicious", meaning: "美味的", phonetic: "/dɪˈlɪʃəs/", syllables: ["de", "li", "cious"] },
+      { word: "library", meaning: "圖書館", phonetic: "/ˈlaɪbreri/", syllables: ["li", "brar", "y"] },
+      { word: "yesterday", meaning: "昨天", phonetic: "/ˈjestərdeɪ/", syllables: ["yes", "ter", "day"] },
+      { word: "important", meaning: "重要的", phonetic: "/ɪmˈpɔːrtnt/", syllables: ["im", "por", "tant"] },
+      { word: "hospital", meaning: "醫院", phonetic: "/ˈhɑːspɪtl/", syllables: ["hos", "pi", "tal"] },
+      { word: "beautiful", meaning: "美麗的", phonetic: "/ˈbjuːtɪfl/", syllables: ["beau", "ti", "ful"] },
+      { word: "breakfast", meaning: "早餐", phonetic: "/ˈbrekfəst/", syllables: ["break", "fast"] },
+      { word: "mountain", meaning: "高山", phonetic: "/ˈmaʊntn/", syllables: ["moun", "tain"] },
+      { word: "favorite", meaning: "最喜愛的", phonetic: "/ˈfeɪvərɪt/", syllables: ["fa", "vo", "rite"] },
+      { word: "weather", meaning: "天氣", phonetic: "/ˈweðər/", syllables: ["wea", "ther"] }
+    ];
+
+    const VISUAL_MAP = {
+      delicious: "🍽️😋", library: "📚🏛️", yesterday: "📅⬅️", important: "⭐❗",
+      hospital: "🏥🩺", beautiful: "🌸✨", breakfast: "🥐☕", mountain: "⛰️🌲",
+      favorite: "💖🌟", weather: "🌤️🌧️", environment: "🌿🌍", opportunity: "🚪✨",
+      technology: "💻🤖", communicate: "💬🤝", experience: "🧭🎒", knowledge: "📖💡",
+      responsibility: "🛡️📋", development: "🌱📈", challenge: "⛰️🎯", confidence: "🦁💪"
+    };
+
+    function getSimpleVisual(item) {
+      if (item.image) return { emoji: item.image, caption: `圖像提示：${item.meaning}` };
+      const key = String(item.word || "").toLowerCase();
+      if (VISUAL_MAP[key]) return { emoji: VISUAL_MAP[key], caption: `圖像聯想：${item.meaning}` };
+      const m = String(item.meaning || "");
+      if (m.includes("吃") || m.includes("餐") || m.includes("果") || m.includes("飲") || m.includes("味")) return { emoji: "🍽️", caption: `圖像聯想：${m}` };
+      if (m.includes("天") || m.includes("雨") || m.includes("雪") || m.includes("雲") || m.includes("山") || m.includes("海")) return { emoji: "🌤️", caption: `圖像聯想：${m}` };
+      if (m.includes("書") || m.includes("學") || m.includes("校") || m.includes("字") || m.includes("課")) return { emoji: "📚", caption: `圖像聯想：${m}` };
+      if (m.includes("家") || m.includes("房") || m.includes("店") || m.includes("館") || m.includes("路")) return { emoji: "🏠", caption: `圖像聯想：${m}` };
+      return { emoji: "🧩💡", caption: `圖像聯想：${m}` };
+    }
+
+    let picVisible = false;
+    function toggleVisualPic() {
+      picVisible = !picVisible;
+      updateVisualPicDisplay();
+    }
+
+    function updateVisualPicDisplay() {
+      const card = document.getElementById("visual-pic-card");
+      const btn = document.getElementById("pic-toggle-btn");
+      if (!current) return;
+      const vis = getSimpleVisual(current);
+      document.getElementById("pic-emoji-stage").textContent = vis.emoji;
+      document.getElementById("pic-caption").textContent = vis.caption;
+      if (picVisible) {
+        card.classList.add("show");
+        btn.textContent = "🙈 隱藏圖片";
+      } else {
+        card.classList.remove("show");
+        btn.textContent = "🖼️ 顯示圖片";
+      }
+    }
+
+    const PRAISES = [
+      { t: "🎉 太神啦！一次全對，直接晉級精熟區！", d: "你的專注力與記憶力超級無敵強，繼續保持連勝！" },
+      { t: "🌟 完美過關！拼字精準無誤，單字神射手！", d: "每答對一題，你的英文實力就更上一層樓！" },
+      { t: "🔥 帥呆了！一字不差，聽寫考場一定難不倒你！", d: "給努力練習的自己一個最熱烈的掌聲！" },
+      { t: "👑 卓越表現！又快又準，太值得驕傲了！", d: "你的堅持正在發揮威力，下一題也一定沒問題！" }
+    ];
+
+    const CHEERS = ["Awesome job!", "Brilliant!", "You nailed it!", "Fantastic!", "Superb!"];
+
+    let studentProfiles = JSON.parse(localStorage.getItem("app_student_profiles_v1") || "{}");
+    let currentNickname = localStorage.getItem("app_active_nickname") || "";
+    let cloudLeaderboardCache = [];
+
+    function ensureNicknameProfile(nick) {
+      const clean = String(nick || "").trim();
+      if (!clean) return null;
+      const isNew = !studentProfiles[clean];
+      if (isNew) {
+        studentProfiles[clean] = {
+          nickname: clean,
+          points: 0,
+          avatarId: "egg",
+          unlockedIds: ["egg"],
+          maxCombo: 0
+        };
+        saveProfiles();
+      } else if (!studentProfiles[clean].unlockedIds || !studentProfiles[clean].unlockedIds.includes("egg")) {
+        studentProfiles[clean].unlockedIds = ["egg", ...(studentProfiles[clean].unlockedIds || [])];
+        saveProfiles();
+      }
+      return { profile: studentProfiles[clean], isFirstLogin: isNew };
+    }
+
+    function saveProfiles() {
+      localStorage.setItem("app_student_profiles_v1", JSON.stringify(studentProfiles));
+    }
+
+    function getActiveProfile() {
+      if (!currentNickname) return null;
+      const res = ensureNicknameProfile(currentNickname);
+      return res ? res.profile : null;
+    }
+
+    function getAvatarById(id) {
+      return AVATAR_TIERS.find(a => a.id === id) || AVATAR_TIERS[0];
+    }
+
+    function loginStudentNickname() {
+      const inp = document.getElementById("login-nickname-input");
+      const statusEl = document.getElementById("login-status-msg");
+      const rawName = (inp ? inp.value : "").trim();
+      if (!rawName) {
+        if (statusEl) {
+          statusEl.style.display = "block";
+          statusEl.textContent = "⚠️ 請先輸入學生暱稱再登入。";
+        }
+        return;
+      }
+      const { profile, isFirstLogin } = ensureNicknameProfile(rawName);
+      currentNickname = rawName;
+      localStorage.setItem("app_active_nickname", currentNickname);
+      const curAv = getAvatarById(profile.avatarId);
+
+      if (statusEl) {
+        statusEl.style.display = "block";
+        statusEl.textContent = isFirstLogin
+          ? `🥚 歡迎「${currentNickname}」首次登入！初始大頭貼：一顆雞蛋。`
+          : `👋 歡迎回來「${currentNickname}」！目前：${curAv.emoji} ${curAv.name}（${profile.points.toLocaleString()} 分）。`;
+      }
+      updateHeader();
+      renderAvatarShop();
+      syncCurrentProfileToCloud(true);
+    }
+
+    function addPointsToCurrentNickname(earned) {
+      if (!currentNickname) {
+        currentNickname = localStorage.getItem("app_active_nickname") || "訪客同學";
+        localStorage.setItem("app_active_nickname", currentNickname);
+        const inp = document.getElementById("login-nickname-input");
+        if (inp && !inp.value) inp.value = currentNickname;
+      }
+      const { profile } = ensureNicknameProfile(currentNickname);
+      const oldPts = Number(profile.points) || 0;
+      const newPts = oldPts + earned;
+      profile.points = newPts;
+
+      let newlyUnlocked = null;
+      AVATAR_TIERS.forEach(tier => {
+        if (oldPts < tier.points && newPts >= tier.points) {
+          if (!profile.unlockedIds.includes(tier.id)) {
+            profile.unlockedIds.push(tier.id);
+          }
+          newlyUnlocked = tier;
+        }
+      });
+
+      if (combo > (profile.maxCombo || 0)) {
+        profile.maxCombo = combo;
+      }
+      saveProfiles();
+      return newlyUnlocked;
+    }
+
+    function exchangeOrEquipAvatar(tierId) {
+      if (!currentNickname) {
+        alert("請先在上方輸入您的暱稱並登入！");
+        return;
+      }
+      const { profile } = ensureNicknameProfile(currentNickname);
+      const tier = getAvatarById(tierId);
+
+      if (profile.points < tier.points) {
+        alert(`「${tier.name}」需要暱稱積分達 ${tier.points.toLocaleString()} 分才能兌換，您目前有 ${profile.points.toLocaleString()} 分。`);
+        return;
+      }
+
+      if (!profile.unlockedIds.includes(tier.id)) {
+        profile.unlockedIds.push(tier.id);
+      }
+      profile.avatarId = tier.id;
+      saveProfiles();
+      updateHeader();
+      renderAvatarShop();
+      syncCurrentProfileToCloud(true);
+      launchConfetti(32);
+    }
+
+    function renderAvatarShop() {
+      const grid = document.getElementById("avatar-shop-grid");
+      if (!grid) return;
+
+      const prof = getActiveProfile();
+      const pts = prof ? prof.points : 0;
+      const unlocked = prof ? (prof.unlockedIds || ["egg"]) : ["egg"];
+      const curAv = getAvatarById(prof ? prof.avatarId : "egg");
+
+      document.getElementById("shop-current-emoji").textContent = curAv.emoji;
+      document.getElementById("shop-current-title").textContent = `目前大頭貼：${curAv.name}`;
+      document.getElementById("shop-points-info").textContent = currentNickname
+        ? `暱稱「${currentNickname}」｜累計積分：${pts.toLocaleString()} 分`
+        : `尚未登入暱稱｜首次登入預設為一顆雞蛋 🥚`;
+
+      const nextTier = AVATAR_TIERS.find(t => pts < t.points);
+      document.getElementById("shop-next-goal").textContent = nextTier
+        ? `下一款解鎖：${nextTier.emoji} ${nextTier.name}（需達 ${nextTier.points.toLocaleString()} 分，還差 ${(nextTier.points - pts).toLocaleString()} 分）`
+        : `👑 恭喜達成 20,001 分以上高級皇冠，全系列 12 款大頭貼皆可自由切換！`;
+
+      grid.innerHTML = AVATAR_TIERS.map(tier => {
+        const canUnlock = pts >= tier.points;
+        const isEquipped = curAv.id === tier.id;
+        let btnHtml = "";
+        if (isEquipped) {
+          btnHtml = `<button type="button" class="avatar-action-btn btn-equipped">✓ 使用中</button>`;
+        } else if (canUnlock) {
+          const label = unlocked.includes(tier.id) ? "切換使用" : "立即兌換";
+          btnHtml = `<button type="button" class="avatar-action-btn btn-equip" onclick="exchangeOrEquipAvatar('${tier.id}')">${label}</button>`;
+        } else {
+          const reqText = tier.id === "crown" ? "需 20,001 分以上" : `需 ${tier.points.toLocaleString()} 分`;
+          btnHtml = `<button type="button" class="avatar-action-btn btn-locked" disabled>${reqText}</button>`;
+        }
+
+        const reqLabel = tier.points === 0
+          ? "初始造型"
+          : (tier.id === "crown" ? "20,001 分以上" : `達 ${tier.points.toLocaleString()} 分`);
+
+        const cardCls = [
+          "avatar-item-card",
+          canUnlock ? "unlocked" : "",
+          isEquipped ? "equipped" : "",
+          tier.id === "crown" ? "crown-tier" : ""
+        ].filter(Boolean).join(" ");
+
+        return `
+          <div class="${cardCls}">
+            <div class="avatar-emoji-big">${tier.emoji}</div>
+            <div class="avatar-name">${tier.name}</div>
+            <div class="avatar-req">${reqLabel}</div>
+            ${btnHtml}
+          </div>
+        `;
+      }).join("");
+    }
+
+    let activeScope = "elem";
+    let difficulty = "easy";
+    let progressMap = JSON.parse(localStorage.getItem("app_word_schedule_v1") || "{}");
+    let usedTodayWords = new Set();
+    let bonusRoundCount = 0;
+    let isReEncourageDrillMode = false;
+    let dailyQueue = [];
+    let current = null;
+    let currentWrongCount = 0;
+    let dailyTotal = 0;
+    let dailyFinished = 0;
+    let totalScore = 0;
+    let combo = 0;
+    let maxCombo = Number(localStorage.getItem("app_max_combo") || 0);
+    let typedText = "";
+    let pickedSyls = [];
+    let roundOver = false;
+    let timeLeft = 35;
+    let timerId = null;
+
+    function stopTimer() {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    }
+
+    function renderTimerUI() {
+      const cfg = DIFF_CONFIG[difficulty] || DIFF_CONFIG.easy;
+      const secEl = document.getElementById("timer-sec");
+      const fillEl = document.getElementById("timer-fill");
+      secEl.textContent = `${Math.max(0, timeLeft)}s`;
+      const pct = Math.max(0, Math.min(100, (timeLeft / cfg.seconds) * 100));
+      fillEl.style.width = `${pct}%`;
+      fillEl.classList.remove("warn", "danger");
+      secEl.classList.remove("urgent");
+      if (pct <= 25) {
+        fillEl.classList.add("danger");
+        secEl.classList.add("urgent");
+      } else if (pct <= 50) {
+        fillEl.classList.add("warn");
+      }
+    }
+
+    function startTimer() {
+      stopTimer();
+      const cfg = DIFF_CONFIG[difficulty] || DIFF_CONFIG.easy;
+      timeLeft = cfg.seconds;
+      renderTimerUI();
+
+      timerId = setInterval(() => {
+        if (roundOver) {
+          stopTimer();
+          return;
+        }
+        timeLeft--;
+        renderTimerUI();
+        if (timeLeft <= 0) {
+          stopTimer();
+          handleTimeout();
+        }
+      }, 1000);
+    }
+
+    function moveWordToReEncourageZone(wordObj) {
+      const rec = getRecord(activeScope, wordObj.word);
+      const today = getTodayDay();
+      rec.meaning = wordObj.meaning || rec.meaning || "";
+      rec.phonetic = wordObj.phonetic || rec.phonetic || "";
+      rec.syllables = wordObj.syllables || rec.syllables || null;
+      rec.zone = "re_encourage";
+      rec.nextDueDay = today + 3;
+      rec.masteryStreak = 0;
+      rec.wrongTotal = (rec.wrongTotal || 0) + 1;
+      saveProgress();
+      updateBoostBadge();
+    }
+
+    function handleTimeout() {
+      if (roundOver) return;
+      currentWrongCount++;
+      combo = 0;
+      moveWordToReEncourageZone(current);
+
+      document.getElementById("err-counter").textContent = `錯：${currentWrongCount} 次（逾時）`;
+      document.getElementById("reveal-word").textContent = `${current.word}（${current.meaning}）`;
+      document.getElementById("diff-row").innerHTML = "";
+
+      const btn = document.getElementById("retry-or-next-btn");
+      if (currentWrongCount >= 3) {
+        roundOver = true;
+        dailyFinished++;
+        updateHeader();
+        document.getElementById("error-heading").textContent =
+          `⏱️ 時間到且累計錯 ${currentWrongCount} 次，已收入「💪 單字加油區」進行 3 天循環測試：`;
+        btn.textContent = "➡️ 記下重點，下一題";
+        btn.onclick = () => nextCard();
+      } else {
+        document.getElementById("error-heading").textContent =
+          `⏱️ 時間到！已放入「💪 單字加油區」（3 天循環測試），先再試拼一次：`;
+        btn.textContent = "💪 重新計時再試一次";
+        btn.onclick = () => {
+          document.getElementById("error-box").style.display = "none";
+          if (current.stage === 1) setupSyllables();
+          else { typedText = ""; renderTyped(); }
+          startTimer();
+        };
+      }
+      document.getElementById("error-box").style.display = "block";
+      speakWord(false);
+    }
+
+    function syncCurrentProfileToCloud(refreshUI = false) {
+      const prof = getActiveProfile();
+      if (!prof) {
+        if (refreshUI) renderLeaderboard();
+        return;
+      }
+      const curAv = getAvatarById(prof.avatarId);
+      const payload = {
+        nickname: prof.nickname,
+        emoji: curAv.emoji,
+        avatarName: curAv.name,
+        score: prof.points,
+        combo: prof.maxCombo || maxCombo
+      };
+      callBackendApi("submitScore", { payload })
+        .then(res => {
+          if (res && res.ok && Array.isArray(res.list)) {
+            cloudLeaderboardCache = res.list;
+          }
+          if (refreshUI) renderLeaderboard();
+        })
+        .catch(() => {
+          if (refreshUI) renderLeaderboard();
+        });
+    }
+
+    function refreshCloudLeaderboard() {
+      const hint = document.getElementById("lb-source-hint");
+      if (hint) hint.textContent = "⏳ 正在同步雲端排行榜...";
+      callBackendApi("getLeaderboard")
+        .then(res => {
+          if (res && res.ok && Array.isArray(res.list)) {
+            cloudLeaderboardCache = res.list;
+            if (hint) hint.textContent = "☁️ 已同步 Google 試算表全班即時排行榜";
+          }
+          renderLeaderboard();
+        })
+        .catch(() => {
+          if (hint) hint.textContent = "📱 目前顯示本機裝置排行榜紀錄（設定 GAS 網址可開啟全班排行）";
+          renderLeaderboard();
+        });
+    }
+
+    function renderLeaderboard() {
+      const box = document.getElementById("leaderboard-list");
+      if (!box) return;
+
+      const mergedMap = {};
+      cloudLeaderboardCache.forEach(item => {
+        mergedMap[item.nickname] = { ...item };
+      });
+      Object.values(studentProfiles).forEach(p => {
+        const av = getAvatarById(p.avatarId);
+        const pts = Number(p.points) || 0;
+        const mc = Number(p.maxCombo) || 0;
+        if (!mergedMap[p.nickname] || pts >= mergedMap[p.nickname].points) {
+          mergedMap[p.nickname] = {
+            nickname: p.nickname,
+            emoji: av.emoji,
+            avatarName: av.name,
+            points: pts,
+            maxCombo: Math.max(mc, mergedMap[p.nickname]?.maxCombo || 0)
+          };
+        }
+      });
+
+      const entries = Object.values(mergedMap).sort((a, b) => b.points - a.points);
+
+      if (entries.length === 0) {
+        box.innerHTML = '<p style="font-size:0.86rem; color:var(--text-sub); text-align:center; padding:10px 0;">尚無學生暱稱紀錄，快輸入暱稱開始闖關爭取名次吧！</p>';
+        return;
+      }
+
+      const medals = ["🥇", "🥈", "🥉"];
+      box.innerHTML = entries.map((item, idx) => {
+        const topClass = idx === 0 ? "top1" : (idx === 1 ? "top2" : (idx === 2 ? "top3" : ""));
+        const rankBadge = medals[idx] || `#${idx + 1}`;
+        const isMe = currentNickname && item.nickname === currentNickname;
+        return `
+          <div class="lb-row ${topClass}">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span style="font-size:1.55rem;">${item.emoji}</span>
+              <div>
+                <strong>${rankBadge} ${item.nickname} ${isMe ? "(我)" : ""}</strong>
+                <div style="font-size:0.76rem; color:var(--text-sub);">${item.avatarName} · 最高 ${item.maxCombo} 連勝</div>
+              </div>
+            </div>
+            <strong style="font-size:1rem; color:var(--sage-dark);">${item.points.toLocaleString()} 分</strong>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function setDifficulty(level, el) {
+      difficulty = level;
+      document.querySelectorAll(".diff-tab").forEach(b => b.classList.remove("active"));
+      if (el) el.classList.add("active");
+      loadDailyQueue(false);
+    }
+
+    function saveProgress() {
+      localStorage.setItem("app_word_schedule_v1", JSON.stringify(progressMap));
+    }
+
+    function getWordKey(scope, word) {
+      return `${scope}:${word.toLowerCase()}`;
+    }
+
+    function getRecord(scope, word) {
+      const k = getWordKey(scope, word);
+      if (!progressMap[k]) {
+        progressMap[k] = {
+          word: word,
+          scope: scope,
+          zone: "new",
+          nextDueDay: 0,
+          masteryStreak: 0,
+          wrongTotal: 0
+        };
+      }
+      return progressMap[k];
+    }
+
+    function getZoneStats(scope) {
+      const bank = getActiveBankList(scope);
+      const bankWordMap = {};
+      bank.forEach(item => {
+        bankWordMap[item.word.toLowerCase()] = item;
+      });
+
+      const reList = [];
+      let masterCount = 0;
+      let graduatedCount = 0;
+
+      Object.values(progressMap).forEach(rec => {
+        if (rec.scope !== scope) return;
+        if (rec.zone === "re_encourage") {
+          const baseItem = bankWordMap[rec.word.toLowerCase()] || {};
+          reList.push({
+            word: rec.word,
+            meaning: rec.meaning || baseItem.meaning || "",
+            phonetic: rec.phonetic || baseItem.phonetic || "",
+            syllables: rec.syllables || baseItem.syllables || null,
+            rec
+          });
+        } else if (rec.zone === "mastered") {
+          masterCount++;
+        } else if (rec.zone === "graduated") {
+          graduatedCount++;
+        }
+      });
+
+      reList.sort((a, b) => (a.rec.nextDueDay || 0) - (b.rec.nextDueDay || 0));
+      return { reList, masterCount, graduatedCount };
+    }
+
+    function updateBoostBadge() {
+      const { reList } = getZoneStats(activeScope);
+      const badge = document.getElementById("nav-boost-badge");
+      if (!badge) return;
+      if (reList.length > 0) {
+        badge.style.display = "inline-block";
+        badge.textContent = reList.length;
+      } else {
+        badge.style.display = "none";
+      }
+    }
+
+    function renderBoostZone() {
+      const { reList, masterCount, graduatedCount } = getZoneStats(activeScope);
+      const scopeNames = { elem: "國小字庫", junior: "國中字庫", custom: "自訂單字庫" };
+      document.getElementById("boost-scope-label").textContent = `目前學段：${scopeNames[activeScope] || "國小字庫"}`;
+      document.getElementById("stat-re-count").textContent = reList.length;
+      document.getElementById("stat-master-count").textContent = masterCount;
+      document.getElementById("stat-grad-count").textContent = graduatedCount;
+
+      const drillBtn = document.getElementById("start-boost-drill-btn");
+      const listEl = document.getElementById("boost-word-list");
+
+      if (reList.length === 0) {
+        drillBtn.disabled = true;
+        drillBtn.style.opacity = "0.45";
+        drillBtn.style.cursor = "not-allowed";
+        drillBtn.textContent = "🎉 目前沒有待加強的錯字單字！";
+        listEl.innerHTML = '<p style="font-size:0.86rem; color:var(--text-sub); text-align:center; padding:14px 0;">太棒了！單字加油區目前清空，繼續保持全對實力！</p>';
+        return;
+      }
+
+      drillBtn.disabled = false;
+      drillBtn.style.opacity = "1";
+      drillBtn.style.cursor = "pointer";
+      drillBtn.textContent = `🔥 立即特訓加油區單字（共 ${reList.length} 字）`;
+
+      const today = getTodayDay();
+      listEl.innerHTML = reList.map(item => {
+        const diffDays = Math.max(0, (item.rec.nextDueDay || today) - today);
+        const statusText = diffDays === 0 ? "今日循環測驗到期" : `${diffDays} 天後循環測驗`;
+        const badgeCls = diffDays === 0 ? "re-word-badge due" : "re-word-badge";
+        return `
+          <div class="re-word-item">
+            <div>
+              <div class="re-word-main">${item.word} <span style="font-size:0.84rem; color:var(--text-main); font-weight:700;">${item.meaning}</span></div>
+              <div class="re-word-sub">${item.phonetic || ""} · 累計錯 ${item.rec.wrongTotal || 1} 次</div>
+            </div>
+            <span class="${badgeCls}">${statusText}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function startReEncourageDrill() {
+      const { reList } = getZoneStats(activeScope);
+      if (reList.length === 0) return;
+      isReEncourageDrillMode = true;
+      document.getElementById("re-drill-banner").style.display = "flex";
+      switchTab("practice", document.querySelectorAll(".nav-item")[0]);
+
+      stopTimer();
+      document.getElementById("daily-complete-box").style.display = "none";
+      document.getElementById("question-panel").style.display = "block";
+
+      dailyQueue = reList.map(item => ({
+        word: item.word,
+        meaning: item.meaning,
+        phonetic: item.phonetic,
+        syllables: item.syllables,
+        scope: activeScope,
+        rec: item.rec
+      }));
+      dailyTotal = dailyQueue.length;
+      dailyFinished = 0;
+      updateHeader();
+      nextCard();
+    }
+
+    function exitReEncourageDrill() {
+      isReEncourageDrillMode = false;
+      document.getElementById("re-drill-banner").style.display = "none";
+      loadDailyQueue(false);
+    }
+
+    function buildKeyboard() {
+      const rows = [
+        ["q","w","e","r","t","y","u","i","o","p"],
+        ["a","s","d","f","g","h","j","k","l"],
+        ["💡提示","z","x","c","v","b","n","m","⌫"],
+        ["清空","確認送出 ✅"]
+      ];
+      const kb = document.getElementById("app-keyboard");
+      kb.innerHTML = "";
+      rows.forEach(r => {
+        const rowDiv = document.createElement("div");
+        rowDiv.className = "kb-row";
+        r.forEach(k => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = k;
+          if (k === "確認送出 ✅") {
+            btn.className = "key-btn key-submit";
+            btn.onclick = submitTyped;
+          } else if (k === "⌫" || k === "💡提示" || k === "清空") {
+            btn.className = "key-btn key-action";
+            if (k === "💡提示") btn.id = "kb-hint-btn";
+            btn.onclick = () => handleSpecialKey(k);
+          } else {
+            btn.className = "key-btn";
+            btn.onclick = () => pressLetter(k);
+          }
+          rowDiv.appendChild(btn);
+        });
+        kb.appendChild(rowDiv);
+      });
+    }
+
+    function pressLetter(ch) {
+      if (roundOver) return;
+      if (typedText.length < 24) {
+        typedText += ch;
+        renderTyped();
+      }
+    }
+
+    function handleSpecialKey(k) {
+      if (roundOver) return;
+      if (k === "⌫") {
+        typedText = typedText.slice(0, -1);
+        renderTyped();
+      } else if (k === "清空") {
+        typedText = "";
+        renderTyped();
+      } else if (k === "💡提示") {
+        if (difficulty === "hard") return;
+        const target = current.word;
+        let nextLen = 1;
+        for (let i = 0; i < typedText.length; i++) {
+          if (typedText[i].toLowerCase() === target[i]?.toLowerCase()) nextLen = i + 2;
+          else break;
+        }
+        typedText = target.slice(0, Math.min(nextLen, target.length));
+        renderTyped();
+      }
+    }
+
+    function renderTyped() {
+      const screen = document.getElementById("typed-screen");
+      screen.innerHTML = typedText
+        ? typedText
+        : '<span class="typed-placeholder">請用下方鍵盤拼出單字</span>';
+    }
+
+    function autoSyllables(w) {
+      if (w.length <= 4) return [w];
+      const m = w.match(/[^aeiouy]*[aeiouy]+(?:[^aeiouy](?![aeiouy]))?/gi);
+      return (m && m.length > 1) ? m : [w.slice(0, Math.ceil(w.length / 2)), w.slice(Math.ceil(w.length / 2))];
+    }
+
+    function switchTab(name, el) {
+      document.querySelectorAll(".tab-page").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      if (el) el.classList.add("active");
+      if (name === "boost") renderBoostZone();
+      if (name === "avatar") renderAvatarShop();
+      if (name === "ranking") refreshCloudLeaderboard();
+      if (name === "custom") {
+        updateHeader();
+        loadCustomTextarea();
+        const urlInp = document.getElementById("gas-api-url-input");
+        if (urlInp) urlInp.value = gasApiUrl;
+      }
+    }
+
+    function switchGradeOrBank() {
+      activeScope = document.getElementById("grade-select").value;
+      isReEncourageDrillMode = false;
+      document.getElementById("re-drill-banner").style.display = "none";
+      updateBoostBadge();
+      loadDailyQueue(false);
+    }
+
+    function getActiveBankList(scopeOverride) {
+      const target = scopeOverride || activeScope;
+      if (target === "custom") return BANKS.custom.length > 0 ? BANKS.custom : FALLBACK_ELEM;
+      if (target === "junior") return BANKS.junior.length > 0 ? BANKS.junior : FALLBACK_ELEM;
+      return BANKS.elem.length > 0 ? BANKS.elem : FALLBACK_ELEM;
+    }
+
+    function filterPoolByDifficulty(pool) {
+      if (pool.length <= 15) return pool;
+      if (difficulty === "easy") {
+        const sub = pool.filter(w => w.word.length <= 6);
+        return sub.length >= 10 ? sub : pool;
+      }
+      if (difficulty === "medium") {
+        const sub = pool.filter(w => w.word.length >= 6 && w.word.length <= 9);
+        return sub.length >= 10 ? sub : pool;
+      }
+      const sub = pool.filter(w => w.word.length >= 8);
+      return sub.length >= 10 ? sub : pool;
+    }
+
+    function loadDailyQueue(isExtraRound = false) {
+      stopTimer();
+      isReEncourageDrillMode = false;
+      document.getElementById("re-drill-banner").style.display = "none";
+      document.getElementById("daily-complete-box").style.display = "none";
+      document.getElementById("question-panel").style.display = "block";
+
+      if (!isExtraRound) {
+        usedTodayWords = new Set();
+        bonusRoundCount = 0;
+        totalScore = 0;
+      }
+
+      const fullBank = getActiveBankList();
+      const bank = filterPoolByDifficulty(fullBank);
+      const today = getTodayDay();
+      const dueRe = [];
+      const dueMaster = [];
+      const freshNew = [];
+      const remainingPool = [];
+
+      bank.forEach(item => {
+        const wLower = item.word.toLowerCase();
+        if (usedTodayWords.has(wLower)) return;
+        const rec = getRecord(activeScope, item.word);
+
+        if (rec.zone === "graduated") return;
+
+        const entry = { ...item, scope: activeScope, rec };
+        if (rec.zone === "re_encourage") {
+          if (today >= rec.nextDueDay) dueRe.push(entry);
+        } else if (rec.zone === "mastered") {
+          if (today >= rec.nextDueDay) dueMaster.push(entry);
+        } else {
+          freshNew.push(entry);
+          remainingPool.push(entry);
+        }
+      });
+
+      dueMaster.sort(() => Math.random() - 0.5);
+      remainingPool.sort(() => Math.random() - 0.5);
+
+      let chosen = [...dueRe, ...dueMaster].slice(0, 10);
+      if (chosen.length < 10) {
+        for (const it of freshNew) {
+          if (chosen.length >= 10) break;
+          if (!chosen.some(c => c.word.toLowerCase() === it.word.toLowerCase())) {
+            chosen.push(it);
+          }
+        }
+      }
+      if (chosen.length < 10) {
+        for (const it of remainingPool) {
+          if (chosen.length >= 10) break;
+          if (!chosen.some(c => c.word.toLowerCase() === it.word.toLowerCase())) {
+            chosen.push(it);
+          }
+        }
+      }
+
+      if (chosen.length < 10) {
+        const ungraduated = bank
+          .filter(it => getRecord(activeScope, it.word).zone !== "graduated")
+          .sort(() => Math.random() - 0.5);
+        for (const it of ungraduated) {
+          if (chosen.length >= 10) break;
+          if (!chosen.some(c => c.word.toLowerCase() === it.word.toLowerCase())) {
+            chosen.push({ ...it, scope: activeScope, rec: getRecord(activeScope, it.word) });
+          }
+        }
+      }
+
+      chosen.forEach(c => usedTodayWords.add(c.word.toLowerCase()));
+
+      dailyQueue = chosen;
+      dailyTotal = dailyQueue.length;
+      dailyFinished = 0;
+      saveProgress();
+      updateBoostBadge();
+      updateHeader();
+      nextCard();
+    }
+
+    function continueExtraChallenge() {
+      if (isReEncourageDrillMode) {
+        exitReEncourageDrill();
+        return;
+      }
+      bonusRoundCount++;
+      launchConfetti(40);
+      loadDailyQueue(true);
+    }
+
+    function showDailyCompleteBanner() {
+      stopTimer();
+      current = null;
+      syncCurrentProfileToCloud(true);
+      launchConfetti(60);
+
+      document.getElementById("question-panel").style.display = "none";
+      const box = document.getElementById("daily-complete-box");
+      if (isReEncourageDrillMode) {
+        document.getElementById("daily-complete-title").textContent = "💪 加油區單字特訓完成！";
+        document.getElementById("daily-complete-summary").textContent =
+          "答對的單字已晉級「🌟 精熟區」（7 天後再次測驗），答錯的單字繼續留在加油區 3 天循環複習！";
+        document.getElementById("continue-challenge-btn").textContent = "🎯 返回一般聽寫練習";
+      } else {
+        const roundText = bonusRoundCount > 0 ? `（含加碼第 ${bonusRoundCount} 輪）` : "（當天 10 題）";
+        document.getElementById("daily-complete-title").textContent = "🎊 恭喜完成當天 10 題挑戰！";
+        document.getElementById("daily-complete-summary").textContent =
+          `已完成${roundText}挑戰，本輪獲得 ${totalScore.toLocaleString()} 分！想繼續挑戰嗎？`;
+        document.getElementById("continue-challenge-btn").textContent =
+          `🚀 繼續挑戰（再練 ${Math.min(10, Math.max(1, getActiveBankList().length))} 題）`;
+      }
+      box.style.display = "block";
+      updateHeader();
+    }
+
+    function nextCard() {
+      roundOver = false;
+      currentWrongCount = 0;
+      document.getElementById("praise-box").style.display = "none";
+      document.getElementById("error-box").style.display = "none";
+
+      if (dailyQueue.length === 0) {
+        showDailyCompleteBanner();
+        return;
+      }
+
+      current = dailyQueue.shift();
+      const rec = getRecord(activeScope, current.word);
+      current.rec = rec;
+
+      const meaningEl = document.getElementById("word-meaning");
+      const phoneticEl = document.getElementById("word-phonetic");
+
+      if (difficulty === "hard") {
+        meaningEl.textContent = "🎧 聽音盲測（點擊聽發音作答）";
+        meaningEl.classList.add("blind-mode");
+        phoneticEl.textContent = "困難模式：不顯示音標與提示";
+      } else {
+        meaningEl.textContent = current.meaning;
+        meaningEl.classList.remove("blind-mode");
+        phoneticEl.textContent = current.phonetic || "";
+      }
+
+      document.getElementById("err-counter").textContent = "錯：0 次";
+      picVisible = (difficulty === "easy");
+      updateVisualPicDisplay();
+
+      const zPill = document.getElementById("zone-pill");
+      zPill.className = "zone-pill";
+      if (rec.zone === "re_encourage") {
+        zPill.classList.add("zone-re");
+        zPill.textContent = "💪 加油區 (3天循環)";
+      } else if (rec.zone === "mastered") {
+        zPill.classList.add("zone-master");
+        zPill.textContent = `🌟 精熟區 (${rec.masteryStreak}/3)`;
+      } else {
+        zPill.classList.add("zone-new");
+        zPill.textContent = "🆕 今日新字";
+      }
+
+      const mode = document.getElementById("mode-select").value;
+      let stage = 1;
+      if (mode === "auto") {
+        stage = difficulty === "easy" ? 1 : (difficulty === "medium" ? 2 : 3);
+      } else {
+        stage = mode === "progressive" ? 1 : (mode === "syllable" ? 1 : mode === "cloze" ? 2 : 3);
+      }
+      current.stage = stage;
+
+      const diffTag = DIFF_CONFIG[difficulty]?.label || "🌱 簡單";
+      const labels = {
+        1: `${diffTag}｜音節積木`,
+        2: `${diffTag}｜聽寫克漏字`,
+        3: `${diffTag}｜全真聽寫`
+      };
+      document.getElementById("stage-badge").textContent = labels[stage];
+
+      const hintBtn = document.getElementById("kb-hint-btn");
+      if (hintBtn) {
+        hintBtn.style.opacity = difficulty === "hard" ? "0.35" : "1";
+        hintBtn.style.pointerEvents = difficulty === "hard" ? "none" : "auto";
+      }
+
+      if (stage === 1) {
+        document.getElementById("area-syllable").style.display = "block";
+        document.getElementById("area-keyboard").style.display = "none";
+        setupSyllables();
+      } else {
+        document.getElementById("area-syllable").style.display = "none";
+        document.getElementById("area-keyboard").style.display = "block";
+        typedText = "";
+        renderTyped();
+        const cloze = document.getElementById("cloze-pattern");
+        if (stage === 2) {
+          cloze.style.display = "block";
+          cloze.textContent = current.word.split("").map((c, i) =>
+            (i === 0 || i === current.word.length - 1 || (!"aeiou".includes(c.toLowerCase()) && i % 2 === 0)) ? c : "_"
+          ).join(" ");
+        } else {
+          cloze.style.display = "none";
+        }
+      }
+
+      updateHeader();
+      startTimer();
+    }
+
+    function applyEqualColumns(el, count) {
+      const cols = Math.max(1, Math.min(count || 1, 4));
+      el.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+    }
+
+    function setupSyllables() {
+      pickedSyls = [];
+      const syls = current.syllables || autoSyllables(current.word);
+      const shuffled = syls.map((t, i) => ({ t, i })).sort(() => Math.random() - 0.5);
+      const grid = document.getElementById("syllable-grid");
+      applyEqualColumns(grid, shuffled.length);
+      grid.innerHTML = "";
+      shuffled.forEach(item => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "syl-btn";
+        b.textContent = item.t;
+        b.onclick = () => {
+          if (roundOver) return;
+          b.classList.add("used");
+          pickedSyls.push(item.t);
+          renderSlots();
+          if (pickedSyls.length === syls.length) {
+            const joined = pickedSyls.join("");
+            if (joined.toLowerCase() === current.word.toLowerCase()) handleSuccess();
+            else handleMistake(joined);
+          }
+        };
+        grid.appendChild(b);
+      });
+      renderSlots();
+    }
+
+    function renderSlots() {
+      const box = document.getElementById("assembled-slots");
+      const syls = current ? (current.syllables || autoSyllables(current.word)) : [];
+      if (pickedSyls.length === 0) {
+        box.style.gridTemplateColumns = "1fr";
+        box.innerHTML = '<span style="color:#9AA39F; font-size:0.86rem; text-align:center;">請依序點擊下方音節積木</span>';
+        return;
+      }
+      applyEqualColumns(box, syls.length || pickedSyls.length);
+      box.innerHTML = pickedSyls.map(s => `<span class="slot-chip">${s}</span>`).join("");
+    }
+
+    function resetSyllables() {
+      if (roundOver) return;
+      pickedSyls = [];
+      document.querySelectorAll(".syl-btn").forEach(el => el.classList.remove("used"));
+      renderSlots();
+    }
+
+    function submitTyped() {
+      if (roundOver || !typedText) return;
+      if (typedText.toLowerCase() === current.word.toLowerCase()) handleSuccess();
+      else handleMistake(typedText);
+    }
+
+    function applyZoneRuleOnCorrect() {
+      const rec = getRecord(activeScope, current.word);
+      const today = getTodayDay();
+      rec.meaning = current.meaning || rec.meaning || "";
+      rec.phonetic = current.phonetic || rec.phonetic || "";
+      rec.syllables = current.syllables || rec.syllables || null;
+
+      if (rec.zone === "re_encourage") {
+        rec.zone = "mastered";
+        rec.masteryStreak = 1;
+        rec.nextDueDay = today + 7;
+        saveProgress();
+        updateBoostBadge();
+        return "🌟 回答正確！已從「單字加油區」晉級至「精熟區」（第 1/3 次），7 天後將再次測驗！";
+      }
+
+      if (rec.zone === "mastered") {
+        const nextStreak = (rec.masteryStreak || 1) + 1;
+        if (nextStreak >= 3) {
+          rec.zone = "graduated";
+          rec.masteryStreak = 3;
+          rec.nextDueDay = 99999999;
+          saveProgress();
+          updateBoostBadge();
+          return "🎓 太厲害了！精熟區已重複通過 3 次，正式確認精熟（畢業），之後不再出現！";
+        } else {
+          rec.masteryStreak = nextStreak;
+          rec.nextDueDay = today + 7;
+          saveProgress();
+          updateBoostBadge();
+          return `🌟 精熟區複習通過（第 ${nextStreak}/3 次），7 天後將再次測驗！`;
+        }
+      }
+
+      rec.zone = "mastered";
+      rec.masteryStreak = 1;
+      rec.nextDueDay = today + 7;
+      saveProgress();
+      updateBoostBadge();
+      return "🌟 一次答對！直接進入「精熟區」（第 1/3 次），7 天後將再次測驗！";
+    }
+
+    function handleSuccess() {
+      roundOver = true;
+      stopTimer();
+      dailyFinished++;
+      combo++;
+      if (combo > maxCombo) {
+        maxCombo = combo;
+        localStorage.setItem("app_max_combo", String(maxCombo));
+      }
+
+      const cfg = DIFF_CONFIG[difficulty] || DIFF_CONFIG.easy;
+      const firstTryBonus = currentWrongCount === 0 ? 100 : 0;
+      const earned = cfg.baseScore + Math.max(0, timeLeft) * 10 + (combo - 1) * 50 + firstTryBonus;
+      totalScore += earned;
+      const unlockedTier = addPointsToCurrentNickname(earned);
+
+      document.getElementById("word-meaning").textContent = current.meaning;
+      document.getElementById("word-meaning").classList.remove("blind-mode");
+      document.getElementById("word-phonetic").textContent = current.phonetic || "";
+
+      const ruleMsg = applyZoneRuleOnCorrect();
+      updateHeader();
+      playChime();
+      launchConfetti(unlockedTier ? 75 : (combo >= 5 ? 55 : 30));
+
+      const p = PRAISES[Math.floor(Math.random() * PRAISES.length)];
+      const unlockNotice = unlockedTier
+        ? ` 🎁 恭喜解鎖新頭貼【${unlockedTier.emoji} ${unlockedTier.name}】！`
+        : "";
+      document.getElementById("praise-title").textContent = `${p.t}（+${earned} 分）`;
+      document.getElementById("praise-desc").textContent = `${ruleMsg}${unlockNotice} ${combo >= 3 ? `（🔥 ${combo} 連勝！）` : ""}`;
+      document.getElementById("praise-box").style.display = "block";
+      speakWord(true);
+    }
+
+    function handleMistake(attempt) {
+      currentWrongCount++;
+      combo = 0;
+
+      moveWordToReEncourageZone(current);
+
+      document.getElementById("err-counter").textContent = `錯：${currentWrongCount} 次`;
+
+      const row = document.getElementById("diff-row");
+      row.innerHTML = "";
+      for (let i = 0; i < current.word.length; i++) {
+        const sp = document.createElement("span");
+        const ok = attempt[i] && attempt[i].toLowerCase() === current.word[i].toLowerCase();
+        sp.className = "diff-char " + (ok ? "ok-char" : "bad-char");
+        sp.textContent = current.word[i];
+        row.appendChild(sp);
+      }
+      document.getElementById("reveal-word").textContent = `${current.word}（${current.meaning}）`;
+
+      const btn = document.getElementById("retry-or-next-btn");
+      if (currentWrongCount >= 3) {
+        roundOver = true;
+        stopTimer();
+        dailyFinished++;
+        updateHeader();
+        document.getElementById("error-heading").textContent =
+          `已錯 ${currentWrongCount} 次，單字已收入「💪 單字加油區」進行 3 天循環測試：`;
+        btn.textContent = "➡️ 記下重點，下一題";
+        btn.onclick = () => nextCard();
+      } else {
+        document.getElementById("error-heading").textContent =
+          `拼錯第 ${currentWrongCount} 次！已放入「💪 單字加油區」（3 天循環測試），再試拼一次：`;
+        btn.textContent = "💪 再試一次";
+        btn.onclick = () => retrySameWord();
+      }
+
+      document.getElementById("error-box").style.display = "block";
+      speakWord(false);
+    }
+
+    function retrySameWord() {
+      document.getElementById("error-box").style.display = "none";
+      if (current.stage === 1) {
+        setupSyllables();
+      } else {
+        typedText = "";
+        renderTyped();
+      }
+    }
+
+    function handleErrorAction() {
+      retrySameWord();
+    }
+
+    function updateHeader() {
+      const prof = getActiveProfile();
+      const nickPts = prof ? prof.points : totalScore;
+      const curAv = getAvatarById(prof ? prof.avatarId : "egg");
+
+      document.getElementById("header-avatar-emoji").textContent = curAv.emoji;
+      document.getElementById("header-student-sub").textContent = currentNickname
+        ? `${currentNickname} · ${curAv.name}`
+        : `尚未登入 · 一顆雞蛋`;
+      document.getElementById("score-num").textContent = nickPts.toLocaleString();
+      document.getElementById("combo-num").textContent = combo;
+
+      const pill = document.getElementById("combo-pill");
+      if (combo >= 3) pill.classList.add("hot");
+      else pill.classList.remove("hot");
+
+      const shownDone = current ? Math.min(dailyFinished + 1, dailyTotal) : dailyFinished;
+      document.getElementById("stat-daily").textContent = `${shownDone}/${dailyTotal}`;
+
+      if (document.getElementById("award-nick")) {
+        document.getElementById("award-nick").textContent = currentNickname || "尚未登入";
+        document.getElementById("award-cur-score").textContent = `${nickPts.toLocaleString()} 分`;
+        document.getElementById("award-max-combo").textContent = `${Math.max(maxCombo, prof ? (prof.maxCombo || 0) : 0)} 連勝`;
+      }
+    }
+
+    function speakWord(withCheer = false) {
+      if (!current || !("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u1 = new SpeechSynthesisUtterance(current.word);
+      u1.lang = "en-US";
+      u1.rate = 0.88;
+      window.speechSynthesis.speak(u1);
+      if (withCheer) {
+        const u2 = new SpeechSynthesisUtterance(CHEERS[Math.floor(Math.random() * CHEERS.length)]);
+        u2.lang = "en-US";
+        u2.rate = 1.08;
+        u2.pitch = 1.15;
+        window.speechSynthesis.speak(u2);
+      }
+    }
+
+    function playChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = "triangle";
+          o.frequency.setValueAtTime(f, ctx.currentTime + i * 0.07);
+          g.gain.setValueAtTime(0.14, ctx.currentTime + i * 0.07);
+          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.07 + 0.3);
+          o.connect(g);
+          g.connect(ctx.destination);
+          o.start(ctx.currentTime + i * 0.07);
+          o.stop(ctx.currentTime + i * 0.07 + 0.32);
+        });
+      } catch (e) {}
+    }
+
+    function launchConfetti(n = 50) {
+      const c = document.getElementById("confetti-canvas");
+      const ctx = c.getContext("2d");
+      c.width = window.innerWidth;
+      c.height = window.innerHeight;
+      const colors = ["#6E8B7A", "#6B86A1", "#C9857D", "#D69749", "#F4C430"];
+      const ps = Array.from({ length: n }, () => ({
+        x: Math.random() * c.width,
+        y: -20,
+        w: Math.random() * 9 + 5,
+        h: Math.random() * 6 + 4,
+        col: colors[Math.floor(Math.random() * colors.length)],
+        vx: (Math.random() - 0.5) * 5,
+        vy: Math.random() * 4 + 3
+      }));
+      let f = 0;
+      (function loop() {
+        ctx.clearRect(0, 0, c.width, c.height);
+        ps.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          ctx.fillStyle = p.col;
+          ctx.fillRect(p.x, p.y, p.w, p.h);
+        });
+        if (++f < 70) requestAnimationFrame(loop);
+        else ctx.clearRect(0, 0, c.width, c.height);
+      })();
+    }
+
+    function loadFromGoogleSheet() {
+      const statusEl = document.getElementById("sheet-status");
+      const targetScope = activeScope === "junior" ? "junior" : "elem";
+      statusEl.textContent = "⏳ 正在同步 Google 試算表單字...";
+
+      callBackendApi("getWords", { scope: targetScope })
+        .then(res => {
+          if (!res || !res.ok || !res.words || res.words.length === 0) {
+            statusEl.textContent = "⚠️ 讀取失敗：" + (res && res.error ? res.error : "無有效單字");
+            return;
+          }
+          BANKS[targetScope] = res.words;
+          localStorage.setItem(targetScope === "junior" ? "app_sheet_junior_bank" : "app_sheet_elem_bank", JSON.stringify(res.words));
+          statusEl.textContent = `✅ 已從「${res.sheetName || "字庫"}」載入 ${res.words.length} 個單字！`;
+          switchTab("practice", document.querySelectorAll(".nav-item")[0]);
+          loadDailyQueue(false);
+        })
+        .catch(err => {
+          statusEl.textContent = "⚠️ " + (err && err.message ? err.message : err) + "（目前使用內建／本機字庫）";
+        });
+    }
+
+    function loadCustomTextarea() {
+      const box = document.getElementById("custom-words-input");
+      if (!box || BANKS.custom.length === 0) return;
+      box.value = BANKS.custom.map(w => `${w.word}, ${w.meaning}`).join("
+");
+    }
+
+    function saveCustomWords() {
+      const raw = (document.getElementById("custom-words-input").value || "").trim();
+      if (!raw) {
+        alert("請先輸入自訂單字（每行格式：英文, 中文）");
+        return;
+      }
+      const parsed = [];
+      raw.split(/\r?\n/).forEach(line => {
+        const parts = line.split(/[,，\t]/).map(s => s.trim()).filter(Boolean);
+        if (parts.length >= 2) {
+          parsed.push({
+            word: parts[0],
+            meaning: parts[1],
+            phonetic: parts[2] || "",
+            syllables: parts[3] ? parts[3].split(/[-–—\/\|]/).map(s => s.trim()).filter(Boolean) : null
+          });
+        }
+      });
+      if (parsed.length === 0) {
+        alert("格式不符，請確認每行都有「英文單字, 中文解釋」");
+        return;
+      }
+      BANKS.custom = parsed;
+      localStorage.setItem("app_custom_bank", JSON.stringify(parsed));
+      activeScope = "custom";
+      document.getElementById("grade-select").value = "custom";
+      switchTab("practice", document.querySelectorAll(".nav-item")[0]);
+      loadDailyQueue(false);
+    }
+
+    document.addEventListener("keydown", e => {
+      const activeTag = document.activeElement ? document.activeElement.tagName : "";
+      if (activeTag === "INPUT" || activeTag === "TEXTAREA" || activeTag === "SELECT") return;
+      if (!current || roundOver || current.stage === 1) return;
+
+      if (/^[a-zA-Z]$/.test(e.key)) {
+        e.preventDefault();
+        pressLetter(e.key.toLowerCase());
+      } else if (e.key === "Backspace") {
+        e.preventDefault();
+        handleSpecialKey("⌫");
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        submitTyped();
+      }
+    });
+
+    if (currentNickname && document.getElementById("login-nickname-input")) {
+      document.getElementById("login-nickname-input").value = currentNickname;
+      ensureNicknameProfile(currentNickname);
+    }
+    buildKeyboard();
+    loadDailyQueue(false);
+    updateBoostBadge();
+    renderAvatarShop();
+    refreshCloudLeaderboard();
+  </script>
+</body>
+</html>
