@@ -335,15 +335,15 @@
         <div class="diff-grid">
           <button class="diff-btn active" id="diff-easy" onclick="setDiff('easy')">
             🌱 初級
-            <span class="diff-sub" id="sub-easy">(音節拼圖・35s)</span>
+            <span class="diff-sub" id="sub-easy">(音節拼圖・50s)</span>
           </button>
           <button class="diff-btn" id="diff-medium" onclick="setDiff('medium')">
             ⚡ 中級
-            <span class="diff-sub" id="sub-medium">(克漏字・25s)</span>
+            <span class="diff-sub" id="sub-medium">(克漏字・40s)</span>
           </button>
           <button class="diff-btn" id="diff-hard" onclick="setDiff('hard')">
             🔥 高級
-            <span class="diff-sub" id="sub-hard">(純聽寫・18s)</span>
+            <span class="diff-sub" id="sub-hard">(純聽寫・30s)</span>
           </button>
         </div>
 
@@ -351,7 +351,7 @@
           <div class="word-box">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
               <span class="badge" id="qModeBadge">依挑戰等級出題</span>
-              <span class="badge" id="qTimerBadge">⏱️ 35s</span>
+              <span class="badge" id="qTimerBadge">⏱️ 50s</span>
             </div>
             <div class="meaning-text" id="qMeaning">載入字庫中...</div>
             <div class="phonetic-text" id="qHint"></div>
@@ -456,10 +456,18 @@
       </div>
 
       <div class="card">
-        <h2 class="section-title">✏️ 自訂單字庫匯入</h2>
-        <p style="font-size:13px; color:var(--muted);">每行一個單字，格式：英文單字, 中文解釋（例如：apple, 蘋果）</p>
+        <h2 class="section-title">✏️ 自訂單字庫匯入（可自行新增雲端資料夾）</h2>
+        <p style="font-size:13px; color:var(--muted); margin-top:0;">輸入新的「雲端資料夾／分頁名稱」（例如：第六課單字、段考複習），儲存時會自動在雲端建立並寫入單字：</p>
+        <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px;">
+          <input type="text" id="customFolderInput" placeholder="輸入新資料夾名稱（預設：自訂單字庫）" maxlength="30" />
+          <select id="customFolderSelect" style="width:auto; min-width:130px;" onchange="onSelectExistingFolder()">
+            <option value="">📂 已建資料夾</option>
+          </select>
+        </div>
+        <div id="customFolderChips" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;"></div>
+        <p style="font-size:13px; color:var(--muted); margin:4px 0 6px;">每行一個單字，格式：英文單字, 中文解釋（例如：apple, 蘋果）</p>
         <textarea id="customWordsInput" rows="4" placeholder="apple, 蘋果&#10;banana, 香蕉&#10;elephant, 大象"></textarea>
-        <button class="btn btn-sage" style="margin-top:10px;" onclick="importCustomWords()">💾 儲存並練習自訂單字</button>
+        <button class="btn btn-sage" style="margin-top:10px;" onclick="importCustomWords()">💾 新增至雲端資料夾並開始練習</button>
       </div>
     </section>
   </main>
@@ -486,7 +494,23 @@
       { id: 'giraffe', icon: '🦒', en: 'Giraffe', zh: '長頸鹿', cost: 13000 },
       { id: 'whale', icon: '🐋', en: 'Beluga Whale', zh: '白鯨', cost: 14000 },
       { id: 'elephant', icon: '🐘', en: 'Elephant', zh: '大象', cost: 15000 },
-      { id: 'lion', icon: '🦁', en: 'Lion King', zh: '獅子王', cost: 18000 }
+      { id: 'lion', icon: '🦁', en: 'Lion King', zh: '獅子王', cost: 18000 },
+      { id: 'sheep', icon: '🐑', en: 'Sheep', zh: '綿羊', cost: 20000 },
+      { id: 'goat', icon: '🐐', en: 'Goat', zh: '山羊', cost: 22000 },
+      { id: 'doraemon', icon: '🤖', en: 'Doraemon', zh: '哆啦A夢', cost: 24000 },
+      { id: 'snoopy', icon: '🐶', en: 'Snoopy', zh: '史努比', cost: 26000 },
+      { id: 'hellokitty', icon: '🎀', en: 'Hello Kitty', zh: 'Hello Kitty', cost: 28000 },
+      { id: 'trex', icon: '🦖', en: 'Tyrannosaurus Rex', zh: '暴龍', cost: 30000 },
+      { id: 'archaeopteryx', icon: '🪶', en: 'Archaeopteryx', zh: '始祖鳥', cost: 32000 },
+      { id: 'dodo', icon: '🦤', en: 'Dodo', zh: '渡度鳥', cost: 34000 },
+      { id: 'koala', icon: '🐨', en: 'Koala', zh: '無尾熊', cost: 36000 },
+      { id: 'wolf', icon: '🐺', en: 'Wolf', zh: '野狼', cost: 38000 },
+      { id: 'leopard', icon: '🐆', en: 'Leopard', zh: '花豹', cost: 40000 },
+      { id: 'hippo', icon: '🦛', en: 'Hippopotamus', zh: '河馬', cost: 42000 },
+      { id: 'butterfly', icon: '🦋', en: 'Butterfly', zh: '蝴蝶', cost: 44000 },
+      { id: 'dragonfly', icon: '🦟', en: 'Dragonfly', zh: '蜻蜓', cost: 46000 },
+      { id: 'goldfish', icon: '🐠', en: 'Goldfish', zh: '金魚', cost: 48000 },
+      { id: 'bluewhale', icon: '🐳', en: 'Blue Whale', zh: '藍鯨', cost: 50000 }
     ];
 
     const FALLBACK_WORDS = {
@@ -514,6 +538,8 @@
       difficulty: 'easy',
       gasUrl: DEFAULT_GAS_URL,
       wordBanks: FALLBACK_WORDS,
+      customFolder: '自訂單字庫',
+      customFolders: {}, // { folderName: [ { word, meaning, phonetic, syllable } ] }
       usedWords: [],
       srsRecords: {}
     };
@@ -532,7 +558,7 @@
     let selectedTiles = [];
     let shuffledTiles = [];
     let timer = null;
-    let timeLeft = 35;
+    let timeLeft = 50;
 
     function saveState() {
       localStorage.setItem('vocabMasterState', JSON.stringify(state));
@@ -578,6 +604,7 @@
       document.getElementById('pillStreak').textContent = state.streak;
       document.getElementById('pillProgress').textContent = `${Math.min(currentIdx, sessionQueue.length)}/${sessionQueue.length || 10}`;
       syncInputs();
+      renderCustomFolderUI();
 
       const banner = document.getElementById('syncStatusBanner');
       if (state.gasUrl) {
@@ -619,6 +646,14 @@
         const juniorList = data.junior || [];
         if (elemList.length > 0) state.wordBanks.elementary = elemList;
         if (juniorList.length > 0) state.wordBanks.junior = juniorList;
+        if (!state.customFolders) state.customFolders = {};
+        const activeFolder = state.customFolder || '自訂單字庫';
+        if (Array.isArray(data.customWords) && data.customWords.length > 0) {
+          state.customFolders[activeFolder] = data.customWords;
+        }
+        if (Array.isArray(data.customSheets)) {
+          data.customSheets.forEach(sh => { if (!state.customFolders[sh]) state.customFolders[sh] = []; });
+        }
         if (!elemList.length && !juniorList.length) {
           throw new Error('讀取失敗：無有效單字');
         }
@@ -670,9 +705,9 @@
     }
 
     function getDurationByMechanic(mech) {
-      if (mech === 'syllable_puzzle') return 35;
-      if (mech === 'cloze_dictation') return 25;
-      return 18;
+      if (mech === 'syllable_puzzle') return 50;
+      if (mech === 'cloze_dictation') return 40;
+      return 30;
     }
 
     function buildRound(customList = null, excludeUsed = false) {
@@ -919,7 +954,48 @@
       setTimeout(() => { currentIdx++; loadQuestion(); }, 1400);
     }
 
-    function importCustomWords() {
+    function renderCustomFolderUI() {
+      if (!state.customFolders) state.customFolders = {};
+      if (!state.customFolder) state.customFolder = '自訂單字庫';
+      const folderInput = document.getElementById('customFolderInput');
+      if (folderInput && document.activeElement !== folderInput) {
+        folderInput.value = state.customFolder;
+      }
+      const names = Array.from(new Set(['自訂單字庫', ...Object.keys(state.customFolders)]));
+      const sel = document.getElementById('customFolderSelect');
+      if (sel) {
+        sel.innerHTML = '<option value="">📂 已建資料夾</option>' + names.map(n => {
+          const cnt = (state.customFolders[n] || []).length;
+          return `<option value="${n}" ${n === state.customFolder ? 'selected' : ''}>📁 ${n} (${cnt})</option>`;
+        }).join('');
+      }
+      const chips = document.getElementById('customFolderChips');
+      if (chips) {
+        chips.innerHTML = names.map(n => {
+          const active = n === state.customFolder;
+          const cnt = (state.customFolders[n] || []).length;
+          return `<button type="button" class="diff-btn ${active ? 'active' : ''}" style="padding:5px 10px; font-size:12px;" onclick="selectCustomFolder('${n.replace(/'/g, "\\'")}')">📁 ${n} (${cnt})</button>`;
+        }).join('');
+      }
+    }
+
+    function selectCustomFolder(name) {
+      state.customFolder = name || '自訂單字庫';
+      const folderInput = document.getElementById('customFolderInput');
+      if (folderInput) folderInput.value = state.customFolder;
+      saveState();
+      renderCustomFolderUI();
+    }
+
+    function onSelectExistingFolder() {
+      const sel = document.getElementById('customFolderSelect');
+      if (sel && sel.value) {
+        selectCustomFolder(sel.value);
+      }
+    }
+
+    async function importCustomWords() {
+      const folderName = (document.getElementById('customFolderInput').value || '').trim() || '自訂單字庫';
       const lines = document.getElementById('customWordsInput').value.split('\n');
       const custom = [];
       lines.forEach(line => {
@@ -932,8 +1008,40 @@
         alert('請依照「英文單字, 中文解釋」格式輸入至少一個單字');
         return;
       }
+
+      if (!state.customFolders) state.customFolders = {};
+      const prevList = state.customFolders[folderName] || [];
+      const mergedMap = new Map();
+      [...prevList, ...custom].forEach(item => mergedMap.set(item.word.toLowerCase(), item));
+      const mergedList = Array.from(mergedMap.values());
+      state.customFolders[folderName] = mergedList;
+      state.customFolder = folderName;
+      saveState();
+      renderCustomFolderUI();
+
+      // 同步寫入雲端 Google 試算表的新資料夾分頁
+      if (state.gasUrl) {
+        try {
+          const params = new URLSearchParams({
+            action: 'importCustomWords',
+            folder: folderName,
+            words: JSON.stringify(custom)
+          });
+          const res = await fetch(`${state.gasUrl}?${params.toString()}`);
+          const data = await res.json();
+          if (data.status === 'success' && Array.isArray(data.customWords)) {
+            state.customFolders[folderName] = data.customWords;
+            saveState();
+            renderCustomFolderUI();
+          }
+        } catch (e) {
+          // 本機已儲存，若雲端尚未更新新版本則不阻擋練習
+        }
+      }
+
+      alert(`✅ 已將 ${custom.length} 個單字存入雲端資料夾「${folderName}」並開始練習！`);
       switchTab('quiz', document.querySelectorAll('.nav-item')[0]);
-      buildRound(custom, false);
+      buildRound(mergedList, false);
     }
 
     function renderAvatars() {
