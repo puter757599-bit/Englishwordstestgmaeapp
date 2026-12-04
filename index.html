@@ -6,30 +6,67 @@
   <title>單字聽寫小達人</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/iansui@1.0.0/dist/iansui.min.css">
   <style>
     :root {
-      --bg: #F4F1EA;
+      --bg-sky: #EBF7FF;
+      --bg-meadow: #F4FBE8;
       --card: #FFFFFF;
-      --primary: #5D737E;
-      --primary-dark: #465861;
-      --accent: #D4A373;
-      --sage: #7A9E7E;
-      --rose: #C87D7D;
-      --text: #2F363B;
-      --muted: #6C757D;
-      --border: #E2DDD3;
+      --primary: #4A90E2;
+      --primary-shadow: #316BB3;
+      --sage: #58CC02;
+      --sage-shadow: #46A302;
+      --accent: #FF9F1C;
+      --accent-shadow: #D97E00;
+      --purple: #9B72CF;
+      --purple-shadow: #764FA8;
+      --rose: #FF6B6B;
+      --text: #2D3748;
+      --muted: #64748B;
+      --border: #D8E8F8;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg);
+      font-family: 'Nunito', 'Iansui', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(180deg, #DCF2FF 0%, #F2FAFF 45%, #F4FCE8 100%);
+      background-attachment: fixed;
       color: var(--text);
-      padding-bottom: 86px;
+      padding-bottom: 94px;
+      position: relative;
+      overflow-x: hidden;
+    }
+    /* 背景漂浮童趣雲朵與小星星裝飾 */
+    body::before {
+      content: "☁️   ✨   ☁️   🌈   ☁️";
+      position: fixed;
+      top: 66px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 22px;
+      letter-spacing: 24px;
+      opacity: 0.45;
+      pointer-events: none;
+      z-index: 0;
+      animation: floatCloud 9s ease-in-out infinite alternate;
+    }
+    @keyframes floatCloud {
+      0% { transform: translateX(-10px) translateY(0px); }
+      100% { transform: translateX(10px) translateY(-5px); }
+    }
+    @keyframes bounceSoft {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      70% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); }
     }
     .header {
-      background: linear-gradient(135deg, #526B74 0%, #6A858E 100%);
+      background: linear-gradient(135deg, #4DA6FF 0%, #6EC6FF 55%, #7ED957 100%);
       color: #fff;
       padding: 12px 16px;
       display: flex;
@@ -38,44 +75,63 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      border-bottom: 4px solid rgba(255,255,255,0.45);
+      border-radius: 0 0 22px 22px;
+      box-shadow: 0 6px 18px rgba(74, 144, 226, 0.22);
     }
     .user-info { display: flex; align-items: center; gap: 10px; cursor: pointer; }
     .avatar-circle {
-      width: 44px; height: 44px; border-radius: 50%;
-      background: rgba(255,255,255,0.2);
-      border: 2px solid rgba(255,255,255,0.65);
+      width: 50px; height: 50px; border-radius: 50%;
+      background: #FFF9DB;
+      border: 3px solid #FFD43B;
+      box-shadow: 0 3px 0 #F59F00;
       display: flex; align-items: center; justify-content: center;
-      font-size: 24px;
+      font-size: 28px;
+      animation: bounceSoft 3s ease-in-out infinite;
     }
-    .app-title { font-weight: 700; font-size: 16px; letter-spacing: 0.5px; }
-    .user-sub { font-size: 12px; opacity: 0.95; margin-top: 2px; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .app-title {
+      font-weight: 900;
+      font-size: 17px;
+      letter-spacing: 0.5px;
+      text-shadow: 0 2px 0 rgba(0,0,0,0.12);
+    }
+    .user-sub {
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0.98;
+      margin-top: 3px;
+      display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+    }
     .edit-tag {
-      background: rgba(255,255,255,0.22);
-      padding: 1px 6px;
-      border-radius: 6px;
+      background: rgba(255,255,255,0.28);
+      padding: 2px 8px;
+      border-radius: 999px;
       font-size: 11px;
+      border: 1px solid rgba(255,255,255,0.5);
     }
-    .stats-pills { display: flex; gap: 6px; }
+    .stats-pills { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
     .pill {
-      background: rgba(0,0,0,0.22);
-      padding: 4px 10px;
+      background: #FFFFFF;
+      color: var(--text);
+      padding: 5px 11px;
       border-radius: 999px;
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 800;
       display: flex; align-items: center; gap: 4px;
+      box-shadow: 0 3px 0 rgba(0,0,0,0.12);
     }
-    .container { max-width: 600px; margin: 14px auto; padding: 0 14px; }
+    .container { max-width: 600px; margin: 16px auto; padding: 0 14px; position: relative; z-index: 1; }
     .card {
       background: var(--card);
-      border-radius: 18px;
+      border-radius: 24px;
       padding: 18px;
-      box-shadow: 0 4px 16px rgba(47,54,59,0.06);
-      border: 1px solid var(--border);
-      margin-bottom: 14px;
+      box-shadow: 0 8px 20px rgba(74, 144, 226, 0.10);
+      border: 2.5px solid var(--border);
+      margin-bottom: 16px;
     }
     .section-title {
-      font-size: 18px; font-weight: 700; margin: 0 0 10px;
+      font-size: 19px; font-weight: 900; margin: 0 0 10px;
+      color: #2B5885;
       display: flex; align-items: center; gap: 8px;
     }
     .login-bar {
@@ -83,6 +139,16 @@
       gap: 8px;
       align-items: center;
       margin-bottom: 12px;
+      background: #F4FAFF;
+      padding: 6px;
+      border-radius: 16px;
+      border: 2px dashed #B8DCFA;
+    }
+    .login-bar input {
+      border: none;
+      background: transparent;
+      padding: 8px 10px;
+      font-weight: 700;
     }
     .controls-row {
       display: grid;
@@ -93,77 +159,121 @@
     select {
       width: 100%;
       padding: 11px 12px;
-      border-radius: 12px;
-      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      border: 2px solid #CBE3FA;
       font-size: 14px;
-      font-weight: 700;
+      font-weight: 800;
       font-family: inherit;
-      background: #FFF;
+      background: #F8FCFF;
       color: var(--text);
+      box-shadow: 0 2px 0 #CBE3FA;
     }
     .diff-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
     .diff-btn {
       padding: 10px 6px;
-      border-radius: 12px;
-      border: 1.5px solid var(--border);
-      background: #FAF8F5;
-      font-weight: 700;
+      border-radius: 16px;
+      border: 2px solid #D7E8F7;
+      background: #F7FBFF;
+      font-weight: 800;
       font-size: 13px;
       color: var(--text);
       cursor: pointer;
       text-align: center;
       line-height: 1.35;
+      box-shadow: 0 3px 0 #D7E8F7;
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+    .diff-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #D7E8F7;
     }
     .diff-btn.active {
-      background: var(--primary);
+      background: linear-gradient(180deg, #5BA8FF 0%, #3E8CE6 100%);
       color: #fff;
-      border-color: var(--primary);
+      border-color: #3E8CE6;
+      box-shadow: 0 4px 0 #2667B5;
     }
     .diff-sub {
       display: block;
       font-size: 11px;
-      opacity: 0.85;
-      font-weight: 500;
+      opacity: 0.9;
+      font-weight: 700;
       margin-top: 2px;
     }
+    /* 3D 糖果立體按鈕 */
     .btn {
       width: 100%;
       border: none;
-      border-radius: 12px;
+      border-radius: 16px;
       padding: 13px 16px;
       font-size: 16px;
-      font-weight: 700;
+      font-weight: 800;
+      font-family: inherit;
       cursor: pointer;
-      transition: transform 0.1s, opacity 0.15s;
+      transition: transform 0.08s, box-shadow 0.08s;
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
     }
-    .btn:active { transform: scale(0.98); }
-    .btn-sm { width: auto; padding: 11px 18px; font-size: 15px; border-radius: 12px; white-space: nowrap; }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-sage { background: var(--sage); color: #fff; }
-    .btn-accent { background: var(--accent); color: #fff; }
-    .btn-outline { background: #F8F6F2; color: var(--text); border: 1.5px solid var(--border); }
-    .row-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(0,0,0,0.18) !important;
+    }
+    .btn-sm { width: auto; padding: 10px 16px; font-size: 14px; border-radius: 14px; white-space: nowrap; }
+    .btn-primary {
+      background: linear-gradient(180deg, #56A3F5 0%, #3A86DB 100%);
+      color: #fff;
+      box-shadow: 0 4px 0 var(--primary-shadow);
+    }
+    .btn-sage {
+      background: linear-gradient(180deg, #6CE016 0%, #58CC02 100%);
+      color: #fff;
+      box-shadow: 0 4px 0 var(--sage-shadow);
+      text-shadow: 0 1px 0 rgba(0,0,0,0.15);
+    }
+    .btn-accent {
+      background: linear-gradient(180deg, #FFB340 0%, #FF9600 100%);
+      color: #fff;
+      box-shadow: 0 4px 0 var(--accent-shadow);
+      text-shadow: 0 1px 0 rgba(0,0,0,0.15);
+    }
+    .btn-outline {
+      background: #FFFFFF;
+      color: var(--text);
+      border: 2px solid #D4E4F4;
+      box-shadow: 0 4px 0 #D4E4F4;
+    }
+    .row-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    /* 題目黑板／故事卡片 */
     .word-box {
-      background: #FAF8F5;
-      border: 1.5px dashed #CFC8BA;
-      border-radius: 14px;
+      background: linear-gradient(180deg, #FFFDF5 0%, #FFF7E0 100%);
+      border: 2.5px dashed #F6C453;
+      border-radius: 20px;
       padding: 18px 14px;
       text-align: center;
       margin: 12px 0;
+      position: relative;
+      animation: popIn 0.25s ease-out;
     }
-    .meaning-text { font-size: 26px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
-    .phonetic-text { font-size: 15px; color: var(--muted); }
+    .meaning-text {
+      font-size: 28px;
+      font-weight: 900;
+      color: #2B3A4A;
+      margin: 6px 0;
+    }
+    .phonetic-text {
+      font-size: 15px;
+      font-weight: 700;
+      color: #6B7C93;
+    }
     input[type="text"], textarea {
       width: 100%;
       padding: 12px 14px;
-      border-radius: 12px;
-      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      border: 2px solid #CBE3FA;
       font-size: 16px;
       font-family: inherit;
       background: #FFF;
@@ -172,95 +282,137 @@
     input[type="text"]:focus, textarea:focus, select:focus { outline: none; border-color: var(--primary); }
     .spell-input {
       text-align: center;
-      font-size: 22px !important;
-      font-weight: 700;
+      font-size: 23px !important;
+      font-weight: 900;
       letter-spacing: 2px;
+      background: #F8FCFF !important;
+      box-shadow: inset 0 2px 6px rgba(74,144,226,0.08);
     }
+    /* 彩色樂高音節積木 */
     .syllable-slot-area {
-      min-height: 48px;
-      border: 1.5px solid var(--border);
-      background: #FAF8F5;
-      border-radius: 12px;
+      min-height: 54px;
+      border: 2.5px dashed #A5D8FF;
+      background: #F0F9FF;
+      border-radius: 16px;
       padding: 8px;
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 6px;
-      margin-bottom: 10px;
+      gap: 8px;
+      margin-bottom: 12px;
     }
     .syllable-pool {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 8px;
+      gap: 9px;
       margin-bottom: 10px;
     }
     .syl-tile {
-      padding: 8px 14px;
-      border-radius: 10px;
-      border: 1.5px solid var(--primary);
-      background: #F0F5F7;
-      color: var(--primary-dark);
-      font-size: 17px;
-      font-weight: 700;
+      padding: 9px 16px;
+      border-radius: 14px;
+      border: 2px solid #74C0FC;
+      background: linear-gradient(180deg, #FFFFFF 0%, #E7F5FF 100%);
+      color: #1864AB;
+      font-size: 18px;
+      font-weight: 900;
       cursor: pointer;
+      box-shadow: 0 4px 0 #74C0FC;
+      transition: transform 0.08s;
     }
+    .syl-tile:nth-child(3n+2) {
+      border-color: #FFD43B;
+      background: linear-gradient(180deg, #FFFDF0 0%, #FFF3BF 100%);
+      color: #B25E00;
+      box-shadow: 0 4px 0 #FCC419;
+    }
+    .syl-tile:nth-child(3n+3) {
+      border-color: #8CE99A;
+      background: linear-gradient(180deg, #F6FFF8 0%, #D3F9D8 100%);
+      color: #2B8A3E;
+      box-shadow: 0 4px 0 #69DB7C;
+    }
+    .syl-tile:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,0.15); }
     .syl-tile.used {
-      opacity: 0.35;
+      opacity: 0.3;
       pointer-events: none;
+      transform: translateY(2px);
     }
     .complete-banner {
-      background: #EAF4EC;
-      border: 1px solid #C5DFCA;
-      border-radius: 16px;
-      padding: 20px 16px;
+      background: linear-gradient(180deg, #FFFDF2 0%, #EBFBEE 100%);
+      border: 2.5px solid #8CE99A;
+      border-radius: 22px;
+      padding: 22px 16px;
       text-align: center;
       margin-top: 8px;
+      animation: popIn 0.3s ease-out;
     }
-    .complete-title { font-size: 19px; font-weight: 700; color: #244729; margin-bottom: 8px; }
-    .complete-sub { font-size: 14px; color: #3D5E42; margin-bottom: 16px; }
+    .complete-title { font-size: 20px; font-weight: 900; color: #2B8A3E; margin-bottom: 8px; }
+    .complete-sub { font-size: 14px; font-weight: 700; color: #3D5E42; margin-bottom: 16px; }
     .status-banner {
-      padding: 10px 12px;
-      border-radius: 10px;
+      padding: 10px 14px;
+      border-radius: 14px;
       font-size: 13px;
-      font-weight: 500;
+      font-weight: 700;
       margin-top: 10px;
       display: flex; align-items: center; gap: 6px;
     }
-    .status-warn { background: #FFF6E5; color: #8A5A00; border: 1px solid #F2D8A7; }
-    .status-ok { background: #EBF5EC; color: #2E5A32; border: 1px solid #B7DEC0; }
+    .status-warn { background: #FFF9DB; color: #9C6500; border: 2px solid #FFE066; }
+    .status-ok { background: #EBFBEE; color: #2B8A3E; border: 2px solid #8CE99A; }
+    /* 底部可愛圓角導覽列 */
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0;
-      background: #fff;
-      border-top: 1px solid var(--border);
+      background: #FFFFFF;
+      border-top: 3px solid #D8E8F8;
+      border-radius: 22px 22px 0 0;
+      box-shadow: 0 -4px 16px rgba(74, 144, 226, 0.10);
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      padding: 6px 0 8px;
+      padding: 7px 4px 10px;
       z-index: 30;
     }
     .nav-item {
       background: none; border: none;
       display: flex; flex-direction: column; align-items: center; gap: 3px;
-      font-size: 12px; font-weight: 700; color: var(--muted);
+      font-size: 12px; font-weight: 800; color: var(--muted);
       cursor: pointer;
-    }
-    .nav-item.active { color: var(--primary); }
-    .nav-icon { font-size: 20px; }
-    .tab-page { display: none; }
-    .tab-page.active { display: block; }
-    .avatar-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .avatar-card {
-      border: 1.5px solid var(--border);
       border-radius: 14px;
+      padding: 4px 2px;
+      transition: transform 0.1s;
+    }
+    .nav-item.active {
+      color: #1C7ED6;
+      background: #E7F5FF;
+      transform: translateY(-2px);
+    }
+    .nav-icon { font-size: 22px; }
+    .tab-page { display: none; }
+    .tab-page.active { display: block; animation: popIn 0.2s ease-out; }
+    /* 動物夥伴收藏卡 */
+    .avatar-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .avatar-card {
+      border: 2.5px solid #E2ECF5;
+      border-radius: 20px;
       padding: 14px 10px;
       text-align: center;
-      background: #FAF8F5;
+      background: #F8FAFC;
       cursor: pointer;
+      box-shadow: 0 4px 0 #E2ECF5;
+      transition: transform 0.12s;
     }
-    .avatar-card.unlocked { background: #fff; border-color: var(--sage); }
-    .avatar-card.selected { border: 2.5px solid var(--primary); background: #F0F5F7; }
+    .avatar-card:active { transform: translateY(2px); }
+    .avatar-card.unlocked {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F4FCE3 100%);
+      border-color: #94D82D;
+      box-shadow: 0 4px 0 #94D82D;
+    }
+    .avatar-card.selected {
+      border: 3px solid #FF9F1C;
+      background: linear-gradient(180deg, #FFFDF5 0%, #FFF3BF 100%);
+      box-shadow: 0 5px 0 #F59F00;
+    }
     .avatar-en {
-      font-weight: 700;
+      font-weight: 900;
       font-size: 15px;
       color: var(--text);
       margin-top: 6px;
@@ -269,24 +421,41 @@
     .avatar-zh {
       font-size: 12px;
       color: var(--muted);
-      font-weight: 500;
+      font-weight: 700;
       margin-top: 2px;
       margin-bottom: 6px;
       line-height: 1.2;
     }
     .rank-row {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
+      padding: 11px 12px;
+      border-bottom: 1.5px dashed #E2ECF5;
       font-size: 14px;
     }
     .rank-row:last-child { border-bottom: none; }
     .badge {
-      display: inline-block; padding: 2px 8px; border-radius: 6px;
-      font-size: 12px; font-weight: 700; background: #EFECE6; color: var(--text);
+      display: inline-block; padding: 3px 9px; border-radius: 999px;
+      font-size: 12px; font-weight: 800; background: #E7F5FF; color: #1971C2;
     }
-    .badge-warn { background: #FDECEA; color: #A63A3A; }
-    .badge-ok { background: #EBF5EC; color: #2E5A32; }
+    .badge-warn { background: #FFF5F5; color: #E03131; }
+    .badge-ok { background: #EBFBEE; color: #2B8A3E; }
+    /* 答對撒花慶祝層 */
+    .confetti-burst {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 99;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 46px;
+      animation: burstFade 0.85s ease-out forwards;
+    }
+    @keyframes burstFade {
+      0% { transform: scale(0.5); opacity: 1; }
+      60% { transform: scale(1.25); opacity: 1; }
+      100% { transform: scale(1.4); opacity: 0; }
+    }
   </style>
 </head>
 <body>
@@ -295,7 +464,7 @@
     <div class="user-info" onclick="focusNicknameInput()">
       <div class="avatar-circle" id="hdrAvatar">🥚</div>
       <div>
-        <div class="app-title">☀️ 單字聽寫小達人</div>
+        <div class="app-title">🌈 單字聽寫冒險島</div>
         <div class="user-sub">
           <span id="hdrName">YUNA</span> ・ <span id="hdrAvatarName">An Egg (一顆雞蛋)</span>
           <span class="edit-tag">✏️ 改暱稱</span>
@@ -347,11 +516,21 @@
           </button>
         </div>
 
-        <div id="quizPlayArea">
+        <!-- 待機準備畫面：點擊「開始練習」才啟動出題、發音與倒數計時 -->
+        <div id="quizReadyArea" style="text-align:center; padding:26px 16px; background:linear-gradient(180deg, #FFFDF4 0%, #EEF9FF 100%); border:2.5px dashed #74C0FC; border-radius:22px; margin:12px 0;">
+          <div style="font-size:54px; margin-bottom:8px; animation:bounceSoft 2.2s ease-in-out infinite;">🎪🐾</div>
+          <div style="font-size:20px; font-weight:900; color:#1C7ED6; margin-bottom:6px;" id="readyTitle">單字冒險樂園準備出發！</div>
+          <div style="font-size:13px; font-weight:700; color:var(--muted); margin-bottom:18px;" id="readySubtitle">選好你的字庫與挑戰等級，按下方綠色大按鈕就出發囉！</div>
+          <button type="button" class="btn btn-sage" style="font-size:19px; padding:16px 22px;" onclick="startPractice()">
+            🚀 開始練習
+          </button>
+        </div>
+
+        <div id="quizPlayArea" style="display:none;">
           <div class="word-box">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
               <span class="badge" id="qModeBadge">依挑戰等級出題</span>
-              <span class="badge" id="qTimerBadge">⏱️ 50s</span>
+              <span class="badge" id="qTimerBadge">⏱️ 待機中</span>
             </div>
             <div class="meaning-text" id="qMeaning">載入字庫中...</div>
             <div class="phonetic-text" id="qHint"></div>
@@ -571,6 +750,7 @@
     let shuffledTiles = [];
     let timer = null;
     let timeLeft = 50;
+    let isPracticing = false;
 
     function saveState() {
       localStorage.setItem('vocabMasterState', JSON.stringify(state));
@@ -723,7 +903,11 @@
     function onModeSelectChange() {
       state.mode = document.getElementById('modeSelect').value;
       saveState();
-      renderQuestion();
+      if (isPracticing) {
+        renderQuestion();
+      } else {
+        updateReadyBanner();
+      }
     }
 
     function setDiff(d) {
@@ -732,7 +916,11 @@
         document.getElementById('diff-' + k).classList.toggle('active', k === d);
       });
       saveState();
-      renderQuestion();
+      if (isPracticing) {
+        renderQuestion();
+      } else {
+        updateReadyBanner();
+      }
     }
 
     function resolveQuestionMechanic(qIndex) {
@@ -755,9 +943,48 @@
       return 30;
     }
 
-    function buildRound(customList = null, excludeUsed = false) {
-      document.getElementById('quizPlayArea').style.display = 'block';
+    function updateReadyBanner() {
+      const titleEl = document.getElementById('readyTitle');
+      const subEl = document.getElementById('readySubtitle');
+      if (!titleEl || !subEl) return;
+      const total = sessionQueue.length || 10;
+      if (state.grade && state.grade.startsWith('custom:')) {
+        const folderName = state.grade.slice(7);
+        titleEl.textContent = `📁 「${folderName}」已就緒（共 ${total} 題）`;
+      } else {
+        const gradeText = state.grade === 'junior' ? '國中字庫' : '國小字庫';
+        titleEl.textContent = `📘 ${gradeText}已就緒（本輪 ${total} 題）`;
+      }
+      const sec = getDurationByMechanic(resolveQuestionMechanic(0));
+      subEl.textContent = `目前設定：每題 ${sec} 秒倒數，按下「開始練習」後才會開始出題與計時`;
+    }
+
+    function showReadyScreen() {
+      clearInterval(timer);
+      isPracticing = false;
+      currentIdx = 0;
+      document.getElementById('quizReadyArea').style.display = 'block';
+      document.getElementById('quizPlayArea').style.display = 'none';
       document.getElementById('roundCompleteArea').style.display = 'none';
+      updateReadyBanner();
+      updateHeader();
+    }
+
+    function startPractice() {
+      if (!sessionQueue.length) {
+        buildRound(null, false, false);
+      }
+      isPracticing = true;
+      currentIdx = 0;
+      roundPoints = 0;
+      document.getElementById('quizReadyArea').style.display = 'none';
+      document.getElementById('roundCompleteArea').style.display = 'none';
+      document.getElementById('quizPlayArea').style.display = 'block';
+      loadQuestion();
+    }
+
+    function buildRound(customList = null, excludeUsed = false, autoStart = false) {
+      clearInterval(timer);
       roundPoints = 0;
 
       if (customList && customList.length) {
@@ -769,7 +996,7 @@
           alert(`自訂群組「${folderName}」目前沒有單字，請先至「字庫同步」分頁新增單字！`);
           state.grade = 'elementary';
           saveState();
-          return buildRound(null, false);
+          return buildRound(null, false, autoStart);
         }
         const usedSet = new Set(excludeUsed ? state.usedWords : []);
         const freshBank = bank.filter(w => !usedSet.has(w.word));
@@ -777,7 +1004,8 @@
         if (freshBank.length === 0 && excludeUsed) {
           state.usedWords = [];
         }
-        sessionQueue = [...pool].sort(() => Math.random() - 0.5).slice(0, 10);
+        // 完整出滿該自訂群組所有單字（不限 10 題）
+        sessionQueue = [...pool].sort(() => Math.random() - 0.5);
       } else {
         const bank = state.wordBanks[state.grade] || FALLBACK_WORDS[state.grade];
         const now = Date.now();
@@ -802,11 +1030,19 @@
         sessionQueue = unique;
       }
       currentIdx = 0;
-      loadQuestion();
+      if (autoStart) {
+        isPracticing = true;
+        document.getElementById('quizReadyArea').style.display = 'none';
+        document.getElementById('roundCompleteArea').style.display = 'none';
+        document.getElementById('quizPlayArea').style.display = 'block';
+        loadQuestion();
+      } else {
+        showReadyScreen();
+      }
     }
 
     function continueNextTen() {
-      buildRound(null, true);
+      buildRound(null, true, true);
     }
 
     function loadQuestion() {
@@ -930,6 +1166,14 @@
       renderPuzzleTiles();
     }
 
+    function showStarBurst() {
+      const el = document.createElement('div');
+      el.className = 'confetti-burst';
+      el.textContent = '🌟🎉✨⭐🎈';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 900);
+    }
+
     function speakWord(rate) {
       if (!currentWord || !('speechSynthesis' in window)) return;
       window.speechSynthesis.cancel();
@@ -1000,8 +1244,11 @@
         state.streak += 1;
         updateSrsOnCorrect(currentWord);
         saveState();
-        document.getElementById('feedbackMsg').style.color = '#2E5A32';
-        document.getElementById('feedbackMsg').textContent = `✅ 答對了！+${bonus} 分`;
+        document.getElementById('feedbackMsg').style.color = '#2B8A3E';
+        const cheers = ['🌟 太棒了！', '🎉 好厲害！', '✨ 完美拼出！', '🏆 超級小達人！'];
+        const cheerText = cheers[Math.floor(Math.random() * cheers.length)];
+        document.getElementById('feedbackMsg').textContent = `${cheerText} +${bonus} 分`;
+        showStarBurst();
         setTimeout(() => { currentIdx++; loadQuestion(); }, 800);
       } else {
         handleWrong(`❌ 拼錯囉！正確為：${currentWord.word}`);
@@ -1092,7 +1339,7 @@
       state.grade = `custom:${folderName}`;
       saveState();
       switchTab('quiz', document.querySelectorAll('.nav-item')[0]);
-      buildRound(null, false);
+      buildRound(null, false, true);
     }
 
     async function importCustomWords() {
@@ -1142,7 +1389,7 @@
       saveState();
       alert(`✅ 已將 ${custom.length} 個單字加入群組「${folderName}」並開始練習！`);
       switchTab('quiz', document.querySelectorAll('.nav-item')[0]);
-      buildRound(null, false);
+      buildRound(null, false, true);
     }
 
     function renderAvatars() {
@@ -1199,7 +1446,7 @@
         return;
       }
       switchTab('quiz', document.querySelectorAll('.nav-item')[0]);
-      buildRound(items.slice(0, 10), false);
+      buildRound(items.slice(0, 10), false, true);
     }
 
     async function submitScoreToCloud() {
@@ -1267,6 +1514,9 @@
     }
 
     function switchTab(tab, el) {
+      if (tab !== 'quiz' && isPracticing) {
+        showReadyScreen();
+      }
       document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
       document.getElementById('tab-' + tab).classList.add('active');
