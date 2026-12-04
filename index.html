@@ -382,12 +382,12 @@
         </div>
 
         <div id="roundCompleteArea" class="complete-banner" style="display:none;">
-          <div class="complete-title">🎉 恭喜完成當天 10 題挑戰！</div>
+          <div class="complete-title" id="completeTitle">🎉 恭喜完成本輪挑戰！</div>
           <div class="complete-sub">
-            已完成（當天 10 題）挑戰，本輪獲得 <strong id="roundScoreText">0</strong> 分！想繼續挑戰嗎？
+            已完成本組挑戰，本輪獲得 <strong id="roundScoreText">0</strong> 分！想繼續挑戰嗎？
           </div>
           <button class="btn btn-accent" onclick="continueNextTen()">
-            🚀 繼續挑戰（再練 10 題不重複單字）
+            🚀 繼續挑戰（再練下一組不重複單字）
           </button>
           <div style="margin-top:10px;">
             <button class="btn btn-outline" style="padding:10px; font-size:14px;" onclick="submitScoreToCloud()">📤 上傳目前總積分至排行榜</button>
@@ -435,7 +435,7 @@
     <section id="tab-sync" class="tab-page">
       <div class="card">
         <h2 class="section-title">📊 從 Google 試算表同步單字</h2>
-        <p style="font-size:14px; color:var(--muted);">依目前選擇的學段自動讀取「國小字庫」或「國中字庫」分頁：</p>
+        <p style="font-size:14px; color:var(--muted);">依目前選擇的學段或自訂群組自動讀取試算表分頁：</p>
         <button class="btn btn-primary" onclick="syncFromGoogleSheet(false)">🔄 一鍵同步 Google 試算表單字</button>
 
         <div id="syncStatusBanner" class="status-banner status-ok">
@@ -456,18 +456,28 @@
       </div>
 
       <div class="card">
-        <h2 class="section-title">✏️ 自訂單字庫匯入（可自行新增雲端資料夾）</h2>
-        <p style="font-size:13px; color:var(--muted); margin-top:0;">輸入新的「雲端資料夾／分頁名稱」（例如：第六課單字、段考複習），儲存時會自動在雲端建立並寫入單字：</p>
+        <h2 class="section-title">✏️ 自訂單字庫群組（例如：明天必考）</h2>
+        <p style="font-size:13px; color:var(--muted); margin-top:0;">輸入新的群組名稱（例如：<strong>明天必考</strong>、第六課單字），儲存後會自動建立雲端群組並可直接在首頁下拉選單切換練習：</p>
         <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px;">
-          <input type="text" id="customFolderInput" placeholder="輸入新資料夾名稱（預設：自訂單字庫）" maxlength="30" />
-          <select id="customFolderSelect" style="width:auto; min-width:130px;" onchange="onSelectExistingFolder()">
-            <option value="">📂 已建資料夾</option>
+          <input type="text" id="customFolderInput" placeholder="輸入群組名稱（例如：明天必考）" maxlength="30" />
+          <select id="customFolderSelect" style="width:auto; min-width:135px;" onchange="onSelectExistingFolder()">
+            <option value="">📂 已建群組</option>
           </select>
         </div>
         <div id="customFolderChips" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;"></div>
-        <p style="font-size:13px; color:var(--muted); margin:4px 0 6px;">每行一個單字，格式：英文單字, 中文解釋（例如：apple, 蘋果）</p>
-        <textarea id="customWordsInput" rows="4" placeholder="apple, 蘋果&#10;banana, 香蕉&#10;elephant, 大象"></textarea>
-        <button class="btn btn-sage" style="margin-top:10px;" onclick="importCustomWords()">💾 新增至雲端資料夾並開始練習</button>
+
+        <!-- 目前選取群組的單字預覽與快速練習列 -->
+        <div id="customFolderPreviewBox" style="background:#FAF8F5; border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:8px;">
+            <strong style="font-size:13px;" id="previewFolderTitle">📁 群組單字清單</strong>
+            <button type="button" class="btn btn-primary" style="width:auto; padding:6px 12px; font-size:13px; white-space:nowrap;" onclick="practiceSelectedCustomFolder()">🎯 立即練習此群組</button>
+          </div>
+          <div id="previewFolderWords" style="font-size:12px; color:var(--muted); line-height:1.6;">尚未加入單字</div>
+        </div>
+
+        <p style="font-size:13px; color:var(--muted); margin:4px 0 6px;">批次新增單字（每行一個，格式：英文單字, 中文解釋）：</p>
+        <textarea id="customWordsInput" rows="4" placeholder="tomorrow, 明天&#10;important, 重要的&#10;practice, 練習"></textarea>
+        <button class="btn btn-sage" style="margin-top:10px;" onclick="importCustomWords()">💾 加入群組並立即開始練習</button>
       </div>
     </section>
   </main>
@@ -538,8 +548,8 @@
       difficulty: 'easy',
       gasUrl: DEFAULT_GAS_URL,
       wordBanks: FALLBACK_WORDS,
-      customFolder: '自訂單字庫',
-      customFolders: {}, // { folderName: [ { word, meaning, phonetic, syllable } ] }
+      customFolder: '明天必考',
+      customFolders: {},
       usedWords: [],
       srsRecords: {}
     };
@@ -549,6 +559,8 @@
     if (!state.mode) state.mode = 'by_difficulty';
     if (!state.usedWords) state.usedWords = [];
     if (!state.srsRecords) state.srsRecords = {};
+    if (!state.customFolders) state.customFolders = {};
+    if (!state.customFolder) state.customFolder = '明天必考';
 
     let sessionQueue = [];
     let currentIdx = 0;
@@ -570,7 +582,27 @@
       if (nickInput && document.activeElement !== nickInput) {
         nickInput.value = state.nickname || '';
       }
-      document.getElementById('gradeSelect').value = state.grade;
+      const gradeSel = document.getElementById('gradeSelect');
+      if (gradeSel) {
+        const folders = state.customFolders || {};
+        const folderNames = Object.keys(folders);
+        let optionsHtml = `
+          <option value="elementary">📘 國小 (每日10字)</option>
+          <option value="junior">📗 國中 (每日10字)</option>
+        `;
+        if (folderNames.length > 0) {
+          optionsHtml += `<optgroup label="📂 自訂單字庫群組">`;
+          folderNames.forEach(name => {
+            const cnt = (folders[name] || []).length;
+            optionsHtml += `<option value="custom:${name}">📁 ${name} (${cnt}字)</option>`;
+          });
+          optionsHtml += `</optgroup>`;
+        }
+        gradeSel.innerHTML = optionsHtml;
+        const exists = Array.from(gradeSel.options).some(opt => opt.value === state.grade);
+        if (!exists) state.grade = 'elementary';
+        gradeSel.value = state.grade;
+      }
       document.getElementById('modeSelect').value = state.mode;
     }
 
@@ -640,14 +672,14 @@
       banner.className = 'status-banner status-warn';
       banner.textContent = '⏳ 正在從《英文單字背誦app》同步國小與國中字庫...';
       try {
-        const res = await fetch(`${state.gasUrl}?action=sync`);
+        const activeFolder = state.customFolder || '明天必考';
+        const res = await fetch(`${state.gasUrl}?action=sync&folder=${encodeURIComponent(activeFolder)}`);
         const data = await res.json();
         const elemList = data.elementary || data.words || (Array.isArray(data) ? data : []);
         const juniorList = data.junior || [];
         if (elemList.length > 0) state.wordBanks.elementary = elemList;
         if (juniorList.length > 0) state.wordBanks.junior = juniorList;
         if (!state.customFolders) state.customFolders = {};
-        const activeFolder = state.customFolder || '自訂單字庫';
         if (Array.isArray(data.customWords) && data.customWords.length > 0) {
           state.customFolders[activeFolder] = data.customWords;
         }
@@ -669,8 +701,21 @@
       }
     }
 
-    function onGradeSelectChange() {
+    async function onGradeSelectChange() {
       state.grade = document.getElementById('gradeSelect').value;
+      if (state.grade.startsWith('custom:')) {
+        const folderName = state.grade.slice(7);
+        state.customFolder = folderName;
+        if ((!state.customFolders[folderName] || state.customFolders[folderName].length === 0) && state.gasUrl) {
+          try {
+            const res = await fetch(`${state.gasUrl}?action=sync&folder=${encodeURIComponent(folderName)}`);
+            const data = await res.json();
+            if (Array.isArray(data.customWords) && data.customWords.length > 0) {
+              state.customFolders[folderName] = data.customWords;
+            }
+          } catch (e) {}
+        }
+      }
       saveState();
       buildRound(null, false);
     }
@@ -716,7 +761,23 @@
       roundPoints = 0;
 
       if (customList && customList.length) {
-        sessionQueue = customList;
+        sessionQueue = [...customList].sort(() => Math.random() - 0.5);
+      } else if (state.grade && state.grade.startsWith('custom:')) {
+        const folderName = state.grade.slice(7);
+        const bank = (state.customFolders && state.customFolders[folderName]) || [];
+        if (!bank.length) {
+          alert(`自訂群組「${folderName}」目前沒有單字，請先至「字庫同步」分頁新增單字！`);
+          state.grade = 'elementary';
+          saveState();
+          return buildRound(null, false);
+        }
+        const usedSet = new Set(excludeUsed ? state.usedWords : []);
+        const freshBank = bank.filter(w => !usedSet.has(w.word));
+        const pool = freshBank.length > 0 ? freshBank : bank;
+        if (freshBank.length === 0 && excludeUsed) {
+          state.usedWords = [];
+        }
+        sessionQueue = [...pool].sort(() => Math.random() - 0.5).slice(0, 10);
       } else {
         const bank = state.wordBanks[state.grade] || FALLBACK_WORDS[state.grade];
         const now = Date.now();
@@ -753,6 +814,12 @@
       if (currentIdx >= sessionQueue.length) {
         document.getElementById('quizPlayArea').style.display = 'none';
         document.getElementById('roundCompleteArea').style.display = 'block';
+        const titleEl = document.getElementById('completeTitle');
+        if (titleEl) {
+          titleEl.textContent = state.grade.startsWith('custom:')
+            ? `🎉 恭喜完成「${state.grade.slice(7)}」(${sessionQueue.length}題) 挑戰！`
+            : `🎉 恭喜完成本輪 ${sessionQueue.length} 題挑戰！`;
+        }
         document.getElementById('roundScoreText').textContent = roundPoints.toLocaleString();
         updateHeader();
         return;
@@ -811,7 +878,8 @@
         cloze_dictation: '✍️ 聽寫克漏字',
         full_dictation: '🎧 全真聽寫挑戰'
       };
-      document.getElementById('qModeBadge').textContent = modeNames[state.mode] || modeNames.by_difficulty;
+      const groupPrefix = state.grade.startsWith('custom:') ? `📁 ${state.grade.slice(7)} ｜ ` : '';
+      document.getElementById('qModeBadge').textContent = groupPrefix + (modeNames[state.mode] || modeNames.by_difficulty);
 
       const puzzleArea = document.getElementById('puzzleArea');
       const textInputArea = document.getElementById('textInputArea');
@@ -956,15 +1024,15 @@
 
     function renderCustomFolderUI() {
       if (!state.customFolders) state.customFolders = {};
-      if (!state.customFolder) state.customFolder = '自訂單字庫';
+      if (!state.customFolder) state.customFolder = '明天必考';
       const folderInput = document.getElementById('customFolderInput');
       if (folderInput && document.activeElement !== folderInput) {
         folderInput.value = state.customFolder;
       }
-      const names = Array.from(new Set(['自訂單字庫', ...Object.keys(state.customFolders)]));
+      const names = Array.from(new Set([state.customFolder, '明天必考', '自訂單字庫', ...Object.keys(state.customFolders)]));
       const sel = document.getElementById('customFolderSelect');
       if (sel) {
-        sel.innerHTML = '<option value="">📂 已建資料夾</option>' + names.map(n => {
+        sel.innerHTML = '<option value="">📂 已建群組</option>' + names.map(n => {
           const cnt = (state.customFolders[n] || []).length;
           return `<option value="${n}" ${n === state.customFolder ? 'selected' : ''}>📁 ${n} (${cnt})</option>`;
         }).join('');
@@ -974,15 +1042,34 @@
         chips.innerHTML = names.map(n => {
           const active = n === state.customFolder;
           const cnt = (state.customFolders[n] || []).length;
-          return `<button type="button" class="diff-btn ${active ? 'active' : ''}" style="padding:5px 10px; font-size:12px;" onclick="selectCustomFolder('${n.replace(/'/g, "\\'")}')">📁 ${n} (${cnt})</button>`;
+          const safeName = n.replace(/'/g, "\'");
+          return `<button type="button" class="diff-btn ${active ? 'active' : ''}" style="padding:5px 10px; font-size:12px;" onclick="selectCustomFolder('${safeName}')">📁 ${n} (${cnt})</button>`;
         }).join('');
+      }
+      const titleEl = document.getElementById('previewFolderTitle');
+      const wordsEl = document.getElementById('previewFolderWords');
+      if (titleEl && wordsEl) {
+        const list = state.customFolders[state.customFolder] || [];
+        titleEl.textContent = `📁 「${state.customFolder}」單字清單（共 ${list.length} 字）`;
+        wordsEl.innerHTML = list.length
+          ? list.map(w => `<span class="badge" style="margin:2px 4px 2px 0;">${w.word}（${w.meaning}）</span>`).join('')
+          : '此群組尚無單字，請在下方輸入後按「加入群組並立即開始練習」。';
       }
     }
 
-    function selectCustomFolder(name) {
-      state.customFolder = name || '自訂單字庫';
+    async function selectCustomFolder(name) {
+      state.customFolder = name || '明天必考';
       const folderInput = document.getElementById('customFolderInput');
       if (folderInput) folderInput.value = state.customFolder;
+      if ((!state.customFolders[state.customFolder] || state.customFolders[state.customFolder].length === 0) && state.gasUrl) {
+        try {
+          const res = await fetch(`${state.gasUrl}?action=sync&folder=${encodeURIComponent(state.customFolder)}`);
+          const data = await res.json();
+          if (Array.isArray(data.customWords) && data.customWords.length > 0) {
+            state.customFolders[state.customFolder] = data.customWords;
+          }
+        } catch (e) {}
+      }
       saveState();
       renderCustomFolderUI();
     }
@@ -994,8 +1081,22 @@
       }
     }
 
+    function practiceSelectedCustomFolder() {
+      const folderName = (document.getElementById('customFolderInput').value || state.customFolder || '').trim();
+      const list = (state.customFolders && state.customFolders[folderName]) || [];
+      if (!list.length) {
+        alert(`群組「${folderName}」目前還沒有單字，請先在下方輸入並儲存單字！`);
+        return;
+      }
+      state.customFolder = folderName;
+      state.grade = `custom:${folderName}`;
+      saveState();
+      switchTab('quiz', document.querySelectorAll('.nav-item')[0]);
+      buildRound(null, false);
+    }
+
     async function importCustomWords() {
-      const folderName = (document.getElementById('customFolderInput').value || '').trim() || '自訂單字庫';
+      const folderName = (document.getElementById('customFolderInput').value || '').trim() || '明天必考';
       const lines = document.getElementById('customWordsInput').value.split('\n');
       const custom = [];
       lines.forEach(line => {
@@ -1019,7 +1120,6 @@
       saveState();
       renderCustomFolderUI();
 
-      // 同步寫入雲端 Google 試算表的新資料夾分頁
       if (state.gasUrl) {
         try {
           const params = new URLSearchParams({
@@ -1034,14 +1134,15 @@
             saveState();
             renderCustomFolderUI();
           }
-        } catch (e) {
-          // 本機已儲存，若雲端尚未更新新版本則不阻擋練習
-        }
+        } catch (e) {}
       }
 
-      alert(`✅ 已將 ${custom.length} 個單字存入雲端資料夾「${folderName}」並開始練習！`);
+      document.getElementById('customWordsInput').value = '';
+      state.grade = `custom:${folderName}`;
+      saveState();
+      alert(`✅ 已將 ${custom.length} 個單字加入群組「${folderName}」並開始練習！`);
       switchTab('quiz', document.querySelectorAll('.nav-item')[0]);
-      buildRound(mergedList, false);
+      buildRound(null, false);
     }
 
     function renderAvatars() {
@@ -1107,18 +1208,20 @@
         return;
       }
       const av = AVATARS.find(a => a.id === state.avatarId) || AVATARS[0];
+      const gradeLabel = state.grade.startsWith('custom:')
+        ? `自訂·${state.grade.slice(7)}`
+        : (state.grade === 'elementary' ? '國小' : '國中');
       const params = new URLSearchParams({
         action: 'submitScore',
         nickname: state.nickname || '訪客同學',
         avatarIcon: av.icon,
         avatarName: `${av.en} (${av.zh})`,
-        grade: state.grade === 'elementary' ? '國小' : '國中',
+        grade: gradeLabel,
         difficulty: state.difficulty,
         score: String(state.points),
         streak: String(state.streak)
       });
       try {
-        // 優先透過 GET 查詢參數提交，避開 GitHub Pages 對 GAS POST 的跨網域 (CORS) 阻擋
         const res = await fetch(`${state.gasUrl}?${params.toString()}`);
         const data = await res.json();
         if (data.status === 'success') {
@@ -1128,7 +1231,6 @@
         }
         throw new Error(data.message || '伺服器回傳異常');
       } catch (err) {
-        // 備援：以 no-cors POST 寫入
         try {
           await fetch(state.gasUrl, {
             method: 'POST',
