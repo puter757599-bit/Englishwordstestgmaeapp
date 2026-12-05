@@ -676,7 +676,14 @@
           <button type="button" class="theme-chip" id="shopcat-toy" onclick="setShopCategory('toy')">🧸 玩具</button>
           <button type="button" class="theme-chip" id="shopcat-plant" onclick="setShopCategory('plant')">🌱 植物</button>
         </div>
-        <div id="ownedBagSummary" style="font-size:12px; font-weight:700; color:#2B5885; background:#F0F9FF; border:1.5px solid #CBE3FA; border-radius:14px; padding:8px 12px; margin-bottom:12px;"></div>
+                <div id="ownedBagSummary" style="font-size:12px; font-weight:700; color:#2B5885; background:#F0F9FF; border:1.5px solid #CBE3FA; border-radius:14px; padding:10px 12px; margin-bottom:10px;"></div>
+        <div id="myPrizeBackpackBox" style="background:linear-gradient(180deg, #FFFDF5 0%, #F4FCE8 100%); border:2px solid #94D82D; border-radius:18px; padding:12px 14px; margin-bottom:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <strong style="font-size:14px; color:#2B8A3E;">🎒 我的獎品背包</strong>
+            <span style="font-size:11px; font-weight:700; color:#5C940D;">每次兌換扣除對應點數</span>
+          </div>
+          <div id="myPrizeBackpackGrid" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+        </div>
         <div class="avatar-grid" id="avatarGrid"></div>
       </div>
     </section>
@@ -717,8 +724,8 @@
       </div>
 
       <div class="card">
-        <h2 class="section-title">✏️ 自訂單字庫群組（例如：明天必考）</h2>
-        <p style="font-size:13px; color:var(--muted); margin-top:0;">輸入新的群組名稱（例如：<strong>明天必考</strong>、第六課單字），儲存後會自動建立雲端群組並可直接在首頁下拉選單切換練習：</p>
+        <h2 class="section-title">✏️ 自訂單字庫群組（新增／修改／刪除）</h2>
+        <p style="font-size:13px; color:var(--muted); margin-top:0;">輸入群組名稱（例如：<strong>明天必考</strong>、第六課單字），支援 <strong>word, meaning, phonetic, syllable</strong> 四欄匯入（可用逗號或直接從試算表複製貼上），並可隨時修改或刪除單字與群組：</p>
         <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px;">
           <input type="text" id="customFolderInput" placeholder="輸入群組名稱（例如：明天必考）" maxlength="30" />
           <select id="customFolderSelect" style="width:auto; min-width:135px;" onchange="onSelectExistingFolder()">
@@ -727,18 +734,23 @@
         </div>
         <div id="customFolderChips" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;"></div>
 
-        <!-- 目前選取群組的單字預覽與快速練習列 -->
-        <div id="customFolderPreviewBox" style="background:#FAF8F5; border:1px solid var(--border); border-radius:12px; padding:10px 12px; margin-bottom:10px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:8px;">
-            <strong style="font-size:13px;" id="previewFolderTitle">📁 群組單字清單</strong>
-            <button type="button" class="btn btn-primary" style="width:auto; padding:6px 12px; font-size:13px; white-space:nowrap;" onclick="practiceSelectedCustomFolder()">🎯 立即練習此群組</button>
+        <!-- 目前選取群組的單字管理與快速練習列 -->
+        <div id="customFolderPreviewBox" style="background:#F8FCFF; border:2px solid #CBE3FA; border-radius:16px; padding:12px; margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:6px; flex-wrap:wrap;">
+            <strong style="font-size:14px; color:#1C7ED6;" id="previewFolderTitle">📁 群組單字清單</strong>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn btn-outline" style="width:auto; padding:6px 10px; font-size:12px; color:#E03131; border-color:#FFC9C9;" onclick="deleteSelectedCustomFolder()">🗑️ 刪除群組</button>
+              <button type="button" class="btn btn-primary" style="width:auto; padding:6px 12px; font-size:12px; white-space:nowrap;" onclick="practiceSelectedCustomFolder()">🎯 練習此群組</button>
+            </div>
           </div>
-          <div id="previewFolderWords" style="font-size:12px; color:var(--muted); line-height:1.6;">尚未加入單字</div>
+          <div id="previewFolderWords" style="font-size:13px; color:var(--muted); line-height:1.6;">尚未加入單字</div>
         </div>
 
-        <p style="font-size:13px; color:var(--muted); margin:4px 0 6px;">批次新增單字（每行一個，格式：英文單字, 中文解釋）：</p>
-        <textarea id="customWordsInput" rows="4" placeholder="tomorrow, 明天&#10;important, 重要的&#10;practice, 練習"></textarea>
-        <button class="btn btn-sage" style="margin-top:10px;" onclick="importCustomWords()">💾 加入群組並立即開始練習</button>
+        <p style="font-size:13px; color:var(--muted); margin:4px 0 6px;">
+          批次新增／更新單字（每行一字，支援 2 欄或 4 欄：<code style="background:#EEF6FF; padding:2px 5px; border-radius:6px;">word, meaning, phonetic, syllable</code>，亦可直接從 Google 試算表複製 4 欄貼上）：
+        </p>
+        <textarea id="customWordsInput" rows="5" placeholder="app, 應用程式, /æp/, app&#10;apple, 蘋果, /ˈæp.əl/, ap-ple&#10;autumn, 秋天, /ˈɔː.təm/, au-tumn"></textarea>
+        <button class="btn btn-sage" style="margin-top:10px;" onclick="importCustomWords()">💾 寫入雲端群組並開始練習</button>
       </div>
     </section>
   </main>
@@ -840,6 +852,7 @@
       points: 0,
       streak: 0,
       avatarId: 'egg',
+      unlockedAvatars: ['egg'],
       grade: 'elementary',
       mode: 'by_difficulty',
       difficulty: 'easy',
@@ -859,6 +872,8 @@
     if (!state.usedWords) state.usedWords = [];
     if (!state.srsRecords) state.srsRecords = {};
     if (!state.ownedItems) state.ownedItems = {};
+    if (!state.unlockedAvatars) state.unlockedAvatars = ['egg'];
+    if (!state.unlockedAvatars.includes(state.avatarId)) state.unlockedAvatars.push(state.avatarId);
     if (!state.customFolders) state.customFolders = {};
     if (!state.customFolder) state.customFolder = '明天必考';
 
@@ -1477,9 +1492,22 @@
       if (titleEl && wordsEl) {
         const list = state.customFolders[state.customFolder] || [];
         titleEl.textContent = `📁 「${state.customFolder}」單字清單（共 ${list.length} 字）`;
-        wordsEl.innerHTML = list.length
-          ? list.map(w => `<span class="badge" style="margin:2px 4px 2px 0;">${w.word}（${w.meaning}）</span>`).join('')
-          : '此群組尚無單字，請在下方輸入後按「加入群組並立即開始練習」。';
+        if (!list.length) {
+          wordsEl.innerHTML = '此群組尚無單字，請在下方輸入（支援 word, meaning, phonetic, syllable 四欄）後按「寫入雲端群組並開始練習」。';
+        } else {
+          wordsEl.innerHTML = list.map((w, idx) => `
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 8px; margin-bottom:5px; background:#FFFFFF; border:1.5px solid #E2ECF5; border-radius:12px; gap:6px;">
+              <div style="min-width:0; flex:1;">
+                <div style="font-weight:800; color:var(--text);">${idx + 1}. ${w.word} <span style="font-weight:700; color:#4A5568;">（${w.meaning}）</span></div>
+                <div style="font-size:11px; color:var(--muted);">${w.phonetic ? w.phonetic : '無音標'} ｜ 音節：${w.syllable ? w.syllable : '自動切分'}</div>
+              </div>
+              <div style="display:flex; gap:4px; flex-shrink:0;">
+                <button type="button" class="diff-btn" style="padding:4px 8px; font-size:11px;" onclick="editCustomWordInFolder(${idx})">✏️ 修改</button>
+                <button type="button" class="diff-btn" style="padding:4px 8px; font-size:11px; color:#E03131; border-color:#FFC9C9;" onclick="deleteCustomWordInFolder(${idx})">🗑️ 刪除</button>
+              </div>
+            </div>
+          `).join('');
+        }
       }
     }
 
@@ -1507,6 +1535,112 @@
       }
     }
 
+    async function editCustomWordInFolder(idx) {
+      const folderName = state.customFolder || '明天必考';
+      const list = (state.customFolders && state.customFolders[folderName]) || [];
+      const item = list[idx];
+      if (!item) return;
+
+      const newWord = prompt('修改英文單字 (word)：', item.word);
+      if (newWord === null || !newWord.trim()) return;
+      const newMeaning = prompt('修改中文解釋 (meaning)：', item.meaning);
+      if (newMeaning === null || !newMeaning.trim()) return;
+      const newPhonetic = prompt('修改音標 (phonetic，可留空)：', item.phonetic || '');
+      if (newPhonetic === null) return;
+      const newSyllable = prompt('修改音節切分 (syllable，例如 ap-ple，可留空)：', item.syllable || '');
+      if (newSyllable === null) return;
+
+      const updatedItem = {
+        word: newWord.trim(),
+        meaning: newMeaning.trim(),
+        phonetic: newPhonetic.trim(),
+        syllable: newSyllable.trim()
+      };
+      list[idx] = updatedItem;
+      state.customFolders[folderName] = list;
+      saveState();
+      renderCustomFolderUI();
+
+      if (state.gasUrl) {
+        try {
+          const params = new URLSearchParams({
+            action: 'updateCustomWord',
+            folder: folderName,
+            origWord: item.word,
+            word: updatedItem.word,
+            meaning: updatedItem.meaning,
+            phonetic: updatedItem.phonetic,
+            syllable: updatedItem.syllable
+          });
+          const res = await fetch(`${state.gasUrl}?${params.toString()}`);
+          const data = await res.json();
+          if (data.status === 'success' && Array.isArray(data.customWords)) {
+            state.customFolders[folderName] = data.customWords;
+            saveState();
+            renderCustomFolderUI();
+          }
+        } catch (e) {}
+      }
+      alert(`✅ 已更新「${updatedItem.word}」！`);
+    }
+
+    async function deleteCustomWordInFolder(idx) {
+      const folderName = state.customFolder || '明天必考';
+      const list = (state.customFolders && state.customFolders[folderName]) || [];
+      const item = list[idx];
+      if (!item) return;
+      if (!confirm(`確定要從「${folderName}」刪除單字「${item.word}（${item.meaning}）」嗎？`)) return;
+
+      list.splice(idx, 1);
+      state.customFolders[folderName] = list;
+      saveState();
+      renderCustomFolderUI();
+
+      if (state.gasUrl) {
+        try {
+          const params = new URLSearchParams({
+            action: 'deleteCustomWord',
+            folder: folderName,
+            word: item.word
+          });
+          const res = await fetch(`${state.gasUrl}?${params.toString()}`);
+          const data = await res.json();
+          if (data.status === 'success' && Array.isArray(data.customWords)) {
+            state.customFolders[folderName] = data.customWords;
+            saveState();
+            renderCustomFolderUI();
+          }
+        } catch (e) {}
+      }
+    }
+
+    async function deleteSelectedCustomFolder() {
+      const folderName = (document.getElementById('customFolderInput').value || state.customFolder || '').trim();
+      if (!folderName) return;
+      if (!confirm(`確定要刪除整個自訂群組「${folderName}」及其雲端工作表分頁嗎？`)) return;
+
+      if (state.customFolders) {
+        delete state.customFolders[folderName];
+      }
+      if (state.grade === `custom:${folderName}`) {
+        state.grade = 'elementary';
+      }
+      state.customFolder = '明天必考';
+      saveState();
+      renderCustomFolderUI();
+
+      if (state.gasUrl) {
+        try {
+          const params = new URLSearchParams({
+            action: 'deleteCustomFolder',
+            folder: folderName
+          });
+          await fetch(`${state.gasUrl}?${params.toString()}`);
+        } catch (e) {}
+      }
+      alert(`🗑️ 已刪除群組「${folderName}」！`);
+    }
+
     function practiceSelectedCustomFolder() {
       const folderName = (document.getElementById('customFolderInput').value || state.customFolder || '').trim();
       const list = (state.customFolders && state.customFolders[folderName]) || [];
@@ -1521,25 +1655,49 @@
       buildRound(null, false, true);
     }
 
-    async function importCustomWords() {
-      const folderName = (document.getElementById('customFolderInput').value || '').trim() || '明天必考';
-      const lines = document.getElementById('customWordsInput').value.split('\n');
+    function parseCustomWordLines(rawText) {
+      const lines = String(rawText || '').split('\n');
       const custom = [];
       lines.forEach(line => {
-        const parts = line.split(/[,，]/);
-        if (parts.length >= 2 && parts[0].trim() && parts[1].trim()) {
-          custom.push({ word: parts[0].trim(), meaning: parts[1].trim(), phonetic: '', syllable: '' });
+        const trimmed = line.trim();
+        if (!trimmed) return;
+        // 優先支援試算表複製貼上的 Tab 分隔，其次支援逗號分隔
+        const parts = trimmed.includes('\t') ? trimmed.split('\t') : trimmed.split(/[,，]/);
+        const w = (parts[0] || '').trim();
+        const m = (parts[1] || '').trim();
+        const p = (parts[2] || '').trim();
+        const s = (parts[3] || '').trim();
+        // 自動略過表頭列
+        if (w.toLowerCase() === 'word' && m.toLowerCase() === 'meaning') return;
+        if (w && m) {
+          custom.push({ word: w, meaning: m, phonetic: p, syllable: s });
         }
       });
+      return custom;
+    }
+
+    async function importCustomWords() {
+      const folderName = (document.getElementById('customFolderInput').value || '').trim() || '明天必考';
+      const custom = parseCustomWordLines(document.getElementById('customWordsInput').value);
       if (!custom.length) {
-        alert('請依照「英文單字, 中文解釋」格式輸入至少一個單字');
+        alert('請依照「word, meaning, phonetic, syllable」或「英文單字, 中文解釋」格式輸入至少一個單字');
         return;
       }
 
       if (!state.customFolders) state.customFolders = {};
       const prevList = state.customFolders[folderName] || [];
       const mergedMap = new Map();
-      [...prevList, ...custom].forEach(item => mergedMap.set(item.word.toLowerCase(), item));
+      prevList.forEach(item => mergedMap.set(item.word.toLowerCase(), item));
+      custom.forEach(item => {
+        const key = item.word.toLowerCase();
+        const old = mergedMap.get(key) || {};
+        mergedMap.set(key, {
+          word: item.word,
+          meaning: item.meaning,
+          phonetic: item.phonetic || old.phonetic || '',
+          syllable: item.syllable || old.syllable || ''
+        });
+      });
       const mergedList = Array.from(mergedMap.values());
       state.customFolders[folderName] = mergedList;
       state.customFolder = folderName;
@@ -1566,7 +1724,7 @@
       document.getElementById('customWordsInput').value = '';
       state.grade = `custom:${folderName}`;
       saveState();
-      alert(`✅ 已將 ${custom.length} 個單字加入群組「${folderName}」並開始練習！`);
+      alert(`✅ 已將 ${custom.length} 個單字依 word / meaning / phonetic / syllable 順序寫入「${folderName}」並開始練習！`);
       switchTab('quiz', document.querySelectorAll('.nav-item')[0]);
       buildRound(null, false, true);
     }
@@ -1589,19 +1747,67 @@
       return '🎭 頭貼';
     }
 
+    function renderPrizeBackpack() {
+      const box = document.getElementById('myPrizeBackpackGrid');
+      if (!box) return;
+      if (!state.ownedItems) state.ownedItems = {};
+      if (!state.unlockedAvatars) state.unlockedAvatars = ['egg'];
+
+      const badges = [];
+
+      state.unlockedAvatars.forEach(aid => {
+        const av = AVATARS.find(a => a.id === aid && a.category === 'avatar');
+        if (!av) return;
+        const isCurrent = state.avatarId === av.id;
+        badges.push(`
+          <div onclick="selectAvatar('${av.id}')" style="cursor:pointer; background:${isCurrent ? '#FFF3BF' : '#FFFFFF'}; border:2px solid ${isCurrent ? '#F59F00' : '#CBE3FA'}; border-radius:14px; padding:6px 10px; display:flex; align-items:center; gap:6px; box-shadow:0 2px 0 rgba(0,0,0,0.06);">
+            <span style="font-size:22px;">${av.icon}</span>
+            <div style="line-height:1.15;">
+              <div style="font-size:12px; font-weight:900; color:var(--text);">${av.en}</div>
+              <div style="font-size:10px; font-weight:700; color:${isCurrent ? '#B25E00' : 'var(--muted)'};">${av.zh} ${isCurrent ? '· 使用中' : '· 點擊穿戴'}</div>
+            </div>
+          </div>
+        `);
+      });
+
+      AVATARS.filter(a => a.category !== 'avatar').forEach(item => {
+        const qty = state.ownedItems[item.id] || 0;
+        if (qty > 0) {
+          badges.push(`
+            <div style="background:#FFFFFF; border:2px solid #B2F2BB; border-radius:14px; padding:6px 10px; display:flex; align-items:center; gap:6px; box-shadow:0 2px 0 rgba(0,0,0,0.06);">
+              <span style="font-size:22px;">${item.icon}</span>
+              <div style="line-height:1.15;">
+                <div style="font-size:12px; font-weight:900; color:var(--text);">${item.en} <span style="color:#2B8A3E;">x${qty}</span></div>
+                <div style="font-size:10px; font-weight:700; color:var(--muted);">${item.zh}</div>
+              </div>
+            </div>
+          `);
+        }
+      });
+
+      if (!badges.length) {
+        box.innerHTML = '<span style="font-size:12px; font-weight:700; color:var(--muted);">背包目前還沒有兌換到的獎品，快去聽寫闖關賺積分兌換吧！</span>';
+      } else {
+        box.innerHTML = badges.join('');
+      }
+    }
+
     function renderAvatars() {
       if (!state.ownedItems) state.ownedItems = {};
+      if (!state.unlockedAvatars) state.unlockedAvatars = ['egg'];
       const grid = document.getElementById('avatarGrid');
       const bagSummary = document.getElementById('ownedBagSummary');
 
       const allItems = AVATARS;
+      const avatarOwnedCount = state.unlockedAvatars.length;
       const foodCount = allItems.filter(i => i.category === 'food').reduce((sum, i) => sum + (state.ownedItems[i.id] || 0), 0);
       const toyCount = allItems.filter(i => i.category === 'toy').reduce((sum, i) => sum + (state.ownedItems[i.id] || 0), 0);
       const plantCount = allItems.filter(i => i.category === 'plant').reduce((sum, i) => sum + (state.ownedItems[i.id] || 0), 0);
 
       if (bagSummary) {
-        bagSummary.textContent = `🎒 收藏背包：🍰 食物 ${foodCount} 個 ・ 🧸 玩具 ${toyCount} 個 ・ 🌱 植物 ${plantCount} 個（目前積分：⭐ ${state.points.toLocaleString()}）`;
+        bagSummary.textContent = `🎒 背包統計：🎭 頭貼 ${avatarOwnedCount} 款 ・ 🍰 食物 ${foodCount} 個 ・ 🧸 玩具 ${toyCount} 個 ・ 🌱 植物 ${plantCount} 個（剩餘點數：⭐ ${state.points.toLocaleString()}）`;
       }
+      renderPrizeBackpack();
 
       const filtered = activeShopCategory === 'all'
         ? allItems
@@ -1609,7 +1815,8 @@
 
       grid.innerHTML = filtered.map(av => {
         const isAvatar = av.category === 'avatar';
-        const unlocked = state.points >= av.cost;
+        const hasAvatar = isAvatar && state.unlockedAvatars.includes(av.id);
+        const canAfford = state.points >= av.cost;
         const selected = isAvatar && state.avatarId === av.id;
         const qty = state.ownedItems[av.id] || 0;
 
@@ -1621,22 +1828,25 @@
           if (selected) {
             cardClass += ' unlocked selected';
             statusText = '✨ 目前使用中';
-          } else if (unlocked) {
+          } else if (hasAvatar) {
             cardClass += ' unlocked';
-            statusText = '✅ 已解鎖（點擊更換）';
+            statusText = '✅ 已在背包（點擊更換）';
             clickAttr = `onclick="selectAvatar('${av.id}')"`;
+          } else if (canAfford) {
+            statusText = `🛒 兌換頭貼（扣 ${av.cost.toLocaleString()} 分）`;
+            clickAttr = `onclick="redeemAvatar('${av.id}')"`;
           } else {
             statusText = `🔒 需 ${av.cost.toLocaleString()} 分`;
           }
         } else {
-          if (unlocked) {
+          if (canAfford) {
             cardClass += qty > 0 ? ' unlocked' : '';
             statusText = qty > 0
-              ? `✅ 已擁有 ${qty} 個（點擊再兌換 ${av.cost.toLocaleString()} 分）`
-              : `🛒 點擊兌換（${av.cost.toLocaleString()} 分）`;
+              ? `🎒 已擁 ${qty} 個（再兌換扣 ${av.cost.toLocaleString()} 分）`
+              : `🛒 點擊兌換（扣 ${av.cost.toLocaleString()} 分）`;
             clickAttr = `onclick="redeemCollectible('${av.id}')"`;
           } else {
-            statusText = `🔒 需 ${av.cost.toLocaleString()} 分${qty > 0 ? `（已擁 ${qty}）` : ''}`;
+            statusText = `🔒 需 ${av.cost.toLocaleString()} 分${qty > 0 ? `（背包有 ${qty} 個）` : ''}`;
           }
         }
 
@@ -1644,12 +1854,12 @@
           <div class="${cardClass}" ${clickAttr}>
             <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; color:var(--muted); font-weight:800;">
               <span>${getCategoryLabel(av.category)}</span>
-              ${!isAvatar && qty > 0 ? `<span class="badge badge-ok">x${qty}</span>` : ''}
+              ${!isAvatar && qty > 0 ? `<span class="badge badge-ok">背包 x${qty}</span>` : ''}
             </div>
             <div style="font-size:38px; margin-top:4px;">${av.icon}</div>
             <div class="avatar-en">${av.en}</div>
             <div class="avatar-zh">${av.zh}</div>
-            <div style="font-size:12px; font-weight:700; color:${unlocked ? '#2B8A3E' : '#888'};">
+            <div style="font-size:12px; font-weight:700; color:${(hasAvatar || canAfford) ? '#2B8A3E' : '#888'};">
               ${statusText}
             </div>
           </div>
@@ -1657,7 +1867,30 @@
       }).join('');
     }
 
+    function redeemAvatar(id) {
+      const av = AVATARS.find(a => a.id === id && a.category === 'avatar');
+      if (!av) return;
+      if (!state.unlockedAvatars) state.unlockedAvatars = ['egg'];
+      if (state.unlockedAvatars.includes(id)) {
+        selectAvatar(id);
+        return;
+      }
+      if (state.points < av.cost) {
+        alert(`點數還差 ${(av.cost - state.points).toLocaleString()} 分才能兌換「${av.en} (${av.zh})」喔！`);
+        return;
+      }
+      state.points -= av.cost;
+      state.unlockedAvatars.push(id);
+      state.avatarId = id;
+      saveState();
+      renderAvatars();
+      showStarBurst();
+      alert(`🎭 兌換成功！扣除 ${av.cost.toLocaleString()} 分，頭貼「${av.en} (${av.zh})」已放入背包並套用！`);
+    }
+
     function selectAvatar(id) {
+      if (!state.unlockedAvatars) state.unlockedAvatars = ['egg'];
+      if (!state.unlockedAvatars.includes(id)) state.unlockedAvatars.push(id);
       state.avatarId = id;
       saveState();
       renderAvatars();
@@ -1667,15 +1900,16 @@
       const item = AVATARS.find(a => a.id === id);
       if (!item) return;
       if (state.points < item.cost) {
-        alert(`積分還差 ${(item.cost - state.points).toLocaleString()} 分才能兌換「${item.en} (${item.zh})」喔！`);
+        alert(`點數還差 ${(item.cost - state.points).toLocaleString()} 分才能兌換「${item.en} (${item.zh})」喔！`);
         return;
       }
+      state.points -= item.cost;
       if (!state.ownedItems) state.ownedItems = {};
       state.ownedItems[id] = (state.ownedItems[id] || 0) + 1;
       saveState();
       renderAvatars();
       showStarBurst();
-      alert(`🎁 兌換成功！獲得「${item.en} (${item.zh})」，目前已擁有 ${state.ownedItems[id]} 個！`);
+      alert(`🎁 兌換成功！扣除 ${item.cost.toLocaleString()} 分，「${item.en} (${item.zh})」已放入背包（目前擁有 ${state.ownedItems[id]} 個）！`);
     }
 
     function renderReview() {
