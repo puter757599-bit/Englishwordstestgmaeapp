@@ -666,8 +666,17 @@
     <!-- 分頁 3：兌換頭貼 -->
     <section id="tab-avatars" class="tab-page">
       <div class="card">
-        <h2 class="section-title">🎭 積分兌換專屬頭貼</h2>
-        <p style="font-size:13px; color:var(--muted); margin-top:0;">累積積分自動解鎖可愛動物夥伴，點擊已解鎖頭貼即可更換！</p>
+        <h2 class="section-title">🎁 冒險島兌換區</h2>
+        <p style="font-size:13px; color:var(--muted); margin-top:0;">用累積積分兌換角色頭貼、美食點心、趣味玩具與療癒植物！點擊已兌換的角色可切換頭貼，食物／玩具／植物則會收入你的收藏背包。</p>
+                <!-- 兌換分類切換列 -->
+        <div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:5px; margin-bottom:12px;" id="shopCatBar">
+          <button type="button" class="theme-chip active" id="shopcat-all" onclick="setShopCategory('all')">✨ 全部</button>
+          <button type="button" class="theme-chip" id="shopcat-avatar" onclick="setShopCategory('avatar')">🎭 頭貼</button>
+          <button type="button" class="theme-chip" id="shopcat-food" onclick="setShopCategory('food')">🍰 食物</button>
+          <button type="button" class="theme-chip" id="shopcat-toy" onclick="setShopCategory('toy')">🧸 玩具</button>
+          <button type="button" class="theme-chip" id="shopcat-plant" onclick="setShopCategory('plant')">🌱 植物</button>
+        </div>
+        <div id="ownedBagSummary" style="font-size:12px; font-weight:700; color:#2B5885; background:#F0F9FF; border:1.5px solid #CBE3FA; border-radius:14px; padding:8px 12px; margin-bottom:12px;"></div>
         <div class="avatar-grid" id="avatarGrid"></div>
       </div>
     </section>
@@ -737,7 +746,7 @@
   <nav class="bottom-nav">
     <button class="nav-item active" onclick="switchTab('quiz', this)"><span class="nav-icon">🎯</span>聽寫闖關</button>
     <button class="nav-item" onclick="switchTab('review', this)"><span class="nav-icon">💪</span>加油區</button>
-    <button class="nav-item" onclick="switchTab('avatars', this)"><span class="nav-icon">🎭</span>兌換頭貼</button>
+    <button class="nav-item" onclick="switchTab('avatars', this)"><span class="nav-icon">🎁</span>兌換區</button>
     <button class="nav-item" onclick="switchTab('leaderboard', this)"><span class="nav-icon">🏆</span>排行榜</button>
     <button class="nav-item" onclick="switchTab('sync', this)"><span class="nav-icon">📊</span>字庫同步</button>
   </nav>
@@ -747,32 +756,68 @@
     const DAY_MS = 24 * 60 * 60 * 1000;
 
     const AVATARS = [
-      { id: 'egg', icon: '🥚', en: 'An Egg', zh: '一顆雞蛋', cost: 0 },
-      { id: 'bird', icon: '🐦', en: 'Cute Taiwan Barbet', zh: '可愛的五色鳥', cost: 2000 },
-      { id: 'cat', icon: '🐈', en: 'Calico Cat', zh: '三花貓', cost: 5000 },
-      { id: 'shiba', icon: '🐕', en: 'Shiba Inu', zh: '柴犬', cost: 8000 },
-      { id: 'penguin', icon: '🐧', en: 'Penguin', zh: '企鵝', cost: 10000 },
-      { id: 'polar', icon: '🐻‍❄️', en: 'Polar Bear', zh: '北極熊', cost: 12000 },
-      { id: 'giraffe', icon: '🦒', en: 'Giraffe', zh: '長頸鹿', cost: 13000 },
-      { id: 'whale', icon: '🐋', en: 'Beluga Whale', zh: '白鯨', cost: 14000 },
-      { id: 'elephant', icon: '🐘', en: 'Elephant', zh: '大象', cost: 15000 },
-      { id: 'lion', icon: '🦁', en: 'Lion King', zh: '獅子王', cost: 18000 },
-      { id: 'sheep', icon: '🐑', en: 'Sheep', zh: '綿羊', cost: 20000 },
-      { id: 'goat', icon: '🐐', en: 'Goat', zh: '山羊', cost: 22000 },
-      { id: 'doraemon', icon: '🤖', en: 'Doraemon', zh: '哆啦A夢', cost: 24000 },
-      { id: 'snoopy', icon: '🐶', en: 'Snoopy', zh: '史努比', cost: 26000 },
-      { id: 'hellokitty', icon: '🎀', en: 'Hello Kitty', zh: 'Hello Kitty', cost: 28000 },
-      { id: 'trex', icon: '🦖', en: 'Tyrannosaurus Rex', zh: '暴龍', cost: 30000 },
-      { id: 'archaeopteryx', icon: '🪶', en: 'Archaeopteryx', zh: '始祖鳥', cost: 32000 },
-      { id: 'dodo', icon: '🦤', en: 'Dodo', zh: '渡度鳥', cost: 34000 },
-      { id: 'koala', icon: '🐨', en: 'Koala', zh: '無尾熊', cost: 36000 },
-      { id: 'wolf', icon: '🐺', en: 'Wolf', zh: '野狼', cost: 38000 },
-      { id: 'leopard', icon: '🐆', en: 'Leopard', zh: '花豹', cost: 40000 },
-      { id: 'hippo', icon: '🦛', en: 'Hippopotamus', zh: '河馬', cost: 42000 },
-      { id: 'butterfly', icon: '🦋', en: 'Butterfly', zh: '蝴蝶', cost: 44000 },
-      { id: 'dragonfly', icon: '🦟', en: 'Dragonfly', zh: '蜻蜓', cost: 46000 },
-      { id: 'goldfish', icon: '🐠', en: 'Goldfish', zh: '金魚', cost: 48000 },
-      { id: 'bluewhale', icon: '🐳', en: 'Blue Whale', zh: '藍鯨', cost: 50000 }
+      { id: 'egg', category: 'avatar', icon: '🥚', en: 'An Egg', zh: '一顆雞蛋', cost: 0 },
+      { id: 'bird', category: 'avatar', icon: '🐦', en: 'Cute Taiwan Barbet', zh: '可愛的五色鳥', cost: 2000 },
+      { id: 'cat', category: 'avatar', icon: '🐈', en: 'Calico Cat', zh: '三花貓', cost: 5000 },
+      { id: 'shiba', category: 'avatar', icon: '🐕', en: 'Shiba Inu', zh: '柴犬', cost: 8000 },
+      { id: 'penguin', category: 'avatar', icon: '🐧', en: 'Penguin', zh: '企鵝', cost: 10000 },
+      { id: 'polar', category: 'avatar', icon: '🐻‍❄️', en: 'Polar Bear', zh: '北極熊', cost: 12000 },
+      { id: 'giraffe', category: 'avatar', icon: '🦒', en: 'Giraffe', zh: '長頸鹿', cost: 13000 },
+      { id: 'whale', category: 'avatar', icon: '🐋', en: 'Beluga Whale', zh: '白鯨', cost: 14000 },
+      { id: 'elephant', category: 'avatar', icon: '🐘', en: 'Elephant', zh: '大象', cost: 15000 },
+      { id: 'lion', category: 'avatar', icon: '🦁', en: 'Lion King', zh: '獅子王', cost: 18000 },
+      { id: 'sheep', category: 'avatar', icon: '🐑', en: 'Sheep', zh: '綿羊', cost: 20000 },
+      { id: 'goat', category: 'avatar', icon: '🐐', en: 'Goat', zh: '山羊', cost: 22000 },
+      { id: 'doraemon', category: 'avatar', icon: '🤖', en: 'Doraemon', zh: '哆啦A夢', cost: 24000 },
+      { id: 'snoopy', category: 'avatar', icon: '🐶', en: 'Snoopy', zh: '史努比', cost: 26000 },
+      { id: 'hellokitty', category: 'avatar', icon: '🎀', en: 'Hello Kitty', zh: 'Hello Kitty', cost: 28000 },
+      { id: 'trex', category: 'avatar', icon: '🦖', en: 'Tyrannosaurus Rex', zh: '暴龍', cost: 30000 },
+      { id: 'archaeopteryx', category: 'avatar', icon: '🪶', en: 'Archaeopteryx', zh: '始祖鳥', cost: 32000 },
+      { id: 'dodo', category: 'avatar', icon: '🦤', en: 'Dodo', zh: '渡度鳥', cost: 34000 },
+      { id: 'koala', category: 'avatar', icon: '🐨', en: 'Koala', zh: '無尾熊', cost: 36000 },
+      { id: 'wolf', category: 'avatar', icon: '🐺', en: 'Wolf', zh: '野狼', cost: 38000 },
+      { id: 'leopard', category: 'avatar', icon: '🐆', en: 'Leopard', zh: '花豹', cost: 40000 },
+      { id: 'hippo', category: 'avatar', icon: '🦛', en: 'Hippopotamus', zh: '河馬', cost: 42000 },
+      { id: 'butterfly', category: 'avatar', icon: '🦋', en: 'Butterfly', zh: '蝴蝶', cost: 44000 },
+      { id: 'dragonfly', category: 'avatar', icon: '🦟', en: 'Dragonfly', zh: '蜻蜓', cost: 46000 },
+      { id: 'goldfish', category: 'avatar', icon: '🐠', en: 'Goldfish', zh: '金魚', cost: 48000 },
+      { id: 'bluewhale', category: 'avatar', icon: '🐳', en: 'Blue Whale', zh: '藍鯨', cost: 50000 },
+
+      // 10 種食物
+      { id: 'food_strawberry', category: 'food', icon: '🍓', en: 'Strawberry', zh: '草莓', cost: 1000 },
+      { id: 'food_donut', category: 'food', icon: '🍩', en: 'Donut', zh: '甜甜圈', cost: 1500 },
+      { id: 'food_icecream', category: 'food', icon: '🍦', en: 'Ice Cream', zh: '冰淇淋', cost: 2000 },
+      { id: 'food_pizza', category: 'food', icon: '🍕', en: 'Pizza', zh: '披薩', cost: 2500 },
+      { id: 'food_burger', category: 'food', icon: '🍔', en: 'Hamburger', zh: '漢堡', cost: 3000 },
+      { id: 'food_cake', category: 'food', icon: '🍰', en: 'Strawberry Cake', zh: '草莓蛋糕', cost: 3500 },
+      { id: 'food_ramen', category: 'food', icon: '🍜', en: 'Ramen Noodles', zh: '拉麵', cost: 4000 },
+      { id: 'food_sushi', category: 'food', icon: '🍣', en: 'Sushi', zh: '壽司', cost: 4500 },
+      { id: 'food_cookie', category: 'food', icon: '🍪', en: 'Chocolate Cookie', zh: '巧克力餅乾', cost: 5000 },
+      { id: 'food_boba', category: 'food', icon: '🧋', en: 'Bubble Tea', zh: '珍珠奶茶', cost: 6000 },
+
+      // 10 種玩具
+      { id: 'toy_ball', category: 'toy', icon: '⚽', en: 'Soccer Ball', zh: '足球', cost: 1200 },
+      { id: 'toy_block', category: 'toy', icon: '🧱', en: 'Building Block', zh: '積木', cost: 1800 },
+      { id: 'toy_yoyo', category: 'toy', icon: '🪀', en: 'Yo-Yo', zh: '溜溜球', cost: 2200 },
+      { id: 'toy_kite', category: 'toy', icon: '🪁', en: 'Kite', zh: '風箏', cost: 2800 },
+      { id: 'toy_puzzle', category: 'toy', icon: '🧩', en: 'Jigsaw Puzzle', zh: '拼圖', cost: 3200 },
+      { id: 'toy_teddy', category: 'toy', icon: '🧸', en: 'Teddy Bear', zh: '泰迪熊', cost: 3800 },
+      { id: 'toy_car', category: 'toy', icon: '🏎️', en: 'Race Car', zh: '賽車', cost: 4200 },
+      { id: 'toy_train', category: 'toy', icon: '🚂', en: 'Toy Train', zh: '小火車', cost: 4800 },
+      { id: 'toy_drum', category: 'toy', icon: '🥁', en: 'Toy Drum', zh: '小鼓', cost: 5500 },
+      { id: 'toy_rocket', category: 'toy', icon: '🚀', en: 'Space Rocket', zh: '太空火箭', cost: 6500 },
+
+      // 10 種植物
+      { id: 'plant_sprout', category: 'plant', icon: '🌱', en: 'Green Sprout', zh: '嫩芽', cost: 1000 },
+      { id: 'plant_clover', category: 'plant', icon: '🍀', en: 'Four-Leaf Clover', zh: '幸運草', cost: 1600 },
+      { id: 'plant_tulip', category: 'plant', icon: '🌷', en: 'Tulip', zh: '鬱金香', cost: 2200 },
+      { id: 'plant_sunflower', category: 'plant', icon: '🌻', en: 'Sunflower', zh: '向日葵', cost: 2800 },
+      { id: 'plant_cactus', category: 'plant', icon: '🌵', en: 'Cactus', zh: '仙人掌', cost: 3200 },
+      { id: 'plant_cherry', category: 'plant', icon: '🌸', en: 'Cherry Blossom', zh: '櫻花', cost: 3800 },
+      { id: 'plant_maple', category: 'plant', icon: '🍁', en: 'Maple Leaf', zh: '楓葉', cost: 4400 },
+      { id: 'plant_bamboo', category: 'plant', icon: '🎋', en: 'Bamboo', zh: '竹子', cost: 5000 },
+      { id: 'plant_potted', category: 'plant', icon: '🪴', en: 'Potted Plant', zh: '小盆栽', cost: 5800 },
+      { id: 'plant_tree', category: 'plant', icon: '🌳', en: 'Big Tree', zh: '大樹', cost: 7000 }
     ];
 
     const FALLBACK_WORDS = {
@@ -804,7 +849,8 @@
       customFolder: '明天必考',
       customFolders: {},
       usedWords: [],
-      srsRecords: {}
+      srsRecords: {},
+      ownedItems: {}
     };
     if (!state.gasUrl || !state.gasUrl.endsWith('/exec') || state.gasUrl.length < DEFAULT_GAS_URL.length) {
       state.gasUrl = DEFAULT_GAS_URL;
@@ -812,6 +858,7 @@
     if (!state.mode) state.mode = 'by_difficulty';
     if (!state.usedWords) state.usedWords = [];
     if (!state.srsRecords) state.srsRecords = {};
+    if (!state.ownedItems) state.ownedItems = {};
     if (!state.customFolders) state.customFolders = {};
     if (!state.customFolder) state.customFolder = '明天必考';
 
@@ -1524,18 +1571,86 @@
       buildRound(null, false, true);
     }
 
+    let activeShopCategory = 'all';
+
+    function setShopCategory(cat) {
+      activeShopCategory = cat || 'all';
+      ['all', 'avatar', 'food', 'toy', 'plant'].forEach(k => {
+        const btn = document.getElementById('shopcat-' + k);
+        if (btn) btn.classList.toggle('active', k === activeShopCategory);
+      });
+      renderAvatars();
+    }
+
+    function getCategoryLabel(cat) {
+      if (cat === 'food') return '🍰 食物';
+      if (cat === 'toy') return '🧸 玩具';
+      if (cat === 'plant') return '🌱 植物';
+      return '🎭 頭貼';
+    }
+
     function renderAvatars() {
+      if (!state.ownedItems) state.ownedItems = {};
       const grid = document.getElementById('avatarGrid');
-      grid.innerHTML = AVATARS.map(av => {
+      const bagSummary = document.getElementById('ownedBagSummary');
+
+      const allItems = AVATARS;
+      const foodCount = allItems.filter(i => i.category === 'food').reduce((sum, i) => sum + (state.ownedItems[i.id] || 0), 0);
+      const toyCount = allItems.filter(i => i.category === 'toy').reduce((sum, i) => sum + (state.ownedItems[i.id] || 0), 0);
+      const plantCount = allItems.filter(i => i.category === 'plant').reduce((sum, i) => sum + (state.ownedItems[i.id] || 0), 0);
+
+      if (bagSummary) {
+        bagSummary.textContent = `🎒 收藏背包：🍰 食物 ${foodCount} 個 ・ 🧸 玩具 ${toyCount} 個 ・ 🌱 植物 ${plantCount} 個（目前積分：⭐ ${state.points.toLocaleString()}）`;
+      }
+
+      const filtered = activeShopCategory === 'all'
+        ? allItems
+        : allItems.filter(i => i.category === activeShopCategory);
+
+      grid.innerHTML = filtered.map(av => {
+        const isAvatar = av.category === 'avatar';
         const unlocked = state.points >= av.cost;
-        const selected = state.avatarId === av.id;
+        const selected = isAvatar && state.avatarId === av.id;
+        const qty = state.ownedItems[av.id] || 0;
+
+        let statusText = '';
+        let cardClass = 'avatar-card';
+        let clickAttr = '';
+
+        if (isAvatar) {
+          if (selected) {
+            cardClass += ' unlocked selected';
+            statusText = '✨ 目前使用中';
+          } else if (unlocked) {
+            cardClass += ' unlocked';
+            statusText = '✅ 已解鎖（點擊更換）';
+            clickAttr = `onclick="selectAvatar('${av.id}')"`;
+          } else {
+            statusText = `🔒 需 ${av.cost.toLocaleString()} 分`;
+          }
+        } else {
+          if (unlocked) {
+            cardClass += qty > 0 ? ' unlocked' : '';
+            statusText = qty > 0
+              ? `✅ 已擁有 ${qty} 個（點擊再兌換 ${av.cost.toLocaleString()} 分）`
+              : `🛒 點擊兌換（${av.cost.toLocaleString()} 分）`;
+            clickAttr = `onclick="redeemCollectible('${av.id}')"`;
+          } else {
+            statusText = `🔒 需 ${av.cost.toLocaleString()} 分${qty > 0 ? `（已擁 ${qty}）` : ''}`;
+          }
+        }
+
         return `
-          <div class="avatar-card ${unlocked ? 'unlocked' : ''} ${selected ? 'selected' : ''}" onclick="${unlocked ? `selectAvatar('${av.id}')` : ''}">
-            <div style="font-size:38px;">${av.icon}</div>
+          <div class="${cardClass}" ${clickAttr}>
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; color:var(--muted); font-weight:800;">
+              <span>${getCategoryLabel(av.category)}</span>
+              ${!isAvatar && qty > 0 ? `<span class="badge badge-ok">x${qty}</span>` : ''}
+            </div>
+            <div style="font-size:38px; margin-top:4px;">${av.icon}</div>
             <div class="avatar-en">${av.en}</div>
             <div class="avatar-zh">${av.zh}</div>
-            <div style="font-size:12px; color:${unlocked ? '#2E5A32' : '#888'};">
-              ${selected ? '✨ 目前使用中' : unlocked ? '✅ 已解鎖（點擊更換）' : `🔒 需 ${av.cost.toLocaleString()} 分`}
+            <div style="font-size:12px; font-weight:700; color:${unlocked ? '#2B8A3E' : '#888'};">
+              ${statusText}
             </div>
           </div>
         `;
@@ -1546,6 +1661,21 @@
       state.avatarId = id;
       saveState();
       renderAvatars();
+    }
+
+    function redeemCollectible(id) {
+      const item = AVATARS.find(a => a.id === id);
+      if (!item) return;
+      if (state.points < item.cost) {
+        alert(`積分還差 ${(item.cost - state.points).toLocaleString()} 分才能兌換「${item.en} (${item.zh})」喔！`);
+        return;
+      }
+      if (!state.ownedItems) state.ownedItems = {};
+      state.ownedItems[id] = (state.ownedItems[id] || 0) + 1;
+      saveState();
+      renderAvatars();
+      showStarBurst();
+      alert(`🎁 兌換成功！獲得「${item.en} (${item.zh})」，目前已擁有 ${state.ownedItems[id]} 個！`);
     }
 
     function renderReview() {
