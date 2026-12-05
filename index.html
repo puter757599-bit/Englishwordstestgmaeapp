@@ -65,6 +65,79 @@
     }
     body[data-theme="space"]::before { content: "🚀   🪐   ⭐   🛸   🌕"; }
 
+
+    /* 主畫面帳號主角人物卡片 */
+    .hero-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: linear-gradient(135deg, #FFFDF5 0%, #F0F9FF 100%);
+      border: 2.5px solid #91D5FF;
+      border-radius: 20px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 0 rgba(74, 144, 226, 0.12);
+    }
+    .hero-stage {
+      position: relative;
+      width: 72px;
+      height: 72px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #E7F5FF 0%, #FFFFFF 100%);
+      border: 2.5px solid #FFD43B;
+      box-shadow: 0 3px 0 #F59F00;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      animation: bounceSoft 2.8s ease-in-out infinite;
+    }
+    .hero-headgear {
+      font-size: 16px;
+      line-height: 1;
+      margin-bottom: -4px;
+    }
+    .hero-body {
+      font-size: 32px;
+      line-height: 1.05;
+    }
+    .hero-outfit-badge {
+      font-size: 10px;
+      font-weight: 900;
+      background: #FFF3BF;
+      color: #B25E00;
+      padding: 1px 6px;
+      border-radius: 999px;
+      margin-top: 2px;
+      border: 1px solid #FCC419;
+    }
+    .gender-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .gender-btn {
+      padding: 7px 8px;
+      border-radius: 12px;
+      border: 2px solid #D7E8F7;
+      background: #FFFFFF;
+      font-size: 12px;
+      font-weight: 800;
+      font-family: inherit;
+      color: var(--text);
+      cursor: pointer;
+      box-shadow: 0 2px 0 #D7E8F7;
+    }
+    .gender-btn.active {
+      background: linear-gradient(180deg, #6CE016 0%, #58CC02 100%);
+      color: #fff;
+      border-color: #46A302;
+      box-shadow: 0 3px 0 #46A302;
+    }
+
     .theme-bar {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -556,8 +629,30 @@
         </div>
 
         <div class="login-bar">
-          <input type="text" id="nicknameInput" placeholder="輸入你的暱稱..." maxlength="15" />
-          <button class="btn btn-sage btn-sm" onclick="loginWithNickname()">登入</button>
+          <input type="text" id="nicknameInput" placeholder="輸入暱稱登入取得帳號..." maxlength="15" />
+          <button type="button" class="btn btn-sage btn-sm" onclick="loginWithNickname()">登入建角</button>
+        </div>
+
+        <!-- 主畫面專屬帳號人物卡：小男生／小女生依場景自動變換服裝與配件 -->
+        <div class="hero-card" id="heroCharacterCard">
+          <div class="hero-stage" id="heroStage">
+            <span class="hero-headgear" id="heroHeadgear">🧢</span>
+            <span class="hero-body" id="heroBody">👦</span>
+            <span class="hero-outfit-badge" id="heroOutfitTag">探險裝</span>
+          </div>
+          <div style="flex:1; min-width:0;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <div style="font-size:15px; font-weight:900; color:#1C7ED6;" id="heroDisplayName">YUNA 的冒險角色</div>
+              <span class="badge" id="heroAccountBadge">帳號已啟用</span>
+            </div>
+            <div style="font-size:12px; font-weight:700; color:var(--muted); margin-top:2px;" id="heroSceneOutfitDesc">
+              目前在「冒險島」，穿上探險裝出發囉！
+            </div>
+            <div class="gender-switch">
+              <button type="button" class="gender-btn" id="gender-boy" onclick="setCharacterGender('boy')">👦 小男生</button>
+              <button type="button" class="gender-btn" id="gender-girl" onclick="setCharacterGender('girl')">👧 小女生</button>
+            </div>
+          </div>
         </div>
 
         <div class="controls-row">
@@ -577,15 +672,15 @@
         <div class="diff-grid">
           <button class="diff-btn active" id="diff-easy" onclick="setDiff('easy')">
             🌱 初級
-            <span class="diff-sub" id="sub-easy">(音節拼圖・50s)</span>
+            <span class="diff-sub" id="sub-easy">(音節拼圖・50s・10-30分)</span>
           </button>
           <button class="diff-btn" id="diff-medium" onclick="setDiff('medium')">
             ⚡ 中級
-            <span class="diff-sub" id="sub-medium">(克漏字・40s)</span>
+            <span class="diff-sub" id="sub-medium">(克漏字・40s・50-80分)</span>
           </button>
           <button class="diff-btn" id="diff-hard" onclick="setDiff('hard')">
             🔥 高級
-            <span class="diff-sub" id="sub-hard">(純聽寫・30s)</span>
+            <span class="diff-sub" id="sub-hard">(純聽寫・30s・100-150分)</span>
           </button>
         </div>
 
@@ -857,6 +952,8 @@
 
     let state = JSON.parse(localStorage.getItem('vocabMasterState') || 'null') || {
       nickname: 'YUNA',
+      gender: 'girl',
+      charName: 'YUNA',
       points: 0,
       streak: 0,
       avatarId: 'egg',
@@ -872,7 +969,8 @@
       customFolders: {},
       usedWords: [],
       srsRecords: {},
-      ownedItems: {}
+      ownedItems: {},
+      profiles: {}
     };
     if (!state.gasUrl || !state.gasUrl.endsWith('/exec') || state.gasUrl.length < DEFAULT_GAS_URL.length) {
       state.gasUrl = DEFAULT_GAS_URL;
@@ -882,6 +980,9 @@
     if (!state.srsRecords) state.srsRecords = {};
     if (!state.ownedItems) state.ownedItems = {};
     if (!state.unlockedAvatars) state.unlockedAvatars = ['egg'];
+    if (!state.gender) state.gender = 'girl';
+    if (!state.charName) state.charName = state.nickname || 'YUNA';
+    if (!state.profiles) state.profiles = {};
     if (!state.unlockedAvatars.includes(state.avatarId)) state.unlockedAvatars.push(state.avatarId);
     if (state.companionId === undefined) state.companionId = null;
     if (!state.customFolders) state.customFolders = {};
@@ -938,6 +1039,7 @@
       const appTitle = document.querySelector('.app-title');
       if (appTitle) appTitle.textContent = cfg.title;
       updateCompanionUI();
+      renderHeroCharacter();
     }
 
     function setTheme(themeKey) {
@@ -996,10 +1098,93 @@
       }
     }
 
+
+    const SCENE_OUTFITS = {
+      adventure: {
+        sceneName: '冒險島',
+        outfitName: '島嶼探險裝',
+        boy: { base: '👦', gear: '🧢', desc: '戴上探險帽、穿上島嶼探險裝，準備尋找單字寶藏！' },
+        girl: { base: '👧', gear: '👒', desc: '戴上草帽、穿上島嶼探險裝，一起探索海島單字！' }
+      },
+      magic: {
+        sceneName: '魔法王國',
+        outfitName: '魔法巫師袍',
+        boy: { base: '🧙‍♂️', gear: '🪄', desc: '換上魔法巫師袍、揮舞魔杖，念出正確單字咒語！' },
+        girl: { base: '🧙‍♀️', gear: '✨', desc: '換上魔法巫師袍、點亮星光魔法，解鎖單字秘笈！' }
+      },
+      zoo: {
+        sceneName: '動物樂園',
+        outfitName: '叢林保育員裝',
+        boy: { base: '🧒', gear: ' binocular'.trim() ? ' binoculars'.trim() : ' binoculars'.trim(), desc: '穿上動物保育員背心，和動物好朋友一起學單字！' },
+        girl: { base: '👧', gear: '🌻', desc: '戴上向日葵徽章、穿上保育員裝，陪小動物闖關！' }
+      },
+      space: {
+        sceneName: '星際太空',
+        outfitName: '太空衣',
+        boy: { base: '🧑‍🚀', gear: '🛸', desc: '穿上銀白太空衣、準備搭乘太空船前往單字星球！' },
+        girl: { base: '👩‍🚀', gear: '🪐', desc: '穿上帥氣太空衣、遨遊星際軌道挑戰單字任務！' }
+      }
+    };
+    // 修正動物樂園男生配件圖示為雙筒望遠鏡 emoji
+    SCENE_OUTFITS.zoo.boy.gear = '🔭';
+
+    function persistCurrentProfile() {
+      if (!state.profiles) state.profiles = {};
+      const key = (state.nickname || 'YUNA').trim() || 'YUNA';
+      state.profiles[key] = {
+        nickname: key,
+        gender: state.gender || 'girl',
+        charName: state.charName || key,
+        points: state.points || 0,
+        streak: state.streak || 0,
+        avatarId: state.avatarId || 'egg',
+        unlockedAvatars: state.unlockedAvatars || ['egg'],
+        companionId: state.companionId || null,
+        theme: state.theme || 'adventure',
+        ownedItems: state.ownedItems || {}
+      };
+    }
+
+    function renderHeroCharacter() {
+      const themeKey = state.theme || 'adventure';
+      const genderKey = state.gender === 'boy' ? 'boy' : 'girl';
+      const sceneCfg = SCENE_OUTFITS[themeKey] || SCENE_OUTFITS.adventure;
+      const charCfg = sceneCfg[genderKey] || sceneCfg.girl;
+      const nick = state.nickname || 'YUNA';
+
+      const boyBtn = document.getElementById('gender-boy');
+      const girlBtn = document.getElementById('gender-girl');
+      if (boyBtn) boyBtn.classList.toggle('active', genderKey === 'boy');
+      if (girlBtn) girlBtn.classList.toggle('active', genderKey === 'girl');
+
+      const gearEl = document.getElementById('heroHeadgear');
+      const bodyEl = document.getElementById('heroBody');
+      const tagEl = document.getElementById('heroOutfitTag');
+      const nameEl = document.getElementById('heroDisplayName');
+      const descEl = document.getElementById('heroSceneOutfitDesc');
+      const badgeEl = document.getElementById('heroAccountBadge');
+
+      if (gearEl) gearEl.textContent = charCfg.gear;
+      if (bodyEl) bodyEl.textContent = charCfg.base;
+      if (tagEl) tagEl.textContent = sceneCfg.outfitName;
+      if (nameEl) nameEl.textContent = `${nick}（${genderKey === 'boy' ? '小男生' : '小女生'}）`;
+      if (descEl) descEl.textContent = `【${sceneCfg.sceneName}・${sceneCfg.outfitName}】${charCfg.desc}`;
+      if (badgeEl) badgeEl.textContent = `帳號：${nick}`;
+    }
+
+    function setCharacterGender(g) {
+      state.gender = g === 'boy' ? 'boy' : 'girl';
+      persistCurrentProfile();
+      saveState();
+      renderHeroCharacter();
+      showStarBurst();
+    }
+
     function saveState() {
+      persistCurrentProfile();
       localStorage.setItem('vocabMasterState', JSON.stringify(state));
-      applyTheme(state.theme || 'adventure');
-    updateHeader();
+      renderHeroCharacter();
+      updateHeader();
     }
 
     function syncInputs() {
@@ -1041,12 +1226,34 @@
     function loginWithNickname() {
       const val = document.getElementById('nicknameInput').value.trim();
       if (!val) {
-        alert('請先輸入暱稱再登入！');
+        alert('請先輸入暱稱登入取得帳號！');
         return;
       }
-      state.nickname = val;
-      saveState();
-      alert(`👋 歡迎登入，${val}！`);
+      persistCurrentProfile();
+      if (!state.profiles) state.profiles = {};
+      if (state.profiles[val]) {
+        const p = state.profiles[val];
+        state.nickname = val;
+        state.gender = p.gender || state.gender || 'girl';
+        state.charName = p.charName || val;
+        state.points = Number(p.points || 0);
+        state.streak = Number(p.streak || 0);
+        state.avatarId = p.avatarId || 'egg';
+        state.unlockedAvatars = p.unlockedAvatars || ['egg'];
+        state.companionId = p.companionId || null;
+        state.theme = p.theme || state.theme || 'adventure';
+        state.ownedItems = p.ownedItems || {};
+        saveState();
+        renderHeroCharacter();
+        alert(`👋 歡迎回來，${val}！已載入你的專屬帳號與人物（${state.gender === 'boy' ? '小男生' : '小女生'}）。`);
+      } else {
+        state.nickname = val;
+        state.charName = val;
+        persistCurrentProfile();
+        saveState();
+        renderHeroCharacter();
+        alert(`🎉 已為「${val}」建立專屬帳號與主畫面人物！可切換小男生／小女生或不同場景換裝喔！`);
+      }
     }
 
     function updateHeader() {
@@ -1242,6 +1449,7 @@
       document.getElementById('roundCompleteArea').style.display = 'none';
       updateReadyBanner();
       applyTheme(state.theme || 'adventure');
+    renderHeroCharacter();
     updateHeader();
     }
 
@@ -1333,6 +1541,7 @@
         }
         document.getElementById('roundScoreText').textContent = roundPoints.toLocaleString();
         applyTheme(state.theme || 'adventure');
+    renderHeroCharacter();
     updateHeader();
         return;
       }
@@ -1344,6 +1553,7 @@
       document.getElementById('spellInput').value = '';
       document.getElementById('feedbackMsg').textContent = '';
       applyTheme(state.theme || 'adventure');
+    renderHeroCharacter();
     updateHeader();
       updateCompanionUI();
       renderQuestion();
@@ -1517,7 +1727,12 @@
 
       if (ans.toLowerCase() === currentWord.word.toLowerCase()) {
         clearInterval(timer);
-        const bonus = currentMech === 'full_dictation' ? 150 : currentMech === 'cloze_dictation' ? 120 : 100;
+        const randomInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+        const bonus = currentMech === 'full_dictation'
+          ? randomInt(100, 150)
+          : currentMech === 'cloze_dictation'
+            ? randomInt(50, 80)
+            : randomInt(10, 30);
         state.points += bonus;
         roundPoints += bonus;
         state.streak += 1;
@@ -2125,6 +2340,7 @@
     }
 
     applyTheme(state.theme || 'adventure');
+    renderHeroCharacter();
     updateHeader();
     buildRound(null, false);
     if (state.gasUrl) {
