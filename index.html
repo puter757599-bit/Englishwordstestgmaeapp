@@ -27,10 +27,75 @@
       --border: #D8E8F8;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    /* 四大可切換童趣場景主題 */
+    body[data-theme="adventure"] {
+      --bg-top: #DCF2FF; --bg-mid: #F2FAFF; --bg-bot: #F4FCE8;
+      --hdr-grad: linear-gradient(135deg, #4DA6FF 0%, #6EC6FF 55%, #7ED957 100%);
+      --hdr-shadow: rgba(74, 144, 226, 0.22);
+      --card-border: #D8E8F8;
+      --accent-title: #1C7ED6;
+    }
+    body[data-theme="adventure"]::before { content: "☁️   ✨   🏝️   🌈   ☁️"; }
+
+    body[data-theme="magic"] {
+      --bg-top: #F3E8FF; --bg-mid: #FAF5FF; --bg-bot: #FFF0F6;
+      --hdr-grad: linear-gradient(135deg, #845EF7 0%, #B197FC 55%, #F783AC 100%);
+      --hdr-shadow: rgba(132, 94, 247, 0.24);
+      --card-border: #E5DBFF;
+      --accent-title: #7048E8;
+    }
+    body[data-theme="magic"]::before { content: "🏰   🪄   ✨   🦄   🌙"; }
+
+    body[data-theme="zoo"] {
+      --bg-top: #FFF3BF; --bg-mid: #FFFBEB; --bg-bot: #EBFBEE;
+      --hdr-grad: linear-gradient(135deg, #FF922B 0%, #FCC419 55%, #69DB7C 100%);
+      --hdr-shadow: rgba(255, 146, 43, 0.24);
+      --card-border: #FFE8A3;
+      --accent-title: #D9480F;
+    }
+    body[data-theme="zoo"]::before { content: "🦁   🦒   🌳   🐘   🌻"; }
+
+    body[data-theme="space"] {
+      --bg-top: #D0EBFF; --bg-mid: #E7F5FF; --bg-bot: #EDF2FF;
+      --hdr-grad: linear-gradient(135deg, #364FC7 0%, #4C6EF5 55%, #15AABF 100%);
+      --hdr-shadow: rgba(54, 79, 199, 0.25);
+      --card-border: #BAC8FF;
+      --accent-title: #364FC7;
+    }
+    body[data-theme="space"]::before { content: "🚀   🪐   ⭐   🛸   🌕"; }
+
+    .theme-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .theme-chip {
+      padding: 8px 4px;
+      border-radius: 14px;
+      border: 2px solid #D7E8F7;
+      background: #FFFFFF;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+      text-align: center;
+      box-shadow: 0 3px 0 #D7E8F7;
+      transition: transform 0.08s;
+    }
+    .theme-chip:active { transform: translateY(2px); }
+    .theme-chip.active {
+      background: #FFF9DB;
+      border-color: #FCC419;
+      color: #B25E00;
+      box-shadow: 0 3px 0 #F59F00;
+    }
+
     body {
       margin: 0;
       font-family: 'Nunito', 'Iansui', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: linear-gradient(180deg, #DCF2FF 0%, #F2FAFF 45%, #F4FCE8 100%);
+      background: linear-gradient(180deg, var(--bg-top, #DCF2FF) 0%, var(--bg-mid, #F2FAFF) 45%, var(--bg-bot, #F4FCE8) 100%);
       background-attachment: fixed;
       color: var(--text);
       padding-bottom: 94px;
@@ -66,7 +131,7 @@
       100% { transform: scale(1); }
     }
     .header {
-      background: linear-gradient(135deg, #4DA6FF 0%, #6EC6FF 55%, #7ED957 100%);
+      background: var(--hdr-grad, linear-gradient(135deg, #4DA6FF 0%, #6EC6FF 55%, #7ED957 100%));
       color: #fff;
       padding: 12px 16px;
       display: flex;
@@ -77,7 +142,7 @@
       z-index: 20;
       border-bottom: 4px solid rgba(255,255,255,0.45);
       border-radius: 0 0 22px 22px;
-      box-shadow: 0 6px 18px rgba(74, 144, 226, 0.22);
+      box-shadow: 0 6px 18px var(--hdr-shadow, rgba(74, 144, 226, 0.22));
     }
     .user-info { display: flex; align-items: center; gap: 10px; cursor: pointer; }
     .avatar-circle {
@@ -126,7 +191,7 @@
       border-radius: 24px;
       padding: 18px;
       box-shadow: 0 8px 20px rgba(74, 144, 226, 0.10);
-      border: 2.5px solid var(--border);
+      border: 2.5px solid var(--card-border, var(--border));
       margin-bottom: 16px;
     }
     .section-title {
@@ -458,7 +523,7 @@
     }
   </style>
 </head>
-<body>
+<body data-theme="adventure">
 
   <header class="header">
     <div class="user-info" onclick="focusNicknameInput()">
@@ -482,6 +547,14 @@
     <!-- 分頁 1：聽寫闖關 -->
     <section id="tab-quiz" class="tab-page active">
       <div class="card">
+        <!-- 四大場景切換列 -->
+        <div class="theme-bar">
+          <button type="button" class="theme-chip active" id="theme-adventure" onclick="setTheme('adventure')">🏝️ 冒險島</button>
+          <button type="button" class="theme-chip" id="theme-magic" onclick="setTheme('magic')">🏰 魔法王國</button>
+          <button type="button" class="theme-chip" id="theme-zoo" onclick="setTheme('zoo')">🦁 動物樂園</button>
+          <button type="button" class="theme-chip" id="theme-space" onclick="setTheme('space')">🚀 星際太空</button>
+        </div>
+
         <div class="login-bar">
           <input type="text" id="nicknameInput" placeholder="輸入你的暱稱..." maxlength="15" />
           <button class="btn btn-sage btn-sm" onclick="loginWithNickname()">登入</button>
@@ -725,6 +798,7 @@
       grade: 'elementary',
       mode: 'by_difficulty',
       difficulty: 'easy',
+      theme: 'adventure',
       gasUrl: DEFAULT_GAS_URL,
       wordBanks: FALLBACK_WORDS,
       customFolder: '明天必考',
@@ -752,9 +826,62 @@
     let timeLeft = 50;
     let isPracticing = false;
 
+
+    const THEMES = {
+      adventure: {
+        title: '🌈 單字聽寫冒險島',
+        mascot: '🎪🐾',
+        readyHeadline: '單字冒險樂園準備出發！',
+        burst: '🌟🎉✨⭐🎈'
+      },
+      magic: {
+        title: '🏰 魔法王國單字學院',
+        mascot: '🦄🪄',
+        readyHeadline: '歡迎來到魔法王國咒語堂！',
+        burst: '🪄✨🔮🦄💫'
+      },
+      zoo: {
+        title: '🦁 動物樂園單字派對',
+        mascot: '🦒🐘',
+        readyHeadline: '動物好朋友都在等你挑戰！',
+        burst: '🐾🌻🎉🦁🍌'
+      },
+      space: {
+        title: '🚀 星際太空單字探險',
+        mascot: '🛸🧑‍🚀',
+        readyHeadline: '太空船倒數準備升空啦！',
+        burst: '🚀🪐⭐🛸🌠'
+      }
+    };
+
+    function applyTheme(themeKey) {
+      const key = THEMES[themeKey] ? themeKey : 'adventure';
+      state.theme = key;
+      document.body.setAttribute('data-theme', key);
+      ['adventure', 'magic', 'zoo', 'space'].forEach(k => {
+        const btn = document.getElementById('theme-' + k);
+        if (btn) btn.classList.toggle('active', k === key);
+      });
+      const cfg = THEMES[key];
+      const appTitle = document.querySelector('.app-title');
+      if (appTitle) appTitle.textContent = cfg.title;
+      const readyArea = document.getElementById('quizReadyArea');
+      if (readyArea) {
+        const mascotDiv = readyArea.querySelector('div');
+        if (mascotDiv) mascotDiv.textContent = cfg.mascot;
+      }
+    }
+
+    function setTheme(themeKey) {
+      applyTheme(themeKey);
+      saveState();
+      if (!isPracticing) updateReadyBanner();
+    }
+
     function saveState() {
       localStorage.setItem('vocabMasterState', JSON.stringify(state));
-      updateHeader();
+      applyTheme(state.theme || 'adventure');
+    updateHeader();
     }
 
     function syncInputs() {
@@ -948,6 +1075,7 @@
       const subEl = document.getElementById('readySubtitle');
       if (!titleEl || !subEl) return;
       const total = sessionQueue.length || 10;
+      const themeCfg = THEMES[state.theme || 'adventure'] || THEMES.adventure;
       if (state.grade && state.grade.startsWith('custom:')) {
         const folderName = state.grade.slice(7);
         titleEl.textContent = `📁 「${folderName}」已就緒（共 ${total} 題）`;
@@ -967,7 +1095,8 @@
       document.getElementById('quizPlayArea').style.display = 'none';
       document.getElementById('roundCompleteArea').style.display = 'none';
       updateReadyBanner();
-      updateHeader();
+      applyTheme(state.theme || 'adventure');
+    updateHeader();
     }
 
     function startPractice() {
@@ -1057,7 +1186,8 @@
             : `🎉 恭喜完成本輪 ${sessionQueue.length} 題挑戰！`;
         }
         document.getElementById('roundScoreText').textContent = roundPoints.toLocaleString();
-        updateHeader();
+        applyTheme(state.theme || 'adventure');
+    updateHeader();
         return;
       }
       currentWord = sessionQueue[currentIdx];
@@ -1067,7 +1197,8 @@
       currentMech = resolveQuestionMechanic(currentIdx);
       document.getElementById('spellInput').value = '';
       document.getElementById('feedbackMsg').textContent = '';
-      updateHeader();
+      applyTheme(state.theme || 'adventure');
+    updateHeader();
       renderQuestion();
       speakWord(1.0);
 
@@ -1169,7 +1300,8 @@
     function showStarBurst() {
       const el = document.createElement('div');
       el.className = 'confetti-burst';
-      el.textContent = '🌟🎉✨⭐🎈';
+      const themeCfg = THEMES[state.theme || 'adventure'] || THEMES.adventure;
+      el.textContent = themeCfg.burst;
       document.body.appendChild(el);
       setTimeout(() => el.remove(), 900);
     }
@@ -1528,6 +1660,7 @@
       }
     }
 
+    applyTheme(state.theme || 'adventure');
     updateHeader();
     buildRound(null, false);
     if (state.gasUrl && (state.wordBanks.elementary || []).length <= 10) {
