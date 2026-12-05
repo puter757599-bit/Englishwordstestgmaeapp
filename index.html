@@ -591,7 +591,10 @@
 
         <!-- 待機準備畫面：點擊「開始練習」才啟動出題、發音與倒數計時 -->
         <div id="quizReadyArea" style="text-align:center; padding:26px 16px; background:linear-gradient(180deg, #FFFDF4 0%, #EEF9FF 100%); border:2.5px dashed #74C0FC; border-radius:22px; margin:12px 0;">
-          <div style="font-size:54px; margin-bottom:8px; animation:bounceSoft 2.2s ease-in-out infinite;">🎪🐾</div>
+          <div id="readyMascotDisplay" style="font-size:56px; margin-bottom:6px; animation:bounceSoft 2.2s ease-in-out infinite;">🎪🐾</div>
+          <div id="readyCompanionBubble" style="display:inline-block; background:#FFFFFF; border:2px solid #FFD43B; border-radius:999px; padding:4px 14px; font-size:12px; font-weight:800; color:#B25E00; margin-bottom:10px; box-shadow:0 2px 0 #FCC419;">
+            ✨ 到「兌換區」背包可選一個夥伴陪你闖關喔！
+          </div>
           <div style="font-size:20px; font-weight:900; color:#1C7ED6; margin-bottom:6px;" id="readyTitle">單字冒險樂園準備出發！</div>
           <div style="font-size:13px; font-weight:700; color:var(--muted); margin-bottom:18px;" id="readySubtitle">選好你的字庫與挑戰等級，按下方綠色大按鈕就出發囉！</div>
           <button type="button" class="btn btn-sage" style="font-size:19px; padding:16px 22px;" onclick="startPractice()">
@@ -604,6 +607,11 @@
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
               <span class="badge" id="qModeBadge">依挑戰等級出題</span>
               <span class="badge" id="qTimerBadge">⏱️ 待機中</span>
+            </div>
+            <!-- 陪練夥伴登場區 -->
+            <div id="activeCompanionStage" style="display:flex; align-items:center; justify-content:center; gap:8px; background:rgba(255,255,255,0.85); border:2px solid #FFE066; border-radius:999px; padding:4px 14px; width:fit-content; margin:0 auto 8px; box-shadow:0 2px 0 #FCC419;">
+              <span id="stageCompanionIcon" style="font-size:26px; animation:bounceSoft 2s ease-in-out infinite;">🥚</span>
+              <span id="stageCompanionSpeech" style="font-size:12px; font-weight:800; color:#9C6500;">An Egg 陪你一起加油！</span>
             </div>
             <div class="meaning-text" id="qMeaning">載入字庫中...</div>
             <div class="phonetic-text" id="qHint"></div>
@@ -679,8 +687,8 @@
                 <div id="ownedBagSummary" style="font-size:12px; font-weight:700; color:#2B5885; background:#F0F9FF; border:1.5px solid #CBE3FA; border-radius:14px; padding:10px 12px; margin-bottom:10px;"></div>
         <div id="myPrizeBackpackBox" style="background:linear-gradient(180deg, #FFFDF5 0%, #F4FCE8 100%); border:2px solid #94D82D; border-radius:18px; padding:12px 14px; margin-bottom:14px;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <strong style="font-size:14px; color:#2B8A3E;">🎒 我的獎品背包</strong>
-            <span style="font-size:11px; font-weight:700; color:#5C940D;">每次兌換扣除對應點數</span>
+            <strong style="font-size:14px; color:#2B8A3E;" id="backpackHeaderTitle">🎒 我的獎品背包（陪闖關限選 1 個：0/1）</strong>
+            <span style="font-size:11px; font-weight:700; color:#5C940D;">每次兌換扣除點數</span>
           </div>
           <div id="myPrizeBackpackGrid" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
         </div>
@@ -853,6 +861,7 @@
       streak: 0,
       avatarId: 'egg',
       unlockedAvatars: ['egg'],
+      companionId: null,
       grade: 'elementary',
       mode: 'by_difficulty',
       difficulty: 'easy',
@@ -874,6 +883,7 @@
     if (!state.ownedItems) state.ownedItems = {};
     if (!state.unlockedAvatars) state.unlockedAvatars = ['egg'];
     if (!state.unlockedAvatars.includes(state.avatarId)) state.unlockedAvatars.push(state.avatarId);
+    if (state.companionId === undefined) state.companionId = null;
     if (!state.customFolders) state.customFolders = {};
     if (!state.customFolder) state.customFolder = '明天必考';
 
@@ -927,17 +937,63 @@
       const cfg = THEMES[key];
       const appTitle = document.querySelector('.app-title');
       if (appTitle) appTitle.textContent = cfg.title;
-      const readyArea = document.getElementById('quizReadyArea');
-      if (readyArea) {
-        const mascotDiv = readyArea.querySelector('div');
-        if (mascotDiv) mascotDiv.textContent = cfg.mascot;
-      }
+      updateCompanionUI();
     }
 
     function setTheme(themeKey) {
       applyTheme(themeKey);
       saveState();
       if (!isPracticing) updateReadyBanner();
+    }
+
+
+    function getActiveCompanion() {
+      if (state.companionId) {
+        const found = AVATARS.find(a => a.id === state.companionId);
+        if (found) return found;
+      }
+      return null;
+    }
+
+    function selectCompanion(id) {
+      const item = AVATARS.find(a => a.id === id);
+      if (!item) return;
+      // 嚴格單選：若點擊目前已在陪闖關的同一個獎品，可取消派遣；否則唯一切換為這一個
+      if (state.companionId === id) {
+        state.companionId = null;
+        saveState();
+        renderAvatars();
+        updateCompanionUI();
+        alert(`已收回「${item.en} (${item.zh})」，目前沒有指定陪闖關夥伴（一次只能選一個喔！）。`);
+        return;
+      }
+      state.companionId = id;
+      saveState();
+      renderAvatars();
+      updateCompanionUI();
+      showStarBurst();
+      alert(`🎉 已派出「${item.en} (${item.zh})」到主畫面陪你一起闖關（每次限選 1 個）！`);
+    }
+
+    function updateCompanionUI(customSpeech = null) {
+      const comp = getActiveCompanion();
+      const mascotEl = document.getElementById('readyMascotDisplay');
+      const bubbleEl = document.getElementById('readyCompanionBubble');
+      const stageBox = document.getElementById('activeCompanionStage');
+      const stageIcon = document.getElementById('stageCompanionIcon');
+      const stageSpeech = document.getElementById('stageCompanionSpeech');
+
+      if (comp) {
+        if (mascotEl) mascotEl.textContent = comp.icon;
+        if (bubbleEl) bubbleEl.textContent = `🌟 陪闖關夥伴（1/1）：${comp.en}（${comp.zh}）`;
+        if (stageBox) stageBox.style.display = 'flex';
+        if (stageIcon) stageIcon.textContent = comp.icon;
+        if (stageSpeech) stageSpeech.textContent = customSpeech || `${comp.en}（${comp.zh}）陪你闖關中！`;
+      } else {
+        if (mascotEl) mascotEl.textContent = '🎯';
+        if (bubbleEl) bubbleEl.textContent = '🎒 尚未選派陪闖關夥伴（可到「兌換區」背包選 1 個）';
+        if (stageBox) stageBox.style.display = 'none';
+      }
     }
 
     function saveState() {
@@ -1039,7 +1095,7 @@
       if (!state.gasUrl) return;
       const banner = document.getElementById('syncStatusBanner');
       banner.className = 'status-banner status-warn';
-      banner.textContent = '⏳ 正在從《英文單字背誦app》同步國小與國中字庫...';
+      banner.textContent = '⏳ 正在從《英文單字背誦app》同步所有字庫與分頁...';
       try {
         const activeFolder = state.customFolder || '明天必考';
         const res = await fetch(`${state.gasUrl}?action=sync&folder=${encodeURIComponent(activeFolder)}`);
@@ -1048,21 +1104,47 @@
         const juniorList = data.junior || [];
         if (elemList.length > 0) state.wordBanks.elementary = elemList;
         if (juniorList.length > 0) state.wordBanks.junior = juniorList;
-        if (!state.customFolders) state.customFolders = {};
-        if (Array.isArray(data.customWords) && data.customWords.length > 0) {
-          state.customFolders[activeFolder] = data.customWords;
-        }
-        if (Array.isArray(data.customSheets)) {
-          data.customSheets.forEach(sh => { if (!state.customFolders[sh]) state.customFolders[sh] = []; });
-        }
         if (!elemList.length && !juniorList.length) {
           throw new Error('讀取失敗：無有效單字');
         }
+
+        // 完整同步後台所有自訂單字庫分頁（包含字數與內容，試算表已刪除的分頁也會同步移除）
+        const nextFolders = {};
+        if (data.customFoldersMap && typeof data.customFoldersMap === 'object') {
+          Object.keys(data.customFoldersMap).forEach(sh => {
+            nextFolders[sh] = Array.isArray(data.customFoldersMap[sh]) ? data.customFoldersMap[sh] : [];
+          });
+        } else {
+          if (Array.isArray(data.customSheets)) {
+            data.customSheets.forEach(sh => {
+              nextFolders[sh] = (state.customFolders && state.customFolders[sh]) ? state.customFolders[sh] : [];
+            });
+          }
+          if (Array.isArray(data.customWords)) {
+            nextFolders[activeFolder] = data.customWords;
+          }
+        }
+        state.customFolders = nextFolders;
+
+        const folderNames = Object.keys(state.customFolders);
+        if (folderNames.length > 0 && !state.customFolders[state.customFolder]) {
+          state.customFolder = folderNames[0];
+        }
+        if (state.grade && state.grade.startsWith('custom:')) {
+          const curGradeFolder = state.grade.slice(7);
+          if (!state.customFolders[curGradeFolder]) {
+            state.grade = folderNames.length > 0 ? `custom:${folderNames[0]}` : 'elementary';
+          }
+        }
+
         saveState();
         if (data.leaderboard) renderLeaderboard(data.leaderboard);
         buildRound(null, false);
         if (!silent) {
-          alert(`✅ 同步完成！國小字庫 ${state.wordBanks.elementary.length} 筆、國中字庫 ${state.wordBanks.junior.length} 筆。`);
+          const customSummary = folderNames.length
+            ? `、自訂分頁 ${folderNames.length} 個（${folderNames.map(n => `${n}:${state.customFolders[n].length}字`).join('、')}）`
+            : '';
+          alert(`✅ 雲端分頁同步完成！\n國小字庫 ${state.wordBanks.elementary.length} 筆、國中字庫 ${state.wordBanks.junior.length} 筆${customSummary}`);
         }
       } catch (err) {
         banner.className = 'status-banner status-warn';
@@ -1093,7 +1175,8 @@
       state.mode = document.getElementById('modeSelect').value;
       saveState();
       if (isPracticing) {
-        renderQuestion();
+        updateCompanionUI();
+      renderQuestion();
       } else {
         updateReadyBanner();
       }
@@ -1106,7 +1189,8 @@
       });
       saveState();
       if (isPracticing) {
-        renderQuestion();
+        updateCompanionUI();
+      renderQuestion();
       } else {
         updateReadyBanner();
       }
@@ -1261,6 +1345,7 @@
       document.getElementById('feedbackMsg').textContent = '';
       applyTheme(state.theme || 'adventure');
     updateHeader();
+      updateCompanionUI();
       renderQuestion();
       speakWord(1.0);
 
@@ -1443,6 +1528,7 @@
         const cheerText = cheers[Math.floor(Math.random() * cheers.length)];
         document.getElementById('feedbackMsg').textContent = `${cheerText} +${bonus} 分`;
         showStarBurst();
+        if (getActiveCompanion()) updateCompanionUI(`${getActiveCompanion().en} 歡呼：${cheerText}`);
         setTimeout(() => { currentIdx++; loadQuestion(); }, 800);
       } else {
         handleWrong(`❌ 拼錯囉！正確為：${currentWord.word}`);
@@ -1460,6 +1546,7 @@
       saveState();
       document.getElementById('feedbackMsg').style.color = '#A63A3A';
       document.getElementById('feedbackMsg').textContent = msg;
+      if (getActiveCompanion()) updateCompanionUI(`${getActiveCompanion().en} 幫你打氣：再試一次沒問題！`);
       setTimeout(() => { currentIdx++; loadQuestion(); }, 1400);
     }
 
@@ -1470,7 +1557,14 @@
       if (folderInput && document.activeElement !== folderInput) {
         folderInput.value = state.customFolder;
       }
-      const names = Array.from(new Set([state.customFolder, '明天必考', '自訂單字庫', ...Object.keys(state.customFolders)]));
+      const cloudNames = Object.keys(state.customFolders);
+      if (cloudNames.length > 0 && !cloudNames.includes(state.customFolder)) {
+        state.customFolder = cloudNames[0];
+        if (folderInput && document.activeElement !== folderInput) {
+          folderInput.value = state.customFolder;
+        }
+      }
+      const names = cloudNames.length > 0 ? cloudNames : [state.customFolder || '明天必考'];
       const sel = document.getElementById('customFolderSelect');
       if (sel) {
         sel.innerHTML = '<option value="">📂 已建群組</option>' + names.map(n => {
@@ -1752,19 +1846,24 @@
       if (!box) return;
       if (!state.ownedItems) state.ownedItems = {};
       if (!state.unlockedAvatars) state.unlockedAvatars = ['egg'];
+      const activeComp = getActiveCompanion();
+      const hdrTitle = document.getElementById('backpackHeaderTitle');
+      if (hdrTitle) {
+        hdrTitle.textContent = `🎒 我的獎品背包（陪闖關一次限選 1 個：${activeComp ? '1/1' : '0/1'}）`;
+      }
 
       const badges = [];
 
       state.unlockedAvatars.forEach(aid => {
         const av = AVATARS.find(a => a.id === aid && a.category === 'avatar');
         if (!av) return;
-        const isCurrent = state.avatarId === av.id;
+        const isCompanion = activeComp && activeComp.id === av.id;
         badges.push(`
-          <div onclick="selectAvatar('${av.id}')" style="cursor:pointer; background:${isCurrent ? '#FFF3BF' : '#FFFFFF'}; border:2px solid ${isCurrent ? '#F59F00' : '#CBE3FA'}; border-radius:14px; padding:6px 10px; display:flex; align-items:center; gap:6px; box-shadow:0 2px 0 rgba(0,0,0,0.06);">
-            <span style="font-size:22px;">${av.icon}</span>
-            <div style="line-height:1.15;">
+          <div onclick="selectCompanion('${av.id}')" style="cursor:pointer; background:${isCompanion ? '#FFF3BF' : '#FFFFFF'}; border:2.5px solid ${isCompanion ? '#F59F00' : '#CBE3FA'}; border-radius:14px; padding:7px 11px; display:flex; align-items:center; gap:7px; box-shadow:0 3px 0 ${isCompanion ? '#F59F00' : '#CBE3FA'}; opacity:${activeComp && !isCompanion ? '0.78' : '1'};">
+            <span style="font-size:24px;">${av.icon}</span>
+            <div style="line-height:1.2;">
               <div style="font-size:12px; font-weight:900; color:var(--text);">${av.en}</div>
-              <div style="font-size:10px; font-weight:700; color:${isCurrent ? '#B25E00' : 'var(--muted)'};">${av.zh} ${isCurrent ? '· 使用中' : '· 點擊穿戴'}</div>
+              <div style="font-size:10px; font-weight:800; color:${isCompanion ? '#B25E00' : '#1971C2'};">${av.zh} ・ ${isCompanion ? '🌟 陪伴闖關中 (點擊收回)' : '👆 點擊派去陪闖關'}</div>
             </div>
           </div>
         `);
@@ -1773,12 +1872,13 @@
       AVATARS.filter(a => a.category !== 'avatar').forEach(item => {
         const qty = state.ownedItems[item.id] || 0;
         if (qty > 0) {
+          const isCompanion = activeComp && activeComp.id === item.id;
           badges.push(`
-            <div style="background:#FFFFFF; border:2px solid #B2F2BB; border-radius:14px; padding:6px 10px; display:flex; align-items:center; gap:6px; box-shadow:0 2px 0 rgba(0,0,0,0.06);">
-              <span style="font-size:22px;">${item.icon}</span>
-              <div style="line-height:1.15;">
+            <div onclick="selectCompanion('${item.id}')" style="cursor:pointer; background:${isCompanion ? '#FFF3BF' : '#FFFFFF'}; border:2.5px solid ${isCompanion ? '#F59F00' : '#8CE99A'}; border-radius:14px; padding:7px 11px; display:flex; align-items:center; gap:7px; box-shadow:0 3px 0 ${isCompanion ? '#F59F00' : '#8CE99A'}; opacity:${activeComp && !isCompanion ? '0.78' : '1'};">
+              <span style="font-size:24px;">${item.icon}</span>
+              <div style="line-height:1.2;">
                 <div style="font-size:12px; font-weight:900; color:var(--text);">${item.en} <span style="color:#2B8A3E;">x${qty}</span></div>
-                <div style="font-size:10px; font-weight:700; color:var(--muted);">${item.zh}</div>
+                <div style="font-size:10px; font-weight:800; color:${isCompanion ? '#B25E00' : '#2B8A3E'};">${item.zh} ・ ${isCompanion ? '🌟 陪伴闖關中 (點擊收回)' : '👆 點擊派去陪闖關'}</div>
               </div>
             </div>
           `);
@@ -2027,7 +2127,7 @@
     applyTheme(state.theme || 'adventure');
     updateHeader();
     buildRound(null, false);
-    if (state.gasUrl && (state.wordBanks.elementary || []).length <= 10) {
+    if (state.gasUrl) {
       syncFromGoogleSheet(true);
     }
   </script>
