@@ -65,7 +65,6 @@
     }
     body[data-theme="space"]::before { content: "🚀   🪐   ⭐   🛸   🌕"; }
 
-
     /* 主畫面帳號主角人物卡片 */
     .hero-card {
       display: flex;
@@ -771,7 +770,7 @@
       <div class="card">
         <h2 class="section-title">🎁 冒險島兌換區</h2>
         <p style="font-size:13px; color:var(--muted); margin-top:0;">用累積積分兌換角色頭貼、美食點心、趣味玩具與療癒植物！點擊已兌換的角色可切換頭貼，食物／玩具／植物則會收入你的收藏背包。</p>
-                <!-- 兌換分類切換列 -->
+        <!-- 兌換分類切換列 -->
         <div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:5px; margin-bottom:12px;" id="shopCatBar">
           <button type="button" class="theme-chip active" id="shopcat-all" onclick="setShopCategory('all')">✨ 全部</button>
           <button type="button" class="theme-chip" id="shopcat-avatar" onclick="setShopCategory('avatar')">🎭 頭貼</button>
@@ -779,7 +778,7 @@
           <button type="button" class="theme-chip" id="shopcat-toy" onclick="setShopCategory('toy')">🧸 玩具</button>
           <button type="button" class="theme-chip" id="shopcat-plant" onclick="setShopCategory('plant')">🌱 植物</button>
         </div>
-                <div id="ownedBagSummary" style="font-size:12px; font-weight:700; color:#2B5885; background:#F0F9FF; border:1.5px solid #CBE3FA; border-radius:14px; padding:10px 12px; margin-bottom:10px;"></div>
+        <div id="ownedBagSummary" style="font-size:12px; font-weight:700; color:#2B5885; background:#F0F9FF; border:1.5px solid #CBE3FA; border-radius:14px; padding:10px 12px; margin-bottom:10px;"></div>
         <div id="myPrizeBackpackBox" style="background:linear-gradient(180deg, #FFFDF5 0%, #F4FCE8 100%); border:2px solid #94D82D; border-radius:18px; padding:12px 14px; margin-bottom:14px;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
             <strong style="font-size:14px; color:#2B8A3E;" id="backpackHeaderTitle">🎒 我的獎品背包（陪闖關限選 1 個：0/1）</strong>
@@ -999,7 +998,6 @@
     let timeLeft = 50;
     let isPracticing = false;
 
-
     const THEMES = {
       adventure: {
         title: '🌈 單字聽寫冒險島',
@@ -1045,9 +1043,9 @@
     function setTheme(themeKey) {
       applyTheme(themeKey);
       saveState();
+      logUsageEvent('切換場景', themeKey, `進入${(THEMES[themeKey] && THEMES[themeKey].title) || themeKey}`);
       if (!isPracticing) updateReadyBanner();
     }
-
 
     function getActiveCompanion() {
       if (state.companionId) {
@@ -1060,7 +1058,6 @@
     function selectCompanion(id) {
       const item = AVATARS.find(a => a.id === id);
       if (!item) return;
-      // 嚴格單選：若點擊目前已在陪闖關的同一個獎品，可取消派遣；否則唯一切換為這一個
       if (state.companionId === id) {
         state.companionId = null;
         saveState();
@@ -1098,7 +1095,6 @@
       }
     }
 
-
     const SCENE_OUTFITS = {
       adventure: {
         sceneName: '冒險島',
@@ -1115,7 +1111,7 @@
       zoo: {
         sceneName: '動物樂園',
         outfitName: '叢林保育員裝',
-        boy: { base: '🧒', gear: ' binocular'.trim() ? ' binoculars'.trim() : ' binoculars'.trim(), desc: '穿上動物保育員背心，和動物好朋友一起學單字！' },
+        boy: { base: '🧒', gear: '🔭', desc: '穿上動物保育員背心，和動物好朋友一起學單字！' },
         girl: { base: '👧', gear: '🌻', desc: '戴上向日葵徽章、穿上保育員裝，陪小動物闖關！' }
       },
       space: {
@@ -1125,8 +1121,6 @@
         girl: { base: '👩‍🚀', gear: '🪐', desc: '穿上帥氣太空衣、遨遊星際軌道挑戰單字任務！' }
       }
     };
-    // 修正動物樂園男生配件圖示為雙筒望遠鏡 emoji
-    SCENE_OUTFITS.zoo.boy.gear = '🔭';
 
     function persistCurrentProfile() {
       if (!state.profiles) state.profiles = {};
@@ -1187,6 +1181,32 @@
       updateHeader();
     }
 
+    // 靜默發送使用狀況紀錄至 Google 試算表「使用紀錄」工作表
+    function logUsageEvent(eventType, target = '', detail = '', scoreVal = null) {
+      if (!state.gasUrl) return;
+      const gradeLabel = state.grade && state.grade.startsWith('custom:')
+        ? `自訂·${state.grade.slice(7)}`
+        : (state.grade === 'junior' ? '國中' : '國小');
+      const params = new URLSearchParams({
+        action: 'logUsage',
+        nickname: state.nickname || '訪客同學',
+        eventType: eventType,
+        grade: gradeLabel,
+        mode: state.mode || 'by_difficulty',
+        difficulty: state.difficulty || 'easy',
+        target: String(target),
+        detail: String(detail),
+        score: String(scoreVal !== null ? scoreVal : (state.points || 0)),
+        streak: String(state.streak || 0),
+        theme: state.theme || 'adventure'
+      });
+      fetch(`${state.gasUrl}?${params.toString()}`, {
+        method: 'GET',
+        mode: 'no-cors',
+        keepalive: true
+      }).catch(() => {});
+    }
+
     function syncInputs() {
       const nickInput = document.getElementById('nicknameInput');
       if (nickInput && document.activeElement !== nickInput) {
@@ -1245,6 +1265,7 @@
         state.ownedItems = p.ownedItems || {};
         saveState();
         renderHeroCharacter();
+        logUsageEvent('登入/切換帳號', val, `舊帳號載入｜性別:${state.gender === 'boy' ? '小男生' : '小女生'}`);
         alert(`👋 歡迎回來，${val}！已載入你的專屬帳號與人物（${state.gender === 'boy' ? '小男生' : '小女生'}）。`);
       } else {
         state.nickname = val;
@@ -1252,6 +1273,7 @@
         persistCurrentProfile();
         saveState();
         renderHeroCharacter();
+        logUsageEvent('登入/建角', val, `新帳號建立｜性別:${state.gender === 'boy' ? '小男生' : '小女生'}`);
         alert(`🎉 已為「${val}」建立專屬帳號與主畫面人物！可切換小男生／小女生或不同場景換裝喔！`);
       }
     }
@@ -1315,7 +1337,6 @@
           throw new Error('讀取失敗：無有效單字');
         }
 
-        // 完整同步後台所有自訂單字庫分頁（包含字數與內容，試算表已刪除的分頁也會同步移除）
         const nextFolders = {};
         if (data.customFoldersMap && typeof data.customFoldersMap === 'object') {
           Object.keys(data.customFoldersMap).forEach(sh => {
@@ -1351,6 +1372,7 @@
           const customSummary = folderNames.length
             ? `、自訂分頁 ${folderNames.length} 個（${folderNames.map(n => `${n}:${state.customFolders[n].length}字`).join('、')}）`
             : '';
+          logUsageEvent('手動同步字庫', `國小${state.wordBanks.elementary.length}字/國中${state.wordBanks.junior.length}字`, `自訂分頁:${folderNames.length}個`);
           alert(`✅ 雲端分頁同步完成！\n國小字庫 ${state.wordBanks.elementary.length} 筆、國中字庫 ${state.wordBanks.junior.length} 筆${customSummary}`);
         }
       } catch (err) {
@@ -1383,7 +1405,7 @@
       saveState();
       if (isPracticing) {
         updateCompanionUI();
-      renderQuestion();
+        renderQuestion();
       } else {
         updateReadyBanner();
       }
@@ -1397,7 +1419,7 @@
       saveState();
       if (isPracticing) {
         updateCompanionUI();
-      renderQuestion();
+        renderQuestion();
       } else {
         updateReadyBanner();
       }
@@ -1428,7 +1450,6 @@
       const subEl = document.getElementById('readySubtitle');
       if (!titleEl || !subEl) return;
       const total = sessionQueue.length || 10;
-      const themeCfg = THEMES[state.theme || 'adventure'] || THEMES.adventure;
       if (state.grade && state.grade.startsWith('custom:')) {
         const folderName = state.grade.slice(7);
         titleEl.textContent = `📁 「${folderName}」已就緒（共 ${total} 題）`;
@@ -1449,8 +1470,8 @@
       document.getElementById('roundCompleteArea').style.display = 'none';
       updateReadyBanner();
       applyTheme(state.theme || 'adventure');
-    renderHeroCharacter();
-    updateHeader();
+      renderHeroCharacter();
+      updateHeader();
     }
 
     function startPractice() {
@@ -1463,6 +1484,7 @@
       document.getElementById('quizReadyArea').style.display = 'none';
       document.getElementById('roundCompleteArea').style.display = 'none';
       document.getElementById('quizPlayArea').style.display = 'block';
+      logUsageEvent('開始練習', `共${sessionQueue.length}題`, `首題機制:${resolveQuestionMechanic(0)}`);
       loadQuestion();
     }
 
@@ -1487,7 +1509,6 @@
         if (freshBank.length === 0 && excludeUsed) {
           state.usedWords = [];
         }
-        // 完整出滿該自訂群組所有單字（不限 10 題）
         sessionQueue = [...pool].sort(() => Math.random() - 0.5);
       } else {
         const bank = state.wordBanks[state.grade] || FALLBACK_WORDS[state.grade];
@@ -1518,6 +1539,7 @@
         document.getElementById('quizReadyArea').style.display = 'none';
         document.getElementById('roundCompleteArea').style.display = 'none';
         document.getElementById('quizPlayArea').style.display = 'block';
+        logUsageEvent('開始練習', `共${sessionQueue.length}題`, `首題機制:${resolveQuestionMechanic(0)}`);
         loadQuestion();
       } else {
         showReadyScreen();
@@ -1540,9 +1562,10 @@
             : `🎉 恭喜完成本輪 ${sessionQueue.length} 題挑戰！`;
         }
         document.getElementById('roundScoreText').textContent = roundPoints.toLocaleString();
+        logUsageEvent('完成一輪', `共${sessionQueue.length}題`, `本輪得分:${roundPoints}｜累積總分:${state.points}`, roundPoints);
         applyTheme(state.theme || 'adventure');
-    renderHeroCharacter();
-    updateHeader();
+        renderHeroCharacter();
+        updateHeader();
         return;
       }
       currentWord = sessionQueue[currentIdx];
@@ -1553,8 +1576,8 @@
       document.getElementById('spellInput').value = '';
       document.getElementById('feedbackMsg').textContent = '';
       applyTheme(state.theme || 'adventure');
-    renderHeroCharacter();
-    updateHeader();
+      renderHeroCharacter();
+      updateHeader();
       updateCompanionUI();
       renderQuestion();
       speakWord(1.0);
@@ -1738,6 +1761,7 @@
         state.streak += 1;
         updateSrsOnCorrect(currentWord);
         saveState();
+        logUsageEvent('答對', currentWord.word, `題型:${currentMech}｜+${bonus}分｜剩餘${timeLeft}秒`, bonus);
         document.getElementById('feedbackMsg').style.color = '#2B8A3E';
         const cheers = ['🌟 太棒了！', '🎉 好厲害！', '✨ 完美拼出！', '🏆 超級小達人！'];
         const cheerText = cheers[Math.floor(Math.random() * cheers.length)];
@@ -1759,6 +1783,7 @@
       state.streak = 0;
       updateSrsOnWrong(currentWord);
       saveState();
+      logUsageEvent('答錯/跳過', currentWord ? currentWord.word : '', `題型:${currentMech}｜${msg}`, 0);
       document.getElementById('feedbackMsg').style.color = '#A63A3A';
       document.getElementById('feedbackMsg').textContent = msg;
       if (getActiveCompanion()) updateCompanionUI(`${getActiveCompanion().en} 幫你打氣：再試一次沒問題！`);
@@ -1970,13 +1995,11 @@
       lines.forEach(line => {
         const trimmed = line.trim();
         if (!trimmed) return;
-        // 優先支援試算表複製貼上的 Tab 分隔，其次支援逗號分隔
         const parts = trimmed.includes('\t') ? trimmed.split('\t') : trimmed.split(/[,，]/);
         const w = (parts[0] || '').trim();
         const m = (parts[1] || '').trim();
         const p = (parts[2] || '').trim();
         const s = (parts[3] || '').trim();
-        // 自動略過表頭列
         if (w.toLowerCase() === 'word' && m.toLowerCase() === 'meaning') return;
         if (w && m) {
           custom.push({ word: w, meaning: m, phonetic: p, syllable: s });
@@ -2030,6 +2053,7 @@
         } catch (e) {}
       }
 
+      logUsageEvent('匯入自訂單字', folderName, `匯入${custom.length}個單字`);
       document.getElementById('customWordsInput').value = '';
       state.grade = `custom:${folderName}`;
       saveState();
@@ -2198,6 +2222,7 @@
       state.unlockedAvatars.push(id);
       state.avatarId = id;
       saveState();
+      logUsageEvent('兌換頭貼', `${av.en} (${av.zh})`, `花費:${av.cost}分｜剩餘:${state.points}分`);
       renderAvatars();
       showStarBurst();
       alert(`🎭 兌換成功！扣除 ${av.cost.toLocaleString()} 分，頭貼「${av.en} (${av.zh})」已放入背包並套用！`);
@@ -2222,6 +2247,7 @@
       if (!state.ownedItems) state.ownedItems = {};
       state.ownedItems[id] = (state.ownedItems[id] || 0) + 1;
       saveState();
+      logUsageEvent('兌換獎品', `${item.en} (${item.zh})`, `花費:${item.cost}分｜擁有:${state.ownedItems[id]}個｜剩餘:${state.points}分`);
       renderAvatars();
       showStarBurst();
       alert(`🎁 兌換成功！扣除 ${item.cost.toLocaleString()} 分，「${item.en} (${item.zh})」已放入背包（目前擁有 ${state.ownedItems[id]} 個）！`);
@@ -2283,6 +2309,7 @@
         const res = await fetch(`${state.gasUrl}?${params.toString()}`);
         const data = await res.json();
         if (data.status === 'success') {
+          logUsageEvent('上傳排行榜', `${state.points}分`, `連勝:${state.streak}`);
           renderLeaderboard(data.leaderboard || []);
           alert(`🎉 「${state.nickname}」的成績（${state.points.toLocaleString()} 分）已成功上傳至排行榜！`);
           return;
@@ -2345,6 +2372,7 @@
     buildRound(null, false);
     if (state.gasUrl) {
       syncFromGoogleSheet(true);
+      logUsageEvent('開啟App', '', '進入主畫面');
     }
   </script>
 </body>
