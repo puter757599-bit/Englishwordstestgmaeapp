@@ -28,7 +28,6 @@
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
-    /* 四大可切換童趣場景主題 */
     body[data-theme="adventure"] {
       --bg-top: #DCF2FF; --bg-mid: #F2FAFF; --bg-bot: #F4FCE8;
       --hdr-grad: linear-gradient(135deg, #4DA6FF 0%, #6EC6FF 55%, #7ED957 100%);
@@ -65,7 +64,65 @@
     }
     body[data-theme="space"]::before { content: "🚀   🪐   ⭐   🛸   🌕"; }
 
-    /* 主畫面帳號主角人物卡片 */
+    /* 學障友善切換條與彩色音節色塊 */
+    .ld-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(135deg, #F3F0FF 0%, #E7F5FF 100%);
+      border: 2px solid #B197FC;
+      border-radius: 16px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #5F3DC4;
+    }
+    .ld-toggle-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 2px solid #845EF7;
+      background: #FFFFFF;
+      color: #5F3DC4;
+      font-weight: 900;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 2px 0 #845EF7;
+    }
+    .ld-toggle-btn.active {
+      background: linear-gradient(180deg, #9775FA 0%, #7950F2 100%);
+      color: #FFFFFF;
+    }
+    .ld-syl-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin: 8px 0 4px;
+    }
+    .ld-syl-pill {
+      padding: 4px 12px;
+      border-radius: 10px;
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      border: 2px solid #74C0FC;
+      background: #E7F5FF;
+      color: #1864AB;
+    }
+    .ld-syl-pill:nth-child(3n+2) {
+      border-color: #FFD43B;
+      background: #FFF3BF;
+      color: #B25E00;
+    }
+    .ld-syl-pill:nth-child(3n+3) {
+      border-color: #8CE99A;
+      background: #D3F9D8;
+      color: #2B8A3E;
+    }
+
     .hero-card {
       display: flex;
       align-items: center;
@@ -93,75 +150,32 @@
       flex-shrink: 0;
       animation: bounceSoft 2.8s ease-in-out infinite;
     }
-    .hero-headgear {
-      font-size: 16px;
-      line-height: 1;
-      margin-bottom: -4px;
-    }
-    .hero-body {
-      font-size: 32px;
-      line-height: 1.05;
-    }
+    .hero-headgear { font-size: 16px; line-height: 1; margin-bottom: -4px; }
+    .hero-body { font-size: 32px; line-height: 1.05; }
     .hero-outfit-badge {
-      font-size: 10px;
-      font-weight: 900;
-      background: #FFF3BF;
-      color: #B25E00;
-      padding: 1px 6px;
-      border-radius: 999px;
-      margin-top: 2px;
-      border: 1px solid #FCC419;
+      font-size: 10px; font-weight: 900; background: #FFF3BF; color: #B25E00;
+      padding: 1px 6px; border-radius: 999px; margin-top: 2px; border: 1px solid #FCC419;
     }
-    .gender-switch {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-top: 8px;
-    }
+    .gender-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
     .gender-btn {
-      padding: 7px 8px;
-      border-radius: 12px;
-      border: 2px solid #D7E8F7;
-      background: #FFFFFF;
-      font-size: 12px;
-      font-weight: 800;
-      font-family: inherit;
-      color: var(--text);
-      cursor: pointer;
-      box-shadow: 0 2px 0 #D7E8F7;
+      padding: 7px 8px; border-radius: 12px; border: 2px solid #D7E8F7; background: #FFFFFF;
+      font-size: 12px; font-weight: 800; font-family: inherit; color: var(--text);
+      cursor: pointer; box-shadow: 0 2px 0 #D7E8F7;
     }
     .gender-btn.active {
       background: linear-gradient(180deg, #6CE016 0%, #58CC02 100%);
-      color: #fff;
-      border-color: #46A302;
-      box-shadow: 0 3px 0 #46A302;
+      color: #fff; border-color: #46A302; box-shadow: 0 3px 0 #46A302;
     }
 
-    .theme-bar {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin-bottom: 12px;
-    }
+    .theme-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
     .theme-chip {
-      padding: 8px 4px;
-      border-radius: 14px;
-      border: 2px solid #D7E8F7;
-      background: #FFFFFF;
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--text);
-      cursor: pointer;
-      text-align: center;
-      box-shadow: 0 3px 0 #D7E8F7;
-      transition: transform 0.08s;
+      padding: 8px 4px; border-radius: 14px; border: 2px solid #D7E8F7; background: #FFFFFF;
+      font-size: 12px; font-weight: 800; color: var(--text); cursor: pointer;
+      text-align: center; box-shadow: 0 3px 0 #D7E8F7; transition: transform 0.08s;
     }
     .theme-chip:active { transform: translateY(2px); }
     .theme-chip.active {
-      background: #FFF9DB;
-      border-color: #FCC419;
-      color: #B25E00;
-      box-shadow: 0 3px 0 #F59F00;
+      background: #FFF9DB; border-color: #FCC419; color: #B25E00; box-shadow: 0 3px 0 #F59F00;
     }
 
     body {
@@ -174,19 +188,10 @@
       position: relative;
       overflow-x: hidden;
     }
-    /* 背景漂浮童趣雲朵與小星星裝飾 */
     body::before {
       content: "☁️   ✨   ☁️   🌈   ☁️";
-      position: fixed;
-      top: 66px;
-      left: 0;
-      right: 0;
-      text-align: center;
-      font-size: 22px;
-      letter-spacing: 24px;
-      opacity: 0.45;
-      pointer-events: none;
-      z-index: 0;
+      position: fixed; top: 66px; left: 0; right: 0; text-align: center;
+      font-size: 22px; letter-spacing: 24px; opacity: 0.45; pointer-events: none; z-index: 0;
       animation: floatCloud 9s ease-in-out infinite alternate;
     }
     @keyframes floatCloud {
@@ -204,388 +209,148 @@
     }
     .header {
       background: var(--hdr-grad, linear-gradient(135deg, #4DA6FF 0%, #6EC6FF 55%, #7ED957 100%));
-      color: #fff;
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      border-bottom: 4px solid rgba(255,255,255,0.45);
-      border-radius: 0 0 22px 22px;
-      box-shadow: 0 6px 18px var(--hdr-shadow, rgba(74, 144, 226, 0.22));
+      color: #fff; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 20; border-bottom: 4px solid rgba(255,255,255,0.45);
+      border-radius: 0 0 22px 22px; box-shadow: 0 6px 18px var(--hdr-shadow, rgba(74, 144, 226, 0.22));
     }
     .user-info { display: flex; align-items: center; gap: 10px; cursor: pointer; }
     .avatar-circle {
-      width: 50px; height: 50px; border-radius: 50%;
-      background: #FFF9DB;
-      border: 3px solid #FFD43B;
-      box-shadow: 0 3px 0 #F59F00;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 28px;
+      width: 50px; height: 50px; border-radius: 50%; background: #FFF9DB;
+      border: 3px solid #FFD43B; box-shadow: 0 3px 0 #F59F00;
+      display: flex; align-items: center; justify-content: center; font-size: 28px;
       animation: bounceSoft 3s ease-in-out infinite;
     }
-    .app-title {
-      font-weight: 900;
-      font-size: 17px;
-      letter-spacing: 0.5px;
-      text-shadow: 0 2px 0 rgba(0,0,0,0.12);
-    }
-    .user-sub {
-      font-size: 12px;
-      font-weight: 700;
-      opacity: 0.98;
-      margin-top: 3px;
-      display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
-    }
-    .edit-tag {
-      background: rgba(255,255,255,0.28);
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      border: 1px solid rgba(255,255,255,0.5);
-    }
+    .app-title { font-weight: 900; font-size: 17px; letter-spacing: 0.5px; text-shadow: 0 2px 0 rgba(0,0,0,0.12); }
+    .user-sub { font-size: 12px; font-weight: 700; opacity: 0.98; margin-top: 3px; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .edit-tag { background: rgba(255,255,255,0.28); padding: 2px 8px; border-radius: 999px; font-size: 11px; border: 1px solid rgba(255,255,255,0.5); }
     .stats-pills { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
     .pill {
-      background: #FFFFFF;
-      color: var(--text);
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 800;
-      display: flex; align-items: center; gap: 4px;
+      background: #FFFFFF; color: var(--text); padding: 5px 11px; border-radius: 999px;
+      font-size: 13px; font-weight: 800; display: flex; align-items: center; gap: 4px;
       box-shadow: 0 3px 0 rgba(0,0,0,0.12);
     }
     .container { max-width: 600px; margin: 16px auto; padding: 0 14px; position: relative; z-index: 1; }
     .card {
-      background: var(--card);
-      border-radius: 24px;
-      padding: 18px;
+      background: var(--card); border-radius: 24px; padding: 18px;
       box-shadow: 0 8px 20px rgba(74, 144, 226, 0.10);
-      border: 2.5px solid var(--card-border, var(--border));
-      margin-bottom: 16px;
+      border: 2.5px solid var(--card-border, var(--border)); margin-bottom: 16px;
     }
-    .section-title {
-      font-size: 19px; font-weight: 900; margin: 0 0 10px;
-      color: #2B5885;
-      display: flex; align-items: center; gap: 8px;
-    }
+    .section-title { font-size: 19px; font-weight: 900; margin: 0 0 10px; color: #2B5885; display: flex; align-items: center; gap: 8px; }
     .login-bar {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      margin-bottom: 12px;
-      background: #F4FAFF;
-      padding: 6px;
-      border-radius: 16px;
-      border: 2px dashed #B8DCFA;
+      display: flex; gap: 8px; align-items: center; margin-bottom: 12px;
+      background: #F4FAFF; padding: 6px; border-radius: 16px; border: 2px dashed #B8DCFA;
     }
-    .login-bar input {
-      border: none;
-      background: transparent;
-      padding: 8px 10px;
-      font-weight: 700;
-    }
-    .controls-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
+    .login-bar input { border: none; background: transparent; padding: 8px 10px; font-weight: 700; }
+    .controls-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
     select {
-      width: 100%;
-      padding: 11px 12px;
-      border-radius: 14px;
-      border: 2px solid #CBE3FA;
-      font-size: 14px;
-      font-weight: 800;
-      font-family: inherit;
-      background: #F8FCFF;
-      color: var(--text);
-      box-shadow: 0 2px 0 #CBE3FA;
+      width: 100%; padding: 11px 12px; border-radius: 14px; border: 2px solid #CBE3FA;
+      font-size: 14px; font-weight: 800; font-family: inherit; background: #F8FCFF;
+      color: var(--text); box-shadow: 0 2px 0 #CBE3FA;
     }
-    .diff-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
-    }
+    .diff-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
     .diff-btn {
-      padding: 10px 6px;
-      border-radius: 16px;
-      border: 2px solid #D7E8F7;
-      background: #F7FBFF;
-      font-weight: 800;
-      font-size: 13px;
-      color: var(--text);
-      cursor: pointer;
-      text-align: center;
-      line-height: 1.35;
-      box-shadow: 0 3px 0 #D7E8F7;
+      padding: 10px 6px; border-radius: 16px; border: 2px solid #D7E8F7; background: #F7FBFF;
+      font-weight: 800; font-size: 13px; color: var(--text); cursor: pointer;
+      text-align: center; line-height: 1.35; box-shadow: 0 3px 0 #D7E8F7;
       transition: transform 0.1s, box-shadow 0.1s;
     }
-    .diff-btn:active {
-      transform: translateY(2px);
-      box-shadow: 0 1px 0 #D7E8F7;
-    }
+    .diff-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #D7E8F7; }
     .diff-btn.active {
       background: linear-gradient(180deg, #5BA8FF 0%, #3E8CE6 100%);
-      color: #fff;
-      border-color: #3E8CE6;
-      box-shadow: 0 4px 0 #2667B5;
+      color: #fff; border-color: #3E8CE6; box-shadow: 0 4px 0 #2667B5;
     }
-    .diff-sub {
-      display: block;
-      font-size: 11px;
-      opacity: 0.9;
-      font-weight: 700;
-      margin-top: 2px;
-    }
-    /* 3D 糖果立體按鈕 */
+    .diff-sub { display: block; font-size: 11px; opacity: 0.9; font-weight: 700; margin-top: 2px; }
     .btn {
-      width: 100%;
-      border: none;
-      border-radius: 16px;
-      padding: 13px 16px;
-      font-size: 16px;
-      font-weight: 800;
-      font-family: inherit;
-      cursor: pointer;
+      width: 100%; border: none; border-radius: 16px; padding: 13px 16px;
+      font-size: 16px; font-weight: 800; font-family: inherit; cursor: pointer;
       transition: transform 0.08s, box-shadow 0.08s;
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
     }
-    .btn:active {
-      transform: translateY(3px);
-      box-shadow: 0 1px 0 rgba(0,0,0,0.18) !important;
-    }
+    .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,0.18) !important; }
     .btn-sm { width: auto; padding: 10px 16px; font-size: 14px; border-radius: 14px; white-space: nowrap; }
-    .btn-primary {
-      background: linear-gradient(180deg, #56A3F5 0%, #3A86DB 100%);
-      color: #fff;
-      box-shadow: 0 4px 0 var(--primary-shadow);
-    }
-    .btn-sage {
-      background: linear-gradient(180deg, #6CE016 0%, #58CC02 100%);
-      color: #fff;
-      box-shadow: 0 4px 0 var(--sage-shadow);
-      text-shadow: 0 1px 0 rgba(0,0,0,0.15);
-    }
-    .btn-accent {
-      background: linear-gradient(180deg, #FFB340 0%, #FF9600 100%);
-      color: #fff;
-      box-shadow: 0 4px 0 var(--accent-shadow);
-      text-shadow: 0 1px 0 rgba(0,0,0,0.15);
-    }
-    .btn-outline {
-      background: #FFFFFF;
-      color: var(--text);
-      border: 2px solid #D4E4F4;
-      box-shadow: 0 4px 0 #D4E4F4;
-    }
+    .btn-primary { background: linear-gradient(180deg, #56A3F5 0%, #3A86DB 100%); color: #fff; box-shadow: 0 4px 0 var(--primary-shadow); }
+    .btn-sage { background: linear-gradient(180deg, #6CE016 0%, #58CC02 100%); color: #fff; box-shadow: 0 4px 0 var(--sage-shadow); text-shadow: 0 1px 0 rgba(0,0,0,0.15); }
+    .btn-accent { background: linear-gradient(180deg, #FFB340 0%, #FF9600 100%); color: #fff; box-shadow: 0 4px 0 var(--accent-shadow); text-shadow: 0 1px 0 rgba(0,0,0,0.15); }
+    .btn-outline { background: #FFFFFF; color: var(--text); border: 2px solid #D4E4F4; box-shadow: 0 4px 0 #D4E4F4; }
     .row-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    /* 題目黑板／故事卡片 */
     .word-box {
       background: linear-gradient(180deg, #FFFDF5 0%, #FFF7E0 100%);
-      border: 2.5px dashed #F6C453;
-      border-radius: 20px;
-      padding: 18px 14px;
-      text-align: center;
-      margin: 12px 0;
-      position: relative;
-      animation: popIn 0.25s ease-out;
+      border: 2.5px dashed #F6C453; border-radius: 20px; padding: 18px 14px;
+      text-align: center; margin: 12px 0; position: relative; animation: popIn 0.25s ease-out;
     }
-    .meaning-text {
-      font-size: 28px;
-      font-weight: 900;
-      color: #2B3A4A;
-      margin: 6px 0;
-    }
-    .phonetic-text {
-      font-size: 15px;
-      font-weight: 700;
-      color: #6B7C93;
-    }
+    .meaning-text { font-size: 28px; font-weight: 900; color: #2B3A4A; margin: 6px 0; }
+    .phonetic-text { font-size: 15px; font-weight: 700; color: #6B7C93; }
     input[type="text"], textarea {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 16px;
-      border: 2px solid #CBE3FA;
-      font-size: 16px;
-      font-family: inherit;
-      background: #FFF;
-      color: var(--text);
+      width: 100%; padding: 12px 14px; border-radius: 16px; border: 2px solid #CBE3FA;
+      font-size: 16px; font-family: inherit; background: #FFF; color: var(--text);
     }
     input[type="text"]:focus, textarea:focus, select:focus { outline: none; border-color: var(--primary); }
     .spell-input {
-      text-align: center;
-      font-size: 23px !important;
-      font-weight: 900;
-      letter-spacing: 2px;
-      background: #F8FCFF !important;
-      box-shadow: inset 0 2px 6px rgba(74,144,226,0.08);
+      text-align: center; font-size: 24px !important; font-weight: 900; letter-spacing: 3px;
+      background: #F8FCFF !important; box-shadow: inset 0 2px 6px rgba(74,144,226,0.08);
     }
-    /* 彩色樂高音節積木 */
     .syllable-slot-area {
-      min-height: 54px;
-      border: 2.5px dashed #A5D8FF;
-      background: #F0F9FF;
-      border-radius: 16px;
-      padding: 8px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-      margin-bottom: 12px;
+      min-height: 54px; border: 2.5px dashed #A5D8FF; background: #F0F9FF;
+      border-radius: 16px; padding: 8px; display: flex; flex-wrap: wrap;
+      justify-content: center; gap: 8px; margin-bottom: 12px;
     }
-    .syllable-pool {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 9px;
-      margin-bottom: 10px;
-    }
+    .syllable-pool { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin-bottom: 10px; }
     .syl-tile {
-      padding: 9px 16px;
-      border-radius: 14px;
-      border: 2px solid #74C0FC;
+      padding: 9px 16px; border-radius: 14px; border: 2px solid #74C0FC;
       background: linear-gradient(180deg, #FFFFFF 0%, #E7F5FF 100%);
-      color: #1864AB;
-      font-size: 18px;
-      font-weight: 900;
-      cursor: pointer;
-      box-shadow: 0 4px 0 #74C0FC;
-      transition: transform 0.08s;
+      color: #1864AB; font-size: 19px; font-weight: 900; cursor: pointer;
+      box-shadow: 0 4px 0 #74C0FC; transition: transform 0.08s;
     }
-    .syl-tile:nth-child(3n+2) {
-      border-color: #FFD43B;
-      background: linear-gradient(180deg, #FFFDF0 0%, #FFF3BF 100%);
-      color: #B25E00;
-      box-shadow: 0 4px 0 #FCC419;
-    }
-    .syl-tile:nth-child(3n+3) {
-      border-color: #8CE99A;
-      background: linear-gradient(180deg, #F6FFF8 0%, #D3F9D8 100%);
-      color: #2B8A3E;
-      box-shadow: 0 4px 0 #69DB7C;
-    }
+    .syl-tile:nth-child(3n+2) { border-color: #FFD43B; background: linear-gradient(180deg, #FFFDF0 0%, #FFF3BF 100%); color: #B25E00; box-shadow: 0 4px 0 #FCC419; }
+    .syl-tile:nth-child(3n+3) { border-color: #8CE99A; background: linear-gradient(180deg, #F6FFF8 0%, #D3F9D8 100%); color: #2B8A3E; box-shadow: 0 4px 0 #69DB7C; }
     .syl-tile:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,0.15); }
-    .syl-tile.used {
-      opacity: 0.3;
-      pointer-events: none;
-      transform: translateY(2px);
-    }
+    .syl-tile.used { opacity: 0.3; pointer-events: none; transform: translateY(2px); }
     .complete-banner {
       background: linear-gradient(180deg, #FFFDF2 0%, #EBFBEE 100%);
-      border: 2.5px solid #8CE99A;
-      border-radius: 22px;
-      padding: 22px 16px;
-      text-align: center;
-      margin-top: 8px;
-      animation: popIn 0.3s ease-out;
+      border: 2.5px solid #8CE99A; border-radius: 22px; padding: 22px 16px;
+      text-align: center; margin-top: 8px; animation: popIn 0.3s ease-out;
     }
     .complete-title { font-size: 20px; font-weight: 900; color: #2B8A3E; margin-bottom: 8px; }
-    .complete-sub { font-size: 14px; font-weight: 700; color: #3D5E42; margin-bottom: 16px; }
+    .complete-sub { font-size: 14px; font-weight: 700; color: #3D5E42; margin-bottom: 16px; line-height: 1.6; }
     .status-banner {
-      padding: 10px 14px;
-      border-radius: 14px;
-      font-size: 13px;
-      font-weight: 700;
-      margin-top: 10px;
-      display: flex; align-items: center; gap: 6px;
+      padding: 10px 14px; border-radius: 14px; font-size: 13px; font-weight: 700;
+      margin-top: 10px; display: flex; align-items: center; gap: 6px;
     }
     .status-warn { background: #FFF9DB; color: #9C6500; border: 2px solid #FFE066; }
     .status-ok { background: #EBFBEE; color: #2B8A3E; border: 2px solid #8CE99A; }
-    /* 底部可愛圓角導覽列 */
     .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0;
-      background: #FFFFFF;
-      border-top: 3px solid #D8E8F8;
-      border-radius: 22px 22px 0 0;
+      position: fixed; bottom: 0; left: 0; right: 0; background: #FFFFFF;
+      border-top: 3px solid #D8E8F8; border-radius: 22px 22px 0 0;
       box-shadow: 0 -4px 16px rgba(74, 144, 226, 0.10);
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      padding: 7px 4px 10px;
-      z-index: 30;
+      display: grid; grid-template-columns: repeat(5, 1fr); padding: 7px 4px 10px; z-index: 30;
     }
     .nav-item {
-      background: none; border: none;
-      display: flex; flex-direction: column; align-items: center; gap: 3px;
-      font-size: 12px; font-weight: 800; color: var(--muted);
-      cursor: pointer;
-      border-radius: 14px;
-      padding: 4px 2px;
-      transition: transform 0.1s;
+      background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 12px; font-weight: 800; color: var(--muted); cursor: pointer;
+      border-radius: 14px; padding: 4px 2px; transition: transform 0.1s;
     }
-    .nav-item.active {
-      color: #1C7ED6;
-      background: #E7F5FF;
-      transform: translateY(-2px);
-    }
+    .nav-item.active { color: #1C7ED6; background: #E7F5FF; transform: translateY(-2px); }
     .nav-icon { font-size: 22px; }
     .tab-page { display: none; }
     .tab-page.active { display: block; animation: popIn 0.2s ease-out; }
-    /* 動物夥伴收藏卡 */
     .avatar-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
     .avatar-card {
-      border: 2.5px solid #E2ECF5;
-      border-radius: 20px;
-      padding: 14px 10px;
-      text-align: center;
-      background: #F8FAFC;
-      cursor: pointer;
-      box-shadow: 0 4px 0 #E2ECF5;
-      transition: transform 0.12s;
+      border: 2.5px solid #E2ECF5; border-radius: 20px; padding: 14px 10px; text-align: center;
+      background: #F8FAFC; cursor: pointer; box-shadow: 0 4px 0 #E2ECF5; transition: transform 0.12s;
     }
     .avatar-card:active { transform: translateY(2px); }
-    .avatar-card.unlocked {
-      background: linear-gradient(180deg, #FFFFFF 0%, #F4FCE3 100%);
-      border-color: #94D82D;
-      box-shadow: 0 4px 0 #94D82D;
-    }
-    .avatar-card.selected {
-      border: 3px solid #FF9F1C;
-      background: linear-gradient(180deg, #FFFDF5 0%, #FFF3BF 100%);
-      box-shadow: 0 5px 0 #F59F00;
-    }
-    .avatar-en {
-      font-weight: 900;
-      font-size: 15px;
-      color: var(--text);
-      margin-top: 6px;
-      line-height: 1.25;
-    }
-    .avatar-zh {
-      font-size: 12px;
-      color: var(--muted);
-      font-weight: 700;
-      margin-top: 2px;
-      margin-bottom: 6px;
-      line-height: 1.2;
-    }
-    .rank-row {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 11px 12px;
-      border-bottom: 1.5px dashed #E2ECF5;
-      font-size: 14px;
-    }
+    .avatar-card.unlocked { background: linear-gradient(180deg, #FFFFFF 0%, #F4FCE3 100%); border-color: #94D82D; box-shadow: 0 4px 0 #94D82D; }
+    .avatar-card.selected { border: 3px solid #FF9F1C; background: linear-gradient(180deg, #FFFDF5 0%, #FFF3BF 100%); box-shadow: 0 5px 0 #F59F00; }
+    .avatar-en { font-weight: 900; font-size: 15px; color: var(--text); margin-top: 6px; line-height: 1.25; }
+    .avatar-zh { font-size: 12px; color: var(--muted); font-weight: 700; margin-top: 2px; margin-bottom: 6px; line-height: 1.2; }
+    .rank-row { display: flex; align-items: center; justify-content: space-between; padding: 11px 12px; border-bottom: 1.5px dashed #E2ECF5; font-size: 14px; }
     .rank-row:last-child { border-bottom: none; }
-    .badge {
-      display: inline-block; padding: 3px 9px; border-radius: 999px;
-      font-size: 12px; font-weight: 800; background: #E7F5FF; color: #1971C2;
-    }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 800; background: #E7F5FF; color: #1971C2; }
     .badge-warn { background: #FFF5F5; color: #E03131; }
     .badge-ok { background: #EBFBEE; color: #2B8A3E; }
-    /* 答對撒花慶祝層 */
     .confetti-burst {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 99;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 46px;
+      position: fixed; inset: 0; pointer-events: none; z-index: 99;
+      display: flex; align-items: center; justify-content: center; font-size: 46px;
       animation: burstFade 0.85s ease-out forwards;
     }
     @keyframes burstFade {
@@ -619,7 +384,6 @@
     <!-- 分頁 1：聽寫闖關 -->
     <section id="tab-quiz" class="tab-page active">
       <div class="card">
-        <!-- 四大場景切換列 -->
         <div class="theme-bar">
           <button type="button" class="theme-chip active" id="theme-adventure" onclick="setTheme('adventure')">🏝️ 冒險島</button>
           <button type="button" class="theme-chip" id="theme-magic" onclick="setTheme('magic')">🏰 魔法王國</button>
@@ -632,7 +396,6 @@
           <button type="button" class="btn btn-sage btn-sm" onclick="loginWithNickname()">登入建角</button>
         </div>
 
-        <!-- 主畫面專屬帳號人物卡：小男生／小女生依場景自動變換服裝與配件 -->
         <div class="hero-card" id="heroCharacterCard">
           <div class="hero-stage" id="heroStage">
             <span class="hero-headgear" id="heroHeadgear">🧢</span>
@@ -652,6 +415,15 @@
               <button type="button" class="gender-btn" id="gender-girl" onclick="setCharacterGender('girl')">👧 小女生</button>
             </div>
           </div>
+        </div>
+
+        <!-- 新增：學障友善記憶模式開關 -->
+        <div class="ld-bar">
+          <div>
+            <div>🌟 友善記憶模式（無倒數・音節色塊・溫和重試）</div>
+            <div style="font-size:11px; font-weight:700; opacity:0.85;">減輕拼寫壓力，答錯可看音節色塊再試一次！</div>
+          </div>
+          <button type="button" class="ld-toggle-btn active" id="ldModeBtn" onclick="toggleLdMode()">已開啟 ✓</button>
         </div>
 
         <div class="controls-row">
@@ -683,7 +455,6 @@
           </button>
         </div>
 
-        <!-- 待機準備畫面：點擊「開始練習」才啟動出題、發音與倒數計時 -->
         <div id="quizReadyArea" style="text-align:center; padding:26px 16px; background:linear-gradient(180deg, #FFFDF4 0%, #EEF9FF 100%); border:2.5px dashed #74C0FC; border-radius:22px; margin:12px 0;">
           <div id="readyMascotDisplay" style="font-size:56px; margin-bottom:6px; animation:bounceSoft 2.2s ease-in-out infinite;">🎪🐾</div>
           <div id="readyCompanionBubble" style="display:inline-block; background:#FFFFFF; border:2px solid #FFD43B; border-radius:999px; padding:4px 14px; font-size:12px; font-weight:800; color:#B25E00; margin-bottom:10px; box-shadow:0 2px 0 #FCC419;">
@@ -700,18 +471,20 @@
           <div class="word-box">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
               <span class="badge" id="qModeBadge">依挑戰等級出題</span>
-              <span class="badge" id="qTimerBadge">⏱️ 待機中</span>
+              <span class="badge" id="qTimerBadge">♾️ 安心練習</span>
             </div>
-            <!-- 陪練夥伴登場區 -->
             <div id="activeCompanionStage" style="display:flex; align-items:center; justify-content:center; gap:8px; background:rgba(255,255,255,0.85); border:2px solid #FFE066; border-radius:999px; padding:4px 14px; width:fit-content; margin:0 auto 8px; box-shadow:0 2px 0 #FCC419;">
               <span id="stageCompanionIcon" style="font-size:26px; animation:bounceSoft 2s ease-in-out infinite;">🥚</span>
               <span id="stageCompanionSpeech" style="font-size:12px; font-weight:800; color:#9C6500;">An Egg 陪你一起加油！</span>
             </div>
             <div class="meaning-text" id="qMeaning">載入字庫中...</div>
             <div class="phonetic-text" id="qHint"></div>
-            <div style="margin-top:12px; display:flex; gap:8px; justify-content:center;">
-              <button class="diff-btn" style="padding:8px 16px;" onclick="speakWord(1.0)">🔊 正常發音</button>
-              <button class="diff-btn" style="padding:8px 16px;" onclick="speakWord(0.7)">🐢 慢速發音</button>
+            <!-- 學障友善：彩色音節視覺提示條 -->
+            <div id="ldSyllableHintStrip" class="ld-syl-strip" style="display:none;"></div>
+            <div style="margin-top:12px; display:flex; gap:6px; justify-content:center; flex-wrap:wrap;">
+              <button class="diff-btn" style="padding:8px 14px;" onclick="speakWord(1.0)">🔊 正常發音</button>
+              <button class="diff-btn" style="padding:8px 14px;" onclick="speakWord(0.7)">🐢 慢速發音</button>
+              <button class="diff-btn" style="padding:8px 14px;" onclick="speakWord(0.55)">🐌 超慢速</button>
             </div>
           </div>
 
@@ -727,18 +500,21 @@
             <input type="text" id="spellInput" class="spell-input" placeholder="請輸入英文單字..." autocomplete="off" autocapitalize="none" spellcheck="false" onkeydown="if(event.key==='Enter') checkAnswer()" />
           </div>
 
-          <div id="feedbackMsg" style="min-height:24px; text-align:center; font-weight:700; margin:10px 0;"></div>
+          <div id="feedbackMsg" style="min-height:28px; text-align:center; font-weight:800; margin:10px 0; line-height:1.5;"></div>
 
           <div class="row-grid-2">
-            <button class="btn btn-outline" onclick="skipWord()">跳過 / 看答案</button>
+            <button class="btn btn-outline" id="leftActionBtn" onclick="skipWord()">跳過 / 看答案</button>
             <button class="btn btn-primary" onclick="checkAnswer()">送出答案 ✓</button>
+          </div>
+          <div id="ldRetryRow" style="display:none; margin-top:8px;">
+            <button class="btn btn-sage" onclick="retryCurrentWordWithScaffold()">🔁 跟著色塊再拼一次（加深記憶）</button>
           </div>
         </div>
 
         <div id="roundCompleteArea" class="complete-banner" style="display:none;">
           <div class="complete-title" id="completeTitle">🎉 恭喜完成本輪挑戰！</div>
-          <div class="complete-sub">
-            已完成本組挑戰，本輪獲得 <strong id="roundScoreText">0</strong> 分！想繼續挑戰嗎？
+          <div class="complete-sub" id="roundSummaryText">
+            已完成本組挑戰，本輪獲得 <strong id="roundScoreText">0</strong> 分！
           </div>
           <button class="btn btn-accent" onclick="continueNextTen()">
             🚀 繼續挑戰（再練下一組不重複單字）
@@ -765,12 +541,11 @@
       </div>
     </section>
 
-    <!-- 分頁 3：兌換頭貼 -->
+    <!-- 分頁 3：兌換區 -->
     <section id="tab-avatars" class="tab-page">
       <div class="card">
         <h2 class="section-title">🎁 冒險島兌換區</h2>
         <p style="font-size:13px; color:var(--muted); margin-top:0;">用累積積分兌換角色頭貼、美食點心、趣味玩具與療癒植物！點擊已兌換的角色可切換頭貼，食物／玩具／植物則會收入你的收藏背包。</p>
-        <!-- 兌換分類切換列 -->
         <div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:5px; margin-bottom:12px;" id="shopCatBar">
           <button type="button" class="theme-chip active" id="shopcat-all" onclick="setShopCategory('all')">✨ 全部</button>
           <button type="button" class="theme-chip" id="shopcat-avatar" onclick="setShopCategory('avatar')">🎭 頭貼</button>
@@ -807,11 +582,7 @@
         <h2 class="section-title">📊 從 Google 試算表同步單字</h2>
         <p style="font-size:14px; color:var(--muted);">依目前選擇的學段或自訂群組自動讀取試算表分頁：</p>
         <button class="btn btn-primary" onclick="syncFromGoogleSheet(false)">🔄 一鍵同步 Google 試算表單字</button>
-
-        <div id="syncStatusBanner" class="status-banner status-ok">
-          ✅ 已內建連線《英文單字背誦app》雲端資料庫
-        </div>
-
+        <div id="syncStatusBanner" class="status-banner status-ok">✅ 已內建連線《英文單字背誦app》雲端資料庫</div>
         <details style="margin-top:12px; background:#FAF8F5; padding:12px; border-radius:12px; border:1px solid var(--border);">
           <summary style="font-weight:700; cursor:pointer; font-size:14px;">⚙️ GitHub 雲端連線設定（已內建預設網址）</summary>
           <div style="margin-top:10px;">
@@ -827,7 +598,7 @@
 
       <div class="card">
         <h2 class="section-title">✏️ 自訂單字庫群組（新增／修改／刪除）</h2>
-        <p style="font-size:13px; color:var(--muted); margin-top:0;">輸入群組名稱（例如：<strong>明天必考</strong>、第六課單字），支援 <strong>word, meaning, phonetic, syllable</strong> 四欄匯入（可用逗號或直接從試算表複製貼上），並可隨時修改或刪除單字與群組：</p>
+        <p style="font-size:13px; color:var(--muted); margin-top:0;">輸入群組名稱（例如：<strong>明天必考</strong>），支援 <strong>word, meaning, phonetic, syllable</strong> 四欄匯入：</p>
         <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px;">
           <input type="text" id="customFolderInput" placeholder="輸入群組名稱（例如：明天必考）" maxlength="30" />
           <select id="customFolderSelect" style="width:auto; min-width:135px;" onchange="onSelectExistingFolder()">
@@ -835,8 +606,6 @@
           </select>
         </div>
         <div id="customFolderChips" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;"></div>
-
-        <!-- 目前選取群組的單字管理與快速練習列 -->
         <div id="customFolderPreviewBox" style="background:#F8FCFF; border:2px solid #CBE3FA; border-radius:16px; padding:12px; margin-bottom:12px;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:6px; flex-wrap:wrap;">
             <strong style="font-size:14px; color:#1C7ED6;" id="previewFolderTitle">📁 群組單字清單</strong>
@@ -847,10 +616,6 @@
           </div>
           <div id="previewFolderWords" style="font-size:13px; color:var(--muted); line-height:1.6;">尚未加入單字</div>
         </div>
-
-        <p style="font-size:13px; color:var(--muted); margin:4px 0 6px;">
-          批次新增／更新單字（每行一字，支援 2 欄或 4 欄：<code style="background:#EEF6FF; padding:2px 5px; border-radius:6px;">word, meaning, phonetic, syllable</code>，亦可直接從 Google 試算表複製 4 欄貼上）：
-        </p>
         <textarea id="customWordsInput" rows="5" placeholder="app, 應用程式, /æp/, app&#10;apple, 蘋果, /ˈæp.əl/, ap-ple&#10;autumn, 秋天, /ˈɔː.təm/, au-tumn"></textarea>
         <button class="btn btn-sage" style="margin-top:10px;" onclick="importCustomWords()">💾 寫入雲端群組並開始練習</button>
       </div>
@@ -896,8 +661,6 @@
       { id: 'dragonfly', category: 'avatar', icon: '🦟', en: 'Dragonfly', zh: '蜻蜓', cost: 46000 },
       { id: 'goldfish', category: 'avatar', icon: '🐠', en: 'Goldfish', zh: '金魚', cost: 48000 },
       { id: 'bluewhale', category: 'avatar', icon: '🐳', en: 'Blue Whale', zh: '藍鯨', cost: 50000 },
-
-      // 10 種食物
       { id: 'food_strawberry', category: 'food', icon: '🍓', en: 'Strawberry', zh: '草莓', cost: 1000 },
       { id: 'food_donut', category: 'food', icon: '🍩', en: 'Donut', zh: '甜甜圈', cost: 1500 },
       { id: 'food_icecream', category: 'food', icon: '🍦', en: 'Ice Cream', zh: '冰淇淋', cost: 2000 },
@@ -908,8 +671,6 @@
       { id: 'food_sushi', category: 'food', icon: '🍣', en: 'Sushi', zh: '壽司', cost: 4500 },
       { id: 'food_cookie', category: 'food', icon: '🍪', en: 'Chocolate Cookie', zh: '巧克力餅乾', cost: 5000 },
       { id: 'food_boba', category: 'food', icon: '🧋', en: 'Bubble Tea', zh: '珍珠奶茶', cost: 6000 },
-
-      // 10 種玩具
       { id: 'toy_ball', category: 'toy', icon: '⚽', en: 'Soccer Ball', zh: '足球', cost: 1200 },
       { id: 'toy_block', category: 'toy', icon: '🧱', en: 'Building Block', zh: '積木', cost: 1800 },
       { id: 'toy_yoyo', category: 'toy', icon: '🪀', en: 'Yo-Yo', zh: '溜溜球', cost: 2200 },
@@ -920,8 +681,6 @@
       { id: 'toy_train', category: 'toy', icon: '🚂', en: 'Toy Train', zh: '小火車', cost: 4800 },
       { id: 'toy_drum', category: 'toy', icon: '🥁', en: 'Toy Drum', zh: '小鼓', cost: 5500 },
       { id: 'toy_rocket', category: 'toy', icon: '🚀', en: 'Space Rocket', zh: '太空火箭', cost: 6500 },
-
-      // 10 種植物
       { id: 'plant_sprout', category: 'plant', icon: '🌱', en: 'Green Sprout', zh: '嫩芽', cost: 1000 },
       { id: 'plant_clover', category: 'plant', icon: '🍀', en: 'Four-Leaf Clover', zh: '幸運草', cost: 1600 },
       { id: 'plant_tulip', category: 'plant', icon: '🌷', en: 'Tulip', zh: '鬱金香', cost: 2200 },
@@ -962,6 +721,7 @@
       mode: 'by_difficulty',
       difficulty: 'easy',
       theme: 'adventure',
+      ldFriendlyMode: true,
       gasUrl: DEFAULT_GAS_URL,
       wordBanks: FALLBACK_WORDS,
       customFolder: '明天必考',
@@ -971,9 +731,8 @@
       ownedItems: {},
       profiles: {}
     };
-    if (!state.gasUrl || !state.gasUrl.endsWith('/exec') || state.gasUrl.length < DEFAULT_GAS_URL.length) {
-      state.gasUrl = DEFAULT_GAS_URL;
-    }
+    if (!state.gasUrl || !state.gasUrl.endsWith('/exec') || state.gasUrl.length < DEFAULT_GAS_URL.length) state.gasUrl = DEFAULT_GAS_URL;
+    if (state.ldFriendlyMode === undefined) state.ldFriendlyMode = true;
     if (!state.mode) state.mode = 'by_difficulty';
     if (!state.usedWords) state.usedWords = [];
     if (!state.srsRecords) state.srsRecords = {};
@@ -992,6 +751,10 @@
     let currentWord = null;
     let currentMech = 'syllable_puzzle';
     let roundPoints = 0;
+    let roundCorrectCount = 0;
+    let roundWrongCount = 0;
+    let roundWrongWords = [];
+    let hasAttemptedWrongOnCurrent = false;
     let selectedTiles = [];
     let shuffledTiles = [];
     let timer = null;
@@ -999,31 +762,51 @@
     let isPracticing = false;
 
     const THEMES = {
-      adventure: {
-        title: '🌈 單字聽寫冒險島',
-        mascot: '🎪🐾',
-        readyHeadline: '單字冒險樂園準備出發！',
-        burst: '🌟🎉✨⭐🎈'
-      },
-      magic: {
-        title: '🏰 魔法王國單字學院',
-        mascot: '🦄🪄',
-        readyHeadline: '歡迎來到魔法王國咒語堂！',
-        burst: '🪄✨🔮🦄💫'
-      },
-      zoo: {
-        title: '🦁 動物樂園單字派對',
-        mascot: '🦒🐘',
-        readyHeadline: '動物好朋友都在等你挑戰！',
-        burst: '🐾🌻🎉🦁🍌'
-      },
-      space: {
-        title: '🚀 星際太空單字探險',
-        mascot: '🛸🧑‍🚀',
-        readyHeadline: '太空船倒數準備升空啦！',
-        burst: '🚀🪐⭐🛸🌠'
-      }
+      adventure: { title: '🌈 單字聽寫冒險島', mascot: '🎪🐾', readyHeadline: '單字冒險樂園準備出發！', burst: '🌟🎉✨⭐🎈' },
+      magic: { title: '🏰 魔法王國單字學院', mascot: '🦄🪄', readyHeadline: '歡迎來到魔法王國咒語堂！', burst: '🪄✨🔮🦄💫' },
+      zoo: { title: '🦁 動物樂園單字派對', mascot: '🦒🐘', readyHeadline: '動物好朋友都在等你挑戰！', burst: '🐾🌻🎉🦁🍌' },
+      space: { title: '🚀 星際太空單字探險', mascot: '🛸🧑‍🚀', readyHeadline: '太空船倒數準備升空啦！', burst: '🚀🪐⭐🛸🌠' }
     };
+
+    function updateLdModeUI() {
+      const btn = document.getElementById('ldModeBtn');
+      if (!btn) return;
+      if (state.ldFriendlyMode) {
+        btn.classList.add('active');
+        btn.textContent = '已開啟 ✓';
+      } else {
+        btn.classList.remove('active');
+        btn.textContent = '已關閉';
+      }
+      if (!isPracticing) updateReadyBanner();
+    }
+
+    function toggleLdMode() {
+      state.ldFriendlyMode = !state.ldFriendlyMode;
+      saveState();
+      updateLdModeUI();
+      if (isPracticing) {
+        clearInterval(timer);
+        if (state.ldFriendlyMode) {
+          document.getElementById('qTimerBadge').textContent = '♾️ 安心練習';
+        } else {
+          startQuestionTimer();
+        }
+        renderLdSyllableHint();
+      }
+    }
+
+    function renderLdSyllableHint(forceShow = false) {
+      const strip = document.getElementById('ldSyllableHintStrip');
+      if (!strip || !currentWord) return;
+      if (state.ldFriendlyMode && (forceShow || currentMech === 'syllable_puzzle' || hasAttemptedWrongOnCurrent)) {
+        const parts = splitIntoSyllables(currentWord);
+        strip.innerHTML = parts.map(p => `<span class="ld-syl-pill">${p}</span>`).join('');
+        strip.style.display = 'flex';
+      } else {
+        strip.style.display = 'none';
+      }
+    }
 
     function applyTheme(themeKey) {
       const key = THEMES[themeKey] ? themeKey : 'adventure';
@@ -1048,11 +831,7 @@
     }
 
     function getActiveCompanion() {
-      if (state.companionId) {
-        const found = AVATARS.find(a => a.id === state.companionId);
-        if (found) return found;
-      }
-      return null;
+      return state.companionId ? AVATARS.find(a => a.id === state.companionId) || null : null;
     }
 
     function selectCompanion(id) {
@@ -1063,7 +842,7 @@
         saveState();
         renderAvatars();
         updateCompanionUI();
-        alert(`已收回「${item.en} (${item.zh})」，目前沒有指定陪闖關夥伴（一次只能選一個喔！）。`);
+        alert(`已收回「${item.en} (${item.zh})」。`);
         return;
       }
       state.companionId = id;
@@ -1071,7 +850,7 @@
       renderAvatars();
       updateCompanionUI();
       showStarBurst();
-      alert(`🎉 已派出「${item.en} (${item.zh})」到主畫面陪你一起闖關（每次限選 1 個）！`);
+      alert(`🎉 已派出「${item.en} (${item.zh})」陪你一起闖關！`);
     }
 
     function updateCompanionUI(customSpeech = null) {
@@ -1097,26 +876,22 @@
 
     const SCENE_OUTFITS = {
       adventure: {
-        sceneName: '冒險島',
-        outfitName: '島嶼探險裝',
+        sceneName: '冒險島', outfitName: '島嶼探險裝',
         boy: { base: '👦', gear: '🧢', desc: '戴上探險帽、穿上島嶼探險裝，準備尋找單字寶藏！' },
         girl: { base: '👧', gear: '👒', desc: '戴上草帽、穿上島嶼探險裝，一起探索海島單字！' }
       },
       magic: {
-        sceneName: '魔法王國',
-        outfitName: '魔法巫師袍',
+        sceneName: '魔法王國', outfitName: '魔法巫師袍',
         boy: { base: '🧙‍♂️', gear: '🪄', desc: '換上魔法巫師袍、揮舞魔杖，念出正確單字咒語！' },
         girl: { base: '🧙‍♀️', gear: '✨', desc: '換上魔法巫師袍、點亮星光魔法，解鎖單字秘笈！' }
       },
       zoo: {
-        sceneName: '動物樂園',
-        outfitName: '叢林保育員裝',
+        sceneName: '動物樂園', outfitName: '叢林保育員裝',
         boy: { base: '🧒', gear: '🔭', desc: '穿上動物保育員背心，和動物好朋友一起學單字！' },
         girl: { base: '👧', gear: '🌻', desc: '戴上向日葵徽章、穿上保育員裝，陪小動物闖關！' }
       },
       space: {
-        sceneName: '星際太空',
-        outfitName: '太空衣',
+        sceneName: '星際太空', outfitName: '太空衣',
         boy: { base: '🧑‍🚀', gear: '🛸', desc: '穿上銀白太空衣、準備搭乘太空船前往單字星球！' },
         girl: { base: '👩‍🚀', gear: '🪐', desc: '穿上帥氣太空衣、遨遊星際軌道挑戰單字任務！' }
       }
@@ -1126,16 +901,10 @@
       if (!state.profiles) state.profiles = {};
       const key = (state.nickname || 'YUNA').trim() || 'YUNA';
       state.profiles[key] = {
-        nickname: key,
-        gender: state.gender || 'girl',
-        charName: state.charName || key,
-        points: state.points || 0,
-        streak: state.streak || 0,
-        avatarId: state.avatarId || 'egg',
-        unlockedAvatars: state.unlockedAvatars || ['egg'],
-        companionId: state.companionId || null,
-        theme: state.theme || 'adventure',
-        ownedItems: state.ownedItems || {}
+        nickname: key, gender: state.gender || 'girl', charName: state.charName || key,
+        points: state.points || 0, streak: state.streak || 0, avatarId: state.avatarId || 'egg',
+        unlockedAvatars: state.unlockedAvatars || ['egg'], companionId: state.companionId || null,
+        theme: state.theme || 'adventure', ownedItems: state.ownedItems || {}
       };
     }
 
@@ -1151,19 +920,12 @@
       if (boyBtn) boyBtn.classList.toggle('active', genderKey === 'boy');
       if (girlBtn) girlBtn.classList.toggle('active', genderKey === 'girl');
 
-      const gearEl = document.getElementById('heroHeadgear');
-      const bodyEl = document.getElementById('heroBody');
-      const tagEl = document.getElementById('heroOutfitTag');
-      const nameEl = document.getElementById('heroDisplayName');
-      const descEl = document.getElementById('heroSceneOutfitDesc');
-      const badgeEl = document.getElementById('heroAccountBadge');
-
-      if (gearEl) gearEl.textContent = charCfg.gear;
-      if (bodyEl) bodyEl.textContent = charCfg.base;
-      if (tagEl) tagEl.textContent = sceneCfg.outfitName;
-      if (nameEl) nameEl.textContent = `${nick}（${genderKey === 'boy' ? '小男生' : '小女生'}）`;
-      if (descEl) descEl.textContent = `【${sceneCfg.sceneName}・${sceneCfg.outfitName}】${charCfg.desc}`;
-      if (badgeEl) badgeEl.textContent = `帳號：${nick}`;
+      if (document.getElementById('heroHeadgear')) document.getElementById('heroHeadgear').textContent = charCfg.gear;
+      if (document.getElementById('heroBody')) document.getElementById('heroBody').textContent = charCfg.base;
+      if (document.getElementById('heroOutfitTag')) document.getElementById('heroOutfitTag').textContent = sceneCfg.outfitName;
+      if (document.getElementById('heroDisplayName')) document.getElementById('heroDisplayName').textContent = `${nick}（${genderKey === 'boy' ? '小男生' : '小女生'}）`;
+      if (document.getElementById('heroSceneOutfitDesc')) document.getElementById('heroSceneOutfitDesc').textContent = `【${sceneCfg.sceneName}・${sceneCfg.outfitName}】${charCfg.desc}`;
+      if (document.getElementById('heroAccountBadge')) document.getElementById('heroAccountBadge').textContent = `帳號：${nick}`;
     }
 
     function setCharacterGender(g) {
@@ -1181,7 +943,6 @@
       updateHeader();
     }
 
-    // 靜默發送使用狀況紀錄至 Google 試算表「使用紀錄」工作表
     function logUsageEvent(eventType, target = '', detail = '', scoreVal = null) {
       if (!state.gasUrl) return;
       const gradeLabel = state.grade && state.grade.startsWith('custom:')
@@ -1201,17 +962,13 @@
         theme: state.theme || 'adventure'
       });
       fetch(`${state.gasUrl}?${params.toString()}`, {
-        method: 'GET',
-        mode: 'no-cors',
-        keepalive: true
+        method: 'GET', mode: 'no-cors', keepalive: true
       }).catch(() => {});
     }
 
     function syncInputs() {
       const nickInput = document.getElementById('nicknameInput');
-      if (nickInput && document.activeElement !== nickInput) {
-        nickInput.value = state.nickname || '';
-      }
+      if (nickInput && document.activeElement !== nickInput) nickInput.value = state.nickname || '';
       const gradeSel = document.getElementById('gradeSelect');
       if (gradeSel) {
         const folders = state.customFolders || {};
@@ -1223,14 +980,12 @@
         if (folderNames.length > 0) {
           optionsHtml += `<optgroup label="📂 自訂單字庫群組">`;
           folderNames.forEach(name => {
-            const cnt = (folders[name] || []).length;
-            optionsHtml += `<option value="custom:${name}">📁 ${name} (${cnt}字)</option>`;
+            optionsHtml += `<option value="custom:${name}">📁 ${name} (${(folders[name] || []).length}字)</option>`;
           });
           optionsHtml += `</optgroup>`;
         }
         gradeSel.innerHTML = optionsHtml;
-        const exists = Array.from(gradeSel.options).some(opt => opt.value === state.grade);
-        if (!exists) state.grade = 'elementary';
+        if (!Array.from(gradeSel.options).some(opt => opt.value === state.grade)) state.grade = 'elementary';
         gradeSel.value = state.grade;
       }
       document.getElementById('modeSelect').value = state.mode;
@@ -1245,36 +1000,24 @@
 
     function loginWithNickname() {
       const val = document.getElementById('nicknameInput').value.trim();
-      if (!val) {
-        alert('請先輸入暱稱登入取得帳號！');
-        return;
-      }
+      if (!val) { alert('請先輸入暱稱登入取得帳號！'); return; }
       persistCurrentProfile();
       if (!state.profiles) state.profiles = {};
       if (state.profiles[val]) {
         const p = state.profiles[val];
-        state.nickname = val;
-        state.gender = p.gender || state.gender || 'girl';
-        state.charName = p.charName || val;
-        state.points = Number(p.points || 0);
-        state.streak = Number(p.streak || 0);
-        state.avatarId = p.avatarId || 'egg';
-        state.unlockedAvatars = p.unlockedAvatars || ['egg'];
-        state.companionId = p.companionId || null;
-        state.theme = p.theme || state.theme || 'adventure';
-        state.ownedItems = p.ownedItems || {};
-        saveState();
-        renderHeroCharacter();
+        state.nickname = val; state.gender = p.gender || state.gender || 'girl';
+        state.charName = p.charName || val; state.points = Number(p.points || 0);
+        state.streak = Number(p.streak || 0); state.avatarId = p.avatarId || 'egg';
+        state.unlockedAvatars = p.unlockedAvatars || ['egg']; state.companionId = p.companionId || null;
+        state.theme = p.theme || state.theme || 'adventure'; state.ownedItems = p.ownedItems || {};
+        saveState(); renderHeroCharacter();
         logUsageEvent('登入/切換帳號', val, `舊帳號載入｜性別:${state.gender === 'boy' ? '小男生' : '小女生'}`);
-        alert(`👋 歡迎回來，${val}！已載入你的專屬帳號與人物（${state.gender === 'boy' ? '小男生' : '小女生'}）。`);
+        alert(`👋 歡迎回來，${val}！已載入你的專屬帳號。`);
       } else {
-        state.nickname = val;
-        state.charName = val;
-        persistCurrentProfile();
-        saveState();
-        renderHeroCharacter();
+        state.nickname = val; state.charName = val;
+        persistCurrentProfile(); saveState(); renderHeroCharacter();
         logUsageEvent('登入/建角', val, `新帳號建立｜性別:${state.gender === 'boy' ? '小男生' : '小女生'}`);
-        alert(`🎉 已為「${val}」建立專屬帳號與主畫面人物！可切換小男生／小女生或不同場景換裝喔！`);
+        alert(`🎉 已為「${val}」建立專屬帳號與主畫面人物！`);
       }
     }
 
@@ -1282,7 +1025,6 @@
       const av = AVATARS.find(a => a.id === state.avatarId) || AVATARS[0];
       const elemCnt = (state.wordBanks.elementary || []).length;
       const juniorCnt = (state.wordBanks.junior || []).length;
-
       document.getElementById('hdrAvatar').textContent = av.icon;
       document.getElementById('hdrName').textContent = state.nickname || '訪客同學';
       document.getElementById('hdrAvatarName').textContent = `${av.en} (${av.zh})`;
@@ -1291,7 +1033,6 @@
       document.getElementById('pillProgress').textContent = `${Math.min(currentIdx, sessionQueue.length)}/${sessionQueue.length || 10}`;
       syncInputs();
       renderCustomFolderUI();
-
       const banner = document.getElementById('syncStatusBanner');
       if (state.gasUrl) {
         banner.className = 'status-banner status-ok';
@@ -1303,21 +1044,11 @@
       document.getElementById('gasUrlInput').value = state.gasUrl || '';
     }
 
-    function resetDefaultGasUrl() {
-      state.gasUrl = DEFAULT_GAS_URL;
-      saveState();
-      syncFromGoogleSheet(false);
-    }
-
+    function resetDefaultGasUrl() { state.gasUrl = DEFAULT_GAS_URL; saveState(); syncFromGoogleSheet(false); }
     function saveGasUrl() {
       const url = document.getElementById('gasUrlInput').value.trim();
-      if (!url.startsWith('https://script.google.com/')) {
-        alert('請輸入正確的 Google Apps Script 部署網址（https://script.google.com/.../exec）');
-        return;
-      }
-      state.gasUrl = url;
-      saveState();
-      syncFromGoogleSheet(false);
+      if (!url.startsWith('https://script.google.com/')) { alert('請輸入正確的 Google Apps Script 部署網址'); return; }
+      state.gasUrl = url; saveState(); syncFromGoogleSheet(false);
     }
 
     async function syncFromGoogleSheet(silent = false) {
@@ -1333,48 +1064,24 @@
         const juniorList = data.junior || [];
         if (elemList.length > 0) state.wordBanks.elementary = elemList;
         if (juniorList.length > 0) state.wordBanks.junior = juniorList;
-        if (!elemList.length && !juniorList.length) {
-          throw new Error('讀取失敗：無有效單字');
-        }
+        if (!elemList.length && !juniorList.length) throw new Error('讀取失敗：無有效單字');
 
         const nextFolders = {};
         if (data.customFoldersMap && typeof data.customFoldersMap === 'object') {
           Object.keys(data.customFoldersMap).forEach(sh => {
             nextFolders[sh] = Array.isArray(data.customFoldersMap[sh]) ? data.customFoldersMap[sh] : [];
           });
-        } else {
-          if (Array.isArray(data.customSheets)) {
-            data.customSheets.forEach(sh => {
-              nextFolders[sh] = (state.customFolders && state.customFolders[sh]) ? state.customFolders[sh] : [];
-            });
-          }
-          if (Array.isArray(data.customWords)) {
-            nextFolders[activeFolder] = data.customWords;
-          }
         }
         state.customFolders = nextFolders;
-
         const folderNames = Object.keys(state.customFolders);
-        if (folderNames.length > 0 && !state.customFolders[state.customFolder]) {
-          state.customFolder = folderNames[0];
+        if (folderNames.length > 0 && !state.customFolders[state.customFolder]) state.customFolder = folderNames[0];
+        if (state.grade && state.grade.startsWith('custom:') && !state.customFolders[state.grade.slice(7)]) {
+          state.grade = folderNames.length > 0 ? `custom:${folderNames[0]}` : 'elementary';
         }
-        if (state.grade && state.grade.startsWith('custom:')) {
-          const curGradeFolder = state.grade.slice(7);
-          if (!state.customFolders[curGradeFolder]) {
-            state.grade = folderNames.length > 0 ? `custom:${folderNames[0]}` : 'elementary';
-          }
-        }
-
         saveState();
         if (data.leaderboard) renderLeaderboard(data.leaderboard);
         buildRound(null, false);
-        if (!silent) {
-          const customSummary = folderNames.length
-            ? `、自訂分頁 ${folderNames.length} 個（${folderNames.map(n => `${n}:${state.customFolders[n].length}字`).join('、')}）`
-            : '';
-          logUsageEvent('手動同步字庫', `國小${state.wordBanks.elementary.length}字/國中${state.wordBanks.junior.length}字`, `自訂分頁:${folderNames.length}個`);
-          alert(`✅ 雲端分頁同步完成！\n國小字庫 ${state.wordBanks.elementary.length} 筆、國中字庫 ${state.wordBanks.junior.length} 筆${customSummary}`);
-        }
+        if (!silent) alert(`✅ 雲端分頁同步完成！國小 ${state.wordBanks.elementary.length} 筆、國中 ${state.wordBanks.junior.length} 筆`);
       } catch (err) {
         banner.className = 'status-banner status-warn';
         banner.textContent = '❌ 同步失敗：' + err.message;
@@ -1383,19 +1090,6 @@
 
     async function onGradeSelectChange() {
       state.grade = document.getElementById('gradeSelect').value;
-      if (state.grade.startsWith('custom:')) {
-        const folderName = state.grade.slice(7);
-        state.customFolder = folderName;
-        if ((!state.customFolders[folderName] || state.customFolders[folderName].length === 0) && state.gasUrl) {
-          try {
-            const res = await fetch(`${state.gasUrl}?action=sync&folder=${encodeURIComponent(folderName)}`);
-            const data = await res.json();
-            if (Array.isArray(data.customWords) && data.customWords.length > 0) {
-              state.customFolders[folderName] = data.customWords;
-            }
-          } catch (e) {}
-        }
-      }
       saveState();
       buildRound(null, false);
     }
@@ -1403,46 +1097,26 @@
     function onModeSelectChange() {
       state.mode = document.getElementById('modeSelect').value;
       saveState();
-      if (isPracticing) {
-        updateCompanionUI();
-        renderQuestion();
-      } else {
-        updateReadyBanner();
-      }
+      if (isPracticing) { updateCompanionUI(); renderQuestion(); } else { updateReadyBanner(); }
     }
 
     function setDiff(d) {
       state.difficulty = d;
-      ['easy', 'medium', 'hard'].forEach(k => {
-        document.getElementById('diff-' + k).classList.toggle('active', k === d);
-      });
+      ['easy', 'medium', 'hard'].forEach(k => document.getElementById('diff-' + k).classList.toggle('active', k === d));
       saveState();
-      if (isPracticing) {
-        updateCompanionUI();
-        renderQuestion();
-      } else {
-        updateReadyBanner();
-      }
+      if (isPracticing) { updateCompanionUI(); renderQuestion(); } else { updateReadyBanner(); }
     }
 
     function resolveQuestionMechanic(qIndex) {
       if (state.mode === 'syllable_puzzle') return 'syllable_puzzle';
       if (state.mode === 'cloze_dictation') return 'cloze_dictation';
       if (state.mode === 'full_dictation') return 'full_dictation';
-      if (state.mode === 'progressive_3') {
-        if (qIndex < 3) return 'syllable_puzzle';
-        if (qIndex < 7) return 'cloze_dictation';
-        return 'full_dictation';
-      }
-      if (state.difficulty === 'easy') return 'syllable_puzzle';
-      if (state.difficulty === 'medium') return 'cloze_dictation';
-      return 'full_dictation';
+      if (state.mode === 'progressive_3') return qIndex < 3 ? 'syllable_puzzle' : qIndex < 7 ? 'cloze_dictation' : 'full_dictation';
+      return state.difficulty === 'easy' ? 'syllable_puzzle' : state.difficulty === 'medium' ? 'cloze_dictation' : 'full_dictation';
     }
 
     function getDurationByMechanic(mech) {
-      if (mech === 'syllable_puzzle') return 50;
-      if (mech === 'cloze_dictation') return 40;
-      return 30;
+      return mech === 'syllable_puzzle' ? 50 : mech === 'cloze_dictation' ? 40 : 30;
     }
 
     function updateReadyBanner() {
@@ -1450,15 +1124,12 @@
       const subEl = document.getElementById('readySubtitle');
       if (!titleEl || !subEl) return;
       const total = sessionQueue.length || 10;
-      if (state.grade && state.grade.startsWith('custom:')) {
-        const folderName = state.grade.slice(7);
-        titleEl.textContent = `📁 「${folderName}」已就緒（共 ${total} 題）`;
-      } else {
-        const gradeText = state.grade === 'junior' ? '國中字庫' : '國小字庫';
-        titleEl.textContent = `📘 ${gradeText}已就緒（本輪 ${total} 題）`;
-      }
-      const sec = getDurationByMechanic(resolveQuestionMechanic(0));
-      subEl.textContent = `目前設定：每題 ${sec} 秒倒數，按下「開始練習」後才會開始出題與計時`;
+      titleEl.textContent = state.grade && state.grade.startsWith('custom:')
+        ? `📁 「${state.grade.slice(7)}」已就緒（共 ${total} 題）`
+        : `📘 ${state.grade === 'junior' ? '國中字庫' : '國小字庫'}已就緒（本輪 ${total} 題）`;
+      subEl.textContent = state.ldFriendlyMode
+        ? '已開啟「🌟 友善記憶模式」：無倒數壓力、彩色音節提示、可慢速聆聽！'
+        : `目前設定：每題 ${getDurationByMechanic(resolveQuestionMechanic(0))} 秒倒數，按下「開始練習」出發`;
     }
 
     function showReadyScreen() {
@@ -1474,41 +1145,42 @@
       updateHeader();
     }
 
+    function resetRoundStats() {
+      roundPoints = 0;
+      roundCorrectCount = 0;
+      roundWrongCount = 0;
+      roundWrongWords = [];
+    }
+
     function startPractice() {
-      if (!sessionQueue.length) {
-        buildRound(null, false, false);
-      }
+      if (!sessionQueue.length) buildRound(null, false, false);
       isPracticing = true;
       currentIdx = 0;
-      roundPoints = 0;
+      resetRoundStats();
       document.getElementById('quizReadyArea').style.display = 'none';
       document.getElementById('roundCompleteArea').style.display = 'none';
       document.getElementById('quizPlayArea').style.display = 'block';
-      logUsageEvent('開始練習', `共${sessionQueue.length}題`, `首題機制:${resolveQuestionMechanic(0)}`);
+      logUsageEvent('開始練習', `共${sessionQueue.length}題`, `友善模式:${state.ldFriendlyMode ? '開' : '關'}`);
       loadQuestion();
     }
 
     function buildRound(customList = null, excludeUsed = false, autoStart = false) {
       clearInterval(timer);
-      roundPoints = 0;
-
+      resetRoundStats();
       if (customList && customList.length) {
         sessionQueue = [...customList].sort(() => Math.random() - 0.5);
       } else if (state.grade && state.grade.startsWith('custom:')) {
         const folderName = state.grade.slice(7);
         const bank = (state.customFolders && state.customFolders[folderName]) || [];
         if (!bank.length) {
-          alert(`自訂群組「${folderName}」目前沒有單字，請先至「字庫同步」分頁新增單字！`);
-          state.grade = 'elementary';
-          saveState();
+          alert(`自訂群組「${folderName}」目前沒有單字！`);
+          state.grade = 'elementary'; saveState();
           return buildRound(null, false, autoStart);
         }
         const usedSet = new Set(excludeUsed ? state.usedWords : []);
         const freshBank = bank.filter(w => !usedSet.has(w.word));
         const pool = freshBank.length > 0 ? freshBank : bank;
-        if (freshBank.length === 0 && excludeUsed) {
-          state.usedWords = [];
-        }
+        if (freshBank.length === 0 && excludeUsed) state.usedWords = [];
         sessionQueue = [...pool].sort(() => Math.random() - 0.5);
       } else {
         const bank = state.wordBanks[state.grade] || FALLBACK_WORDS[state.grade];
@@ -1517,18 +1189,11 @@
         const usedSet = new Set(excludeUsed ? state.usedWords : []);
         const freshBank = bank.filter(w => !usedSet.has(w.word));
         const pool = freshBank.length >= 10 ? freshBank : bank;
-        if (freshBank.length < 10 && excludeUsed) {
-          state.usedWords = [];
-        }
-        const shuffled = [...pool].sort(() => Math.random() - 0.5);
-        const merged = [...dueWords.slice(0, 3), ...shuffled];
-        const unique = [];
-        const seen = new Set();
+        if (freshBank.length < 10 && excludeUsed) state.usedWords = [];
+        const merged = [...dueWords.slice(0, 3), ...[...pool].sort(() => Math.random() - 0.5)];
+        const unique = []; const seen = new Set();
         for (const item of merged) {
-          if (!seen.has(item.word)) {
-            seen.add(item.word);
-            unique.push(item);
-          }
+          if (!seen.has(item.word)) { seen.add(item.word); unique.push(item); }
           if (unique.length >= 10) break;
         }
         sessionQueue = unique;
@@ -1539,49 +1204,20 @@
         document.getElementById('quizReadyArea').style.display = 'none';
         document.getElementById('roundCompleteArea').style.display = 'none';
         document.getElementById('quizPlayArea').style.display = 'block';
-        logUsageEvent('開始練習', `共${sessionQueue.length}題`, `首題機制:${resolveQuestionMechanic(0)}`);
         loadQuestion();
       } else {
         showReadyScreen();
       }
     }
 
-    function continueNextTen() {
-      buildRound(null, true, true);
-    }
+    function continueNextTen() { buildRound(null, true, true); }
 
-    function loadQuestion() {
+    function startQuestionTimer() {
       clearInterval(timer);
-      if (currentIdx >= sessionQueue.length) {
-        document.getElementById('quizPlayArea').style.display = 'none';
-        document.getElementById('roundCompleteArea').style.display = 'block';
-        const titleEl = document.getElementById('completeTitle');
-        if (titleEl) {
-          titleEl.textContent = state.grade.startsWith('custom:')
-            ? `🎉 恭喜完成「${state.grade.slice(7)}」(${sessionQueue.length}題) 挑戰！`
-            : `🎉 恭喜完成本輪 ${sessionQueue.length} 題挑戰！`;
-        }
-        document.getElementById('roundScoreText').textContent = roundPoints.toLocaleString();
-        logUsageEvent('完成一輪', `共${sessionQueue.length}題`, `本輪得分:${roundPoints}｜累積總分:${state.points}`, roundPoints);
-        applyTheme(state.theme || 'adventure');
-        renderHeroCharacter();
-        updateHeader();
+      if (state.ldFriendlyMode) {
+        document.getElementById('qTimerBadge').textContent = '♾️ 安心練習';
         return;
       }
-      currentWord = sessionQueue[currentIdx];
-      if (!state.usedWords.includes(currentWord.word)) {
-        state.usedWords.push(currentWord.word);
-      }
-      currentMech = resolveQuestionMechanic(currentIdx);
-      document.getElementById('spellInput').value = '';
-      document.getElementById('feedbackMsg').textContent = '';
-      applyTheme(state.theme || 'adventure');
-      renderHeroCharacter();
-      updateHeader();
-      updateCompanionUI();
-      renderQuestion();
-      speakWord(1.0);
-
       timeLeft = getDurationByMechanic(currentMech);
       document.getElementById('qTimerBadge').textContent = `⏱️ ${timeLeft}s`;
       timer = setInterval(() => {
@@ -1592,6 +1228,52 @@
           handleWrong(`⏰ 時間到！正確拼法：${currentWord.word}`);
         }
       }, 1000);
+    }
+
+    function loadQuestion() {
+      clearInterval(timer);
+      if (currentIdx >= sessionQueue.length) {
+        const total = sessionQueue.length || 1;
+        const acc = Math.round((roundCorrectCount / total) * 100);
+        const wrongListText = roundWrongWords.length ? roundWrongWords.join('、') : '無（全對太棒了！）';
+
+        document.getElementById('quizPlayArea').style.display = 'none';
+        document.getElementById('roundCompleteArea').style.display = 'block';
+        document.getElementById('completeTitle').textContent = state.grade.startsWith('custom:')
+          ? `🎉 恭喜完成「${state.grade.slice(7)}」(${total}題) 挑戰！`
+          : `🎉 恭喜完成本輪 ${total} 題挑戰！`;
+        document.getElementById('roundSummaryText').innerHTML =
+          `✅ 答對 <strong>${roundCorrectCount}</strong> 題・❌ 錯誤/跳過 <strong>${roundWrongCount}</strong> 題・正確率 <strong>${acc}%</strong><br>` +
+          `本輪獲得 <strong id="roundScoreText">${roundPoints.toLocaleString()}</strong> 分！<br>` +
+          `<span style="font-size:12px; color:#5C940D;">需加強單字：${wrongListText}</span>`;
+
+        const tgDetail =
+          `• 題數：${total} 題\n` +
+          `• 答對：${roundCorrectCount} 題 / 錯誤或跳過：${roundWrongCount} 題（正確率 ${acc}%）\n` +
+          `• 本輪得分：${roundPoints} 分（累積總分 ${state.points} 分）\n` +
+          `• 需加強單字：${wrongListText}`;
+
+        logUsageEvent('完成一輪', `共${total}題`, tgDetail, roundPoints);
+        applyTheme(state.theme || 'adventure');
+        renderHeroCharacter();
+        updateHeader();
+        return;
+      }
+
+      currentWord = sessionQueue[currentIdx];
+      hasAttemptedWrongOnCurrent = false;
+      if (!state.usedWords.includes(currentWord.word)) state.usedWords.push(currentWord.word);
+      currentMech = resolveQuestionMechanic(currentIdx);
+      document.getElementById('spellInput').value = '';
+      document.getElementById('feedbackMsg').textContent = '';
+      document.getElementById('ldRetryRow').style.display = 'none';
+      applyTheme(state.theme || 'adventure');
+      renderHeroCharacter();
+      updateHeader();
+      updateCompanionUI();
+      renderQuestion();
+      speakWord(state.ldFriendlyMode ? 0.75 : 1.0);
+      startQuestionTimer();
     }
 
     function splitIntoSyllables(wordObj) {
@@ -1647,19 +1329,20 @@
       } else {
         puzzleArea.style.display = 'none';
         textInputArea.style.display = 'block';
-        hintEl.textContent = '🎧 全真聽寫模式：請聆聽發音輸入完整英文單字';
+        hintEl.textContent = state.ldFriendlyMode
+          ? `💡 首字母提示：${currentWord.word[0]} _ _ （共 ${currentWord.word.length} 個字母）`
+          : '🎧 全真聽寫模式：請聆聽發音輸入完整英文單字';
       }
+      renderLdSyllableHint(false);
     }
 
     function renderPuzzleTiles() {
       const slotBox = document.getElementById('puzzleSlots');
       const poolBox = document.getElementById('puzzlePool');
       const usedIds = new Set(selectedTiles.map(t => t.id));
-
       slotBox.innerHTML = selectedTiles.length
         ? selectedTiles.map(t => `<span class="syl-tile">${t.text}</span>`).join('')
         : '<span style="color:var(--muted); font-size:13px; align-self:center;">點選下方音節積木組合成單字</span>';
-
       poolBox.innerHTML = shuffledTiles.map(t => `
         <button type="button" class="syl-tile ${usedIds.has(t.id) ? 'used' : ''}" onclick="pickTile(${t.id})">${t.text}</button>
       `).join('');
@@ -1671,17 +1354,12 @@
       selectedTiles.push(tile);
       renderPuzzleTiles();
     }
-
-    function clearPuzzleSelection() {
-      selectedTiles = [];
-      renderPuzzleTiles();
-    }
+    function clearPuzzleSelection() { selectedTiles = []; renderPuzzleTiles(); }
 
     function showStarBurst() {
       const el = document.createElement('div');
       el.className = 'confetti-burst';
-      const themeCfg = THEMES[state.theme || 'adventure'] || THEMES.adventure;
-      el.textContent = themeCfg.burst;
+      el.textContent = (THEMES[state.theme || 'adventure'] || THEMES.adventure).burst;
       document.body.appendChild(el);
       setTimeout(() => el.remove(), 900);
     }
@@ -1690,28 +1368,18 @@
       if (!currentWord || !('speechSynthesis' in window)) return;
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(currentWord.word);
-      u.lang = 'en-US';
-      u.rate = rate;
+      u.lang = 'en-US'; u.rate = rate;
       window.speechSynthesis.speak(u);
     }
 
     function updateSrsOnCorrect(wordObj) {
       const now = Date.now();
-      const rec = state.srsRecords[wordObj.word] || {
-        ...wordObj,
-        wrongCount: 0,
-        rightStreak: 0,
-        zone: 'normal',
-        masterCycles: 0,
-        nextReviewAt: now
-      };
+      const rec = state.srsRecords[wordObj.word] || { ...wordObj, wrongCount: 0, rightStreak: 0, zone: 'normal', masterCycles: 0, nextReviewAt: now };
       rec.rightStreak += 1;
       if (rec.rightStreak >= 3) {
         if (rec.zone === 'mastered') rec.masterCycles += 1;
-        rec.zone = 'mastered';
-        rec.rightStreak = 0;
-        const days = rec.masterCycles >= 3 ? 30 : 7;
-        rec.nextReviewAt = now + days * DAY_MS;
+        rec.zone = 'mastered'; rec.rightStreak = 0;
+        rec.nextReviewAt = now + (rec.masterCycles >= 3 ? 30 : 7) * DAY_MS;
       } else if (rec.zone === 'retry') {
         rec.nextReviewAt = now + 3 * DAY_MS;
       }
@@ -1720,659 +1388,264 @@
 
     function updateSrsOnWrong(wordObj) {
       const now = Date.now();
-      const rec = state.srsRecords[wordObj.word] || {
-        ...wordObj,
-        wrongCount: 0,
-        rightStreak: 0,
-        zone: 'normal',
-        masterCycles: 0,
-        nextReviewAt: now
-      };
-      rec.wrongCount += 1;
-      rec.rightStreak = 0;
+      const rec = state.srsRecords[wordObj.word] || { ...wordObj, wrongCount: 0, rightStreak: 0, zone: 'normal', masterCycles: 0, nextReviewAt: now };
+      rec.wrongCount += 1; rec.rightStreak = 0;
       if (rec.wrongCount > 3) {
-        rec.zone = 'retry';
-        rec.masterCycles = 0;
+        rec.zone = 'retry'; rec.masterCycles = 0;
         rec.nextReviewAt = now + 3 * DAY_MS;
       }
       state.srsRecords[wordObj.word] = rec;
     }
 
+    function retryCurrentWordWithScaffold() {
+      document.getElementById('ldRetryRow').style.display = 'none';
+      document.getElementById('feedbackMsg').style.color = '#5F3DC4';
+      document.getElementById('feedbackMsg').textContent = '✨ 照著上方彩色音節色塊再試一次，你一定做得到！';
+      document.getElementById('spellInput').value = '';
+      clearPuzzleSelection();
+      renderLdSyllableHint(true);
+      speakWord(0.7);
+    }
+
     function checkAnswer() {
       if (!currentWord) return;
-      let ans = '';
-      if (currentMech === 'syllable_puzzle') {
-        ans = selectedTiles.map(t => t.text).join('').trim();
-      } else {
-        ans = document.getElementById('spellInput').value.trim();
-      }
+      const ans = currentMech === 'syllable_puzzle'
+        ? selectedTiles.map(t => t.text).join('').trim()
+        : document.getElementById('spellInput').value.trim();
       if (!ans) return;
 
       if (ans.toLowerCase() === currentWord.word.toLowerCase()) {
         clearInterval(timer);
         const randomInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
-        const bonus = currentMech === 'full_dictation'
-          ? randomInt(100, 150)
-          : currentMech === 'cloze_dictation'
-            ? randomInt(50, 80)
-            : randomInt(10, 30);
+        const bonus = currentMech === 'full_dictation' ? randomInt(100, 150) : currentMech === 'cloze_dictation' ? randomInt(50, 80) : randomInt(10, 30);
         state.points += bonus;
         roundPoints += bonus;
         state.streak += 1;
+        if (!hasAttemptedWrongOnCurrent) roundCorrectCount++;
         updateSrsOnCorrect(currentWord);
         saveState();
-        logUsageEvent('答對', currentWord.word, `題型:${currentMech}｜+${bonus}分｜剩餘${timeLeft}秒`, bonus);
         document.getElementById('feedbackMsg').style.color = '#2B8A3E';
         const cheers = ['🌟 太棒了！', '🎉 好厲害！', '✨ 完美拼出！', '🏆 超級小達人！'];
         const cheerText = cheers[Math.floor(Math.random() * cheers.length)];
         document.getElementById('feedbackMsg').textContent = `${cheerText} +${bonus} 分`;
+        document.getElementById('ldRetryRow').style.display = 'none';
         showStarBurst();
         if (getActiveCompanion()) updateCompanionUI(`${getActiveCompanion().en} 歡呼：${cheerText}`);
-        setTimeout(() => { currentIdx++; loadQuestion(); }, 800);
+        setTimeout(() => { currentIdx++; loadQuestion(); }, 900);
       } else {
-        handleWrong(`❌ 拼錯囉！正確為：${currentWord.word}`);
+        handleWrong(`💡 沒關係！正確音節拼法是：${currentWord.word}`);
       }
     }
 
     function skipWord() {
       clearInterval(timer);
-      handleWrong(`💡 答案是：${currentWord.word}`);
+      handleWrong(`💡 答案是：${currentWord.word}`, true);
     }
 
-    function handleWrong(msg) {
+    function handleWrong(msg, forceNext = false) {
       state.streak = 0;
-      updateSrsOnWrong(currentWord);
+      if (!hasAttemptedWrongOnCurrent) {
+        hasAttemptedWrongOnCurrent = true;
+        roundWrongCount++;
+        if (currentWord && !roundWrongWords.includes(currentWord.word)) {
+          roundWrongWords.push(currentWord.word);
+        }
+        updateSrsOnWrong(currentWord);
+      }
       saveState();
-      logUsageEvent('答錯/跳過', currentWord ? currentWord.word : '', `題型:${currentMech}｜${msg}`, 0);
-      document.getElementById('feedbackMsg').style.color = '#A63A3A';
+      document.getElementById('feedbackMsg').style.color = '#C92A2A';
       document.getElementById('feedbackMsg').textContent = msg;
-      if (getActiveCompanion()) updateCompanionUI(`${getActiveCompanion().en} 幫你打氣：再試一次沒問題！`);
-      setTimeout(() => { currentIdx++; loadQuestion(); }, 1400);
+      renderLdSyllableHint(true);
+      if (getActiveCompanion()) updateCompanionUI(`${getActiveCompanion().en} 幫你打氣：看色塊再拼一次！`);
+
+      if (state.ldFriendlyMode && !forceNext) {
+        document.getElementById('ldRetryRow').style.display = 'block';
+      } else {
+        setTimeout(() => { currentIdx++; loadQuestion(); }, 1500);
+      }
     }
 
     function renderCustomFolderUI() {
       if (!state.customFolders) state.customFolders = {};
       if (!state.customFolder) state.customFolder = '明天必考';
       const folderInput = document.getElementById('customFolderInput');
-      if (folderInput && document.activeElement !== folderInput) {
-        folderInput.value = state.customFolder;
-      }
+      if (folderInput && document.activeElement !== folderInput) folderInput.value = state.customFolder;
       const cloudNames = Object.keys(state.customFolders);
-      if (cloudNames.length > 0 && !cloudNames.includes(state.customFolder)) {
-        state.customFolder = cloudNames[0];
-        if (folderInput && document.activeElement !== folderInput) {
-          folderInput.value = state.customFolder;
-        }
-      }
       const names = cloudNames.length > 0 ? cloudNames : [state.customFolder || '明天必考'];
       const sel = document.getElementById('customFolderSelect');
       if (sel) {
-        sel.innerHTML = '<option value="">📂 已建群組</option>' + names.map(n => {
-          const cnt = (state.customFolders[n] || []).length;
-          return `<option value="${n}" ${n === state.customFolder ? 'selected' : ''}>📁 ${n} (${cnt})</option>`;
-        }).join('');
+        sel.innerHTML = '<option value="">📂 已建群組</option>' + names.map(n => `<option value="${n}" ${n === state.customFolder ? 'selected' : ''}>📁 ${n} (${(state.customFolders[n] || []).length})</option>`).join('');
       }
       const chips = document.getElementById('customFolderChips');
       if (chips) {
-        chips.innerHTML = names.map(n => {
-          const active = n === state.customFolder;
-          const cnt = (state.customFolders[n] || []).length;
-          const safeName = n.replace(/'/g, "\'");
-          return `<button type="button" class="diff-btn ${active ? 'active' : ''}" style="padding:5px 10px; font-size:12px;" onclick="selectCustomFolder('${safeName}')">📁 ${n} (${cnt})</button>`;
-        }).join('');
+        chips.innerHTML = names.map(n => `<button type="button" class="diff-btn ${n === state.customFolder ? 'active' : ''}" style="padding:5px 10px; font-size:12px;" onclick="selectCustomFolder('${n.replace(/'/g, "\'")}')">📁 ${n} (${(state.customFolders[n] || []).length})</button>`).join('');
       }
       const titleEl = document.getElementById('previewFolderTitle');
       const wordsEl = document.getElementById('previewFolderWords');
       if (titleEl && wordsEl) {
         const list = state.customFolders[state.customFolder] || [];
         titleEl.textContent = `📁 「${state.customFolder}」單字清單（共 ${list.length} 字）`;
-        if (!list.length) {
-          wordsEl.innerHTML = '此群組尚無單字，請在下方輸入（支援 word, meaning, phonetic, syllable 四欄）後按「寫入雲端群組並開始練習」。';
-        } else {
-          wordsEl.innerHTML = list.map((w, idx) => `
-            <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 8px; margin-bottom:5px; background:#FFFFFF; border:1.5px solid #E2ECF5; border-radius:12px; gap:6px;">
-              <div style="min-width:0; flex:1;">
-                <div style="font-weight:800; color:var(--text);">${idx + 1}. ${w.word} <span style="font-weight:700; color:#4A5568;">（${w.meaning}）</span></div>
-                <div style="font-size:11px; color:var(--muted);">${w.phonetic ? w.phonetic : '無音標'} ｜ 音節：${w.syllable ? w.syllable : '自動切分'}</div>
-              </div>
-              <div style="display:flex; gap:4px; flex-shrink:0;">
-                <button type="button" class="diff-btn" style="padding:4px 8px; font-size:11px;" onclick="editCustomWordInFolder(${idx})">✏️ 修改</button>
-                <button type="button" class="diff-btn" style="padding:4px 8px; font-size:11px; color:#E03131; border-color:#FFC9C9;" onclick="deleteCustomWordInFolder(${idx})">🗑️ 刪除</button>
-              </div>
+        wordsEl.innerHTML = !list.length ? '此群組尚無單字。' : list.map((w, idx) => `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 8px; margin-bottom:5px; background:#FFFFFF; border:1.5px solid #E2ECF5; border-radius:12px; gap:6px;">
+            <div style="min-width:0; flex:1;">
+              <div style="font-weight:800;">${idx + 1}. ${w.word} <span style="font-weight:700; color:#4A5568;">（${w.meaning}）</span></div>
+              <div style="font-size:11px; color:var(--muted);">${w.phonetic || '無音標'} ｜ 音節：${w.syllable || '自動切分'}</div>
             </div>
-          `).join('');
-        }
+            <div style="display:flex; gap:4px;">
+              <button type="button" class="diff-btn" style="padding:4px 8px; font-size:11px;" onclick="editCustomWordInFolder(${idx})">✏️</button>
+              <button type="button" class="diff-btn" style="padding:4px 8px; font-size:11px; color:#E03131;" onclick="deleteCustomWordInFolder(${idx})">🗑️</button>
+            </div>
+          </div>`).join('');
       }
     }
 
-    async function selectCustomFolder(name) {
-      state.customFolder = name || '明天必考';
-      const folderInput = document.getElementById('customFolderInput');
-      if (folderInput) folderInput.value = state.customFolder;
-      if ((!state.customFolders[state.customFolder] || state.customFolders[state.customFolder].length === 0) && state.gasUrl) {
-        try {
-          const res = await fetch(`${state.gasUrl}?action=sync&folder=${encodeURIComponent(state.customFolder)}`);
-          const data = await res.json();
-          if (Array.isArray(data.customWords) && data.customWords.length > 0) {
-            state.customFolders[state.customFolder] = data.customWords;
-          }
-        } catch (e) {}
-      }
-      saveState();
-      renderCustomFolderUI();
-    }
-
-    function onSelectExistingFolder() {
-      const sel = document.getElementById('customFolderSelect');
-      if (sel && sel.value) {
-        selectCustomFolder(sel.value);
-      }
-    }
-
+    async function selectCustomFolder(name) { state.customFolder = name || '明天必考'; saveState(); renderCustomFolderUI(); }
+    function onSelectExistingFolder() { const sel = document.getElementById('customFolderSelect'); if (sel && sel.value) selectCustomFolder(sel.value); }
     async function editCustomWordInFolder(idx) {
       const folderName = state.customFolder || '明天必考';
       const list = (state.customFolders && state.customFolders[folderName]) || [];
-      const item = list[idx];
-      if (!item) return;
-
-      const newWord = prompt('修改英文單字 (word)：', item.word);
-      if (newWord === null || !newWord.trim()) return;
-      const newMeaning = prompt('修改中文解釋 (meaning)：', item.meaning);
-      if (newMeaning === null || !newMeaning.trim()) return;
-      const newPhonetic = prompt('修改音標 (phonetic，可留空)：', item.phonetic || '');
-      if (newPhonetic === null) return;
-      const newSyllable = prompt('修改音節切分 (syllable，例如 ap-ple，可留空)：', item.syllable || '');
-      if (newSyllable === null) return;
-
-      const updatedItem = {
-        word: newWord.trim(),
-        meaning: newMeaning.trim(),
-        phonetic: newPhonetic.trim(),
-        syllable: newSyllable.trim()
-      };
-      list[idx] = updatedItem;
-      state.customFolders[folderName] = list;
-      saveState();
-      renderCustomFolderUI();
-
-      if (state.gasUrl) {
-        try {
-          const params = new URLSearchParams({
-            action: 'updateCustomWord',
-            folder: folderName,
-            origWord: item.word,
-            word: updatedItem.word,
-            meaning: updatedItem.meaning,
-            phonetic: updatedItem.phonetic,
-            syllable: updatedItem.syllable
-          });
-          const res = await fetch(`${state.gasUrl}?${params.toString()}`);
-          const data = await res.json();
-          if (data.status === 'success' && Array.isArray(data.customWords)) {
-            state.customFolders[folderName] = data.customWords;
-            saveState();
-            renderCustomFolderUI();
-          }
-        } catch (e) {}
-      }
-      alert(`✅ 已更新「${updatedItem.word}」！`);
+      const item = list[idx]; if (!item) return;
+      const newWord = prompt('修改英文單字：', item.word); if (!newWord) return;
+      const newMeaning = prompt('修改中文解釋：', item.meaning); if (!newMeaning) return;
+      const newPhonetic = prompt('修改音標：', item.phonetic || ''); if (newPhonetic === null) return;
+      const newSyllable = prompt('修改音節（如 ap-ple）：', item.syllable || ''); if (newSyllable === null) return;
+      list[idx] = { word: newWord.trim(), meaning: newMeaning.trim(), phonetic: newPhonetic.trim(), syllable: newSyllable.trim() };
+      saveState(); renderCustomFolderUI();
     }
-
     async function deleteCustomWordInFolder(idx) {
       const folderName = state.customFolder || '明天必考';
       const list = (state.customFolders && state.customFolders[folderName]) || [];
-      const item = list[idx];
-      if (!item) return;
-      if (!confirm(`確定要從「${folderName}」刪除單字「${item.word}（${item.meaning}）」嗎？`)) return;
-
-      list.splice(idx, 1);
-      state.customFolders[folderName] = list;
-      saveState();
-      renderCustomFolderUI();
-
-      if (state.gasUrl) {
-        try {
-          const params = new URLSearchParams({
-            action: 'deleteCustomWord',
-            folder: folderName,
-            word: item.word
-          });
-          const res = await fetch(`${state.gasUrl}?${params.toString()}`);
-          const data = await res.json();
-          if (data.status === 'success' && Array.isArray(data.customWords)) {
-            state.customFolders[folderName] = data.customWords;
-            saveState();
-            renderCustomFolderUI();
-          }
-        } catch (e) {}
-      }
+      if (!list[idx] || !confirm('確定刪除此單字嗎？')) return;
+      list.splice(idx, 1); saveState(); renderCustomFolderUI();
     }
-
     async function deleteSelectedCustomFolder() {
       const folderName = (document.getElementById('customFolderInput').value || state.customFolder || '').trim();
-      if (!folderName) return;
-      if (!confirm(`確定要刪除整個自訂群組「${folderName}」及其雲端工作表分頁嗎？`)) return;
-
-      if (state.customFolders) {
-        delete state.customFolders[folderName];
-      }
-      if (state.grade === `custom:${folderName}`) {
-        state.grade = 'elementary';
-      }
-      state.customFolder = '明天必考';
-      saveState();
-      renderCustomFolderUI();
-
-      if (state.gasUrl) {
-        try {
-          const params = new URLSearchParams({
-            action: 'deleteCustomFolder',
-            folder: folderName
-          });
-          await fetch(`${state.gasUrl}?${params.toString()}`);
-        } catch (e) {}
-      }
-      alert(`🗑️ 已刪除群組「${folderName}」！`);
+      if (!folderName || !confirm(`確定刪除群組「${folderName}」嗎？`)) return;
+      delete state.customFolders[folderName]; state.grade = 'elementary'; state.customFolder = '明天必考';
+      saveState(); renderCustomFolderUI();
     }
-
     function practiceSelectedCustomFolder() {
       const folderName = (document.getElementById('customFolderInput').value || state.customFolder || '').trim();
-      const list = (state.customFolders && state.customFolders[folderName]) || [];
-      if (!list.length) {
-        alert(`群組「${folderName}」目前還沒有單字，請先在下方輸入並儲存單字！`);
-        return;
-      }
-      state.customFolder = folderName;
-      state.grade = `custom:${folderName}`;
-      saveState();
-      switchTab('quiz', document.querySelectorAll('.nav-item')[0]);
-      buildRound(null, false, true);
+      if (!(state.customFolders[folderName] || []).length) { alert('此群組尚無單字！'); return; }
+      state.customFolder = folderName; state.grade = `custom:${folderName}`; saveState();
+      switchTab('quiz', document.querySelectorAll('.nav-item')[0]); buildRound(null, false, true);
     }
-
     function parseCustomWordLines(rawText) {
-      const lines = String(rawText || '').split('\n');
-      const custom = [];
-      lines.forEach(line => {
-        const trimmed = line.trim();
-        if (!trimmed) return;
-        const parts = trimmed.includes('\t') ? trimmed.split('\t') : trimmed.split(/[,，]/);
-        const w = (parts[0] || '').trim();
-        const m = (parts[1] || '').trim();
-        const p = (parts[2] || '').trim();
-        const s = (parts[3] || '').trim();
-        if (w.toLowerCase() === 'word' && m.toLowerCase() === 'meaning') return;
-        if (w && m) {
-          custom.push({ word: w, meaning: m, phonetic: p, syllable: s });
-        }
-      });
-      return custom;
+      return String(rawText || '').split('\n').map(l => l.trim()).filter(Boolean).map(line => {
+        const parts = line.includes('\t') ? line.split('\t') : line.split(/[,，]/);
+        return { word: (parts[0]||'').trim(), meaning: (parts[1]||'').trim(), phonetic: (parts[2]||'').trim(), syllable: (parts[3]||'').trim() };
+      }).filter(x => x.word && x.meaning && !(x.word.toLowerCase()==='word' && x.meaning.toLowerCase()==='meaning'));
     }
-
     async function importCustomWords() {
       const folderName = (document.getElementById('customFolderInput').value || '').trim() || '明天必考';
       const custom = parseCustomWordLines(document.getElementById('customWordsInput').value);
-      if (!custom.length) {
-        alert('請依照「word, meaning, phonetic, syllable」或「英文單字, 中文解釋」格式輸入至少一個單字');
-        return;
-      }
-
+      if (!custom.length) { alert('請輸入至少一個單字'); return; }
       if (!state.customFolders) state.customFolders = {};
-      const prevList = state.customFolders[folderName] || [];
-      const mergedMap = new Map();
-      prevList.forEach(item => mergedMap.set(item.word.toLowerCase(), item));
-      custom.forEach(item => {
-        const key = item.word.toLowerCase();
-        const old = mergedMap.get(key) || {};
-        mergedMap.set(key, {
-          word: item.word,
-          meaning: item.meaning,
-          phonetic: item.phonetic || old.phonetic || '',
-          syllable: item.syllable || old.syllable || ''
-        });
-      });
-      const mergedList = Array.from(mergedMap.values());
-      state.customFolders[folderName] = mergedList;
-      state.customFolder = folderName;
-      saveState();
-      renderCustomFolderUI();
-
+      state.customFolders[folderName] = custom; state.customFolder = folderName; state.grade = `custom:${folderName}`;
+      saveState(); renderCustomFolderUI();
       if (state.gasUrl) {
-        try {
-          const params = new URLSearchParams({
-            action: 'importCustomWords',
-            folder: folderName,
-            words: JSON.stringify(custom)
-          });
-          const res = await fetch(`${state.gasUrl}?${params.toString()}`);
-          const data = await res.json();
-          if (data.status === 'success' && Array.isArray(data.customWords)) {
-            state.customFolders[folderName] = data.customWords;
-            saveState();
-            renderCustomFolderUI();
-          }
-        } catch (e) {}
+        fetch(`${state.gasUrl}?action=importCustomWords&folder=${encodeURIComponent(folderName)}&words=${encodeURIComponent(JSON.stringify(custom))}`).catch(()=>{});
       }
-
-      logUsageEvent('匯入自訂單字', folderName, `匯入${custom.length}個單字`);
       document.getElementById('customWordsInput').value = '';
-      state.grade = `custom:${folderName}`;
-      saveState();
-      alert(`✅ 已將 ${custom.length} 個單字依 word / meaning / phonetic / syllable 順序寫入「${folderName}」並開始練習！`);
       switchTab('quiz', document.querySelectorAll('.nav-item')[0]);
       buildRound(null, false, true);
     }
 
     let activeShopCategory = 'all';
-
     function setShopCategory(cat) {
       activeShopCategory = cat || 'all';
-      ['all', 'avatar', 'food', 'toy', 'plant'].forEach(k => {
-        const btn = document.getElementById('shopcat-' + k);
-        if (btn) btn.classList.toggle('active', k === activeShopCategory);
-      });
+      ['all','avatar','food','toy','plant'].forEach(k => document.getElementById('shopcat-'+k)?.classList.toggle('active', k===activeShopCategory));
       renderAvatars();
     }
-
-    function getCategoryLabel(cat) {
-      if (cat === 'food') return '🍰 食物';
-      if (cat === 'toy') return '🧸 玩具';
-      if (cat === 'plant') return '🌱 植物';
-      return '🎭 頭貼';
-    }
-
+    function getCategoryLabel(cat) { return cat==='food'?'🍰 食物':cat==='toy'?'🧸 玩具':cat==='plant'?'🌱 植物':'🎭 頭貼'; }
     function renderPrizeBackpack() {
-      const box = document.getElementById('myPrizeBackpackGrid');
-      if (!box) return;
-      if (!state.ownedItems) state.ownedItems = {};
-      if (!state.unlockedAvatars) state.unlockedAvatars = ['egg'];
+      const box = document.getElementById('myPrizeBackpackGrid'); if (!box) return;
       const activeComp = getActiveCompanion();
-      const hdrTitle = document.getElementById('backpackHeaderTitle');
-      if (hdrTitle) {
-        hdrTitle.textContent = `🎒 我的獎品背包（陪闖關一次限選 1 個：${activeComp ? '1/1' : '0/1'}）`;
-      }
-
+      const hdr = document.getElementById('backpackHeaderTitle');
+      if (hdr) hdr.textContent = `🎒 我的獎品背包（陪闖關一次限選 1 個：${activeComp?'1/1':'0/1'}）`;
       const badges = [];
-
       state.unlockedAvatars.forEach(aid => {
-        const av = AVATARS.find(a => a.id === aid && a.category === 'avatar');
-        if (!av) return;
-        const isCompanion = activeComp && activeComp.id === av.id;
-        badges.push(`
-          <div onclick="selectCompanion('${av.id}')" style="cursor:pointer; background:${isCompanion ? '#FFF3BF' : '#FFFFFF'}; border:2.5px solid ${isCompanion ? '#F59F00' : '#CBE3FA'}; border-radius:14px; padding:7px 11px; display:flex; align-items:center; gap:7px; box-shadow:0 3px 0 ${isCompanion ? '#F59F00' : '#CBE3FA'}; opacity:${activeComp && !isCompanion ? '0.78' : '1'};">
-            <span style="font-size:24px;">${av.icon}</span>
-            <div style="line-height:1.2;">
-              <div style="font-size:12px; font-weight:900; color:var(--text);">${av.en}</div>
-              <div style="font-size:10px; font-weight:800; color:${isCompanion ? '#B25E00' : '#1971C2'};">${av.zh} ・ ${isCompanion ? '🌟 陪伴闖關中 (點擊收回)' : '👆 點擊派去陪闖關'}</div>
-            </div>
-          </div>
-        `);
+        const av = AVATARS.find(a => a.id===aid && a.category==='avatar'); if (!av) return;
+        const isC = activeComp && activeComp.id===av.id;
+        badges.push(`<div onclick="selectCompanion('${av.id}')" style="cursor:pointer;background:${isC?'#FFF3BF':'#FFF'};border:2px solid ${isC?'#F59F00':'#CBE3FA'};border-radius:12px;padding:6px 10px;display:flex;align-items:center;gap:6px;"><span style="font-size:22px;">${av.icon}</span><div style="font-size:11px;font-weight:800;">${av.zh}</div></div>`);
       });
-
-      AVATARS.filter(a => a.category !== 'avatar').forEach(item => {
-        const qty = state.ownedItems[item.id] || 0;
-        if (qty > 0) {
-          const isCompanion = activeComp && activeComp.id === item.id;
-          badges.push(`
-            <div onclick="selectCompanion('${item.id}')" style="cursor:pointer; background:${isCompanion ? '#FFF3BF' : '#FFFFFF'}; border:2.5px solid ${isCompanion ? '#F59F00' : '#8CE99A'}; border-radius:14px; padding:7px 11px; display:flex; align-items:center; gap:7px; box-shadow:0 3px 0 ${isCompanion ? '#F59F00' : '#8CE99A'}; opacity:${activeComp && !isCompanion ? '0.78' : '1'};">
-              <span style="font-size:24px;">${item.icon}</span>
-              <div style="line-height:1.2;">
-                <div style="font-size:12px; font-weight:900; color:var(--text);">${item.en} <span style="color:#2B8A3E;">x${qty}</span></div>
-                <div style="font-size:10px; font-weight:800; color:${isCompanion ? '#B25E00' : '#2B8A3E'};">${item.zh} ・ ${isCompanion ? '🌟 陪伴闖關中 (點擊收回)' : '👆 點擊派去陪闖關'}</div>
-              </div>
-            </div>
-          `);
-        }
-      });
-
-      if (!badges.length) {
-        box.innerHTML = '<span style="font-size:12px; font-weight:700; color:var(--muted);">背包目前還沒有兌換到的獎品，快去聽寫闖關賺積分兌換吧！</span>';
-      } else {
-        box.innerHTML = badges.join('');
-      }
+      box.innerHTML = badges.length ? badges.join('') : '<span style="font-size:12px;color:var(--muted);">背包空空的，快去闖關賺積分吧！</span>';
     }
-
     function renderAvatars() {
-      if (!state.ownedItems) state.ownedItems = {};
-      if (!state.unlockedAvatars) state.unlockedAvatars = ['egg'];
-      const grid = document.getElementById('avatarGrid');
-      const bagSummary = document.getElementById('ownedBagSummary');
-
-      const allItems = AVATARS;
-      const avatarOwnedCount = state.unlockedAvatars.length;
-      const foodCount = allItems.filter(i => i.category === 'food').reduce((sum, i) => sum + (state.ownedItems[i.id] || 0), 0);
-      const toyCount = allItems.filter(i => i.category === 'toy').reduce((sum, i) => sum + (state.ownedItems[i.id] || 0), 0);
-      const plantCount = allItems.filter(i => i.category === 'plant').reduce((sum, i) => sum + (state.ownedItems[i.id] || 0), 0);
-
-      if (bagSummary) {
-        bagSummary.textContent = `🎒 背包統計：🎭 頭貼 ${avatarOwnedCount} 款 ・ 🍰 食物 ${foodCount} 個 ・ 🧸 玩具 ${toyCount} 個 ・ 🌱 植物 ${plantCount} 個（剩餘點數：⭐ ${state.points.toLocaleString()}）`;
-      }
+      const grid = document.getElementById('avatarGrid'); if (!grid) return;
       renderPrizeBackpack();
-
-      const filtered = activeShopCategory === 'all'
-        ? allItems
-        : allItems.filter(i => i.category === activeShopCategory);
-
+      const filtered = activeShopCategory==='all' ? AVATARS : AVATARS.filter(i => i.category===activeShopCategory);
       grid.innerHTML = filtered.map(av => {
-        const isAvatar = av.category === 'avatar';
-        const hasAvatar = isAvatar && state.unlockedAvatars.includes(av.id);
-        const canAfford = state.points >= av.cost;
-        const selected = isAvatar && state.avatarId === av.id;
-        const qty = state.ownedItems[av.id] || 0;
-
-        let statusText = '';
-        let cardClass = 'avatar-card';
-        let clickAttr = '';
-
-        if (isAvatar) {
-          if (selected) {
-            cardClass += ' unlocked selected';
-            statusText = '✨ 目前使用中';
-          } else if (hasAvatar) {
-            cardClass += ' unlocked';
-            statusText = '✅ 已在背包（點擊更換）';
-            clickAttr = `onclick="selectAvatar('${av.id}')"`;
-          } else if (canAfford) {
-            statusText = `🛒 兌換頭貼（扣 ${av.cost.toLocaleString()} 分）`;
-            clickAttr = `onclick="redeemAvatar('${av.id}')"`;
-          } else {
-            statusText = `🔒 需 ${av.cost.toLocaleString()} 分`;
-          }
-        } else {
-          if (canAfford) {
-            cardClass += qty > 0 ? ' unlocked' : '';
-            statusText = qty > 0
-              ? `🎒 已擁 ${qty} 個（再兌換扣 ${av.cost.toLocaleString()} 分）`
-              : `🛒 點擊兌換（扣 ${av.cost.toLocaleString()} 分）`;
-            clickAttr = `onclick="redeemCollectible('${av.id}')"`;
-          } else {
-            statusText = `🔒 需 ${av.cost.toLocaleString()} 分${qty > 0 ? `（背包有 ${qty} 個）` : ''}`;
-          }
-        }
-
-        return `
-          <div class="${cardClass}" ${clickAttr}>
-            <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; color:var(--muted); font-weight:800;">
-              <span>${getCategoryLabel(av.category)}</span>
-              ${!isAvatar && qty > 0 ? `<span class="badge badge-ok">背包 x${qty}</span>` : ''}
-            </div>
-            <div style="font-size:38px; margin-top:4px;">${av.icon}</div>
-            <div class="avatar-en">${av.en}</div>
-            <div class="avatar-zh">${av.zh}</div>
-            <div style="font-size:12px; font-weight:700; color:${(hasAvatar || canAfford) ? '#2B8A3E' : '#888'};">
-              ${statusText}
-            </div>
-          </div>
-        `;
+        const has = av.category==='avatar' && state.unlockedAvatars.includes(av.id);
+        const sel = av.category==='avatar' && state.avatarId===av.id;
+        const afford = state.points >= av.cost;
+        return `<div class="avatar-card ${has?'unlocked':''} ${sel?'selected':''}" onclick="${av.category==='avatar'?(has?`selectAvatar('${av.id}')`:`redeemAvatar('${av.id}')`):`redeemCollectible('${av.id}')`}">
+          <div style="font-size:11px;color:var(--muted);font-weight:800;">${getCategoryLabel(av.category)}</div>
+          <div style="font-size:38px;">${av.icon}</div>
+          <div class="avatar-en">${av.en}</div>
+          <div class="avatar-zh">${av.zh}</div>
+          <div style="font-size:12px;font-weight:700;color:${(has||afford)?'#2B8A3E':'#888'};">${sel?'✨ 使用中':has?'✅ 點擊更換':`🛒 ${av.cost.toLocaleString()} 分`}</div>
+        </div>`;
       }).join('');
     }
-
     function redeemAvatar(id) {
-      const av = AVATARS.find(a => a.id === id && a.category === 'avatar');
-      if (!av) return;
-      if (!state.unlockedAvatars) state.unlockedAvatars = ['egg'];
-      if (state.unlockedAvatars.includes(id)) {
-        selectAvatar(id);
-        return;
-      }
-      if (state.points < av.cost) {
-        alert(`點數還差 ${(av.cost - state.points).toLocaleString()} 分才能兌換「${av.en} (${av.zh})」喔！`);
-        return;
-      }
-      state.points -= av.cost;
-      state.unlockedAvatars.push(id);
-      state.avatarId = id;
-      saveState();
-      logUsageEvent('兌換頭貼', `${av.en} (${av.zh})`, `花費:${av.cost}分｜剩餘:${state.points}分`);
-      renderAvatars();
-      showStarBurst();
-      alert(`🎭 兌換成功！扣除 ${av.cost.toLocaleString()} 分，頭貼「${av.en} (${av.zh})」已放入背包並套用！`);
+      const av = AVATARS.find(a => a.id===id); if (!av || state.points < av.cost) return;
+      state.points -= av.cost; state.unlockedAvatars.push(id); state.avatarId = id; saveState(); renderAvatars(); showStarBurst();
     }
-
-    function selectAvatar(id) {
-      if (!state.unlockedAvatars) state.unlockedAvatars = ['egg'];
-      if (!state.unlockedAvatars.includes(id)) state.unlockedAvatars.push(id);
-      state.avatarId = id;
-      saveState();
-      renderAvatars();
-    }
-
+    function selectAvatar(id) { state.avatarId = id; saveState(); renderAvatars(); }
     function redeemCollectible(id) {
-      const item = AVATARS.find(a => a.id === id);
-      if (!item) return;
-      if (state.points < item.cost) {
-        alert(`點數還差 ${(item.cost - state.points).toLocaleString()} 分才能兌換「${item.en} (${item.zh})」喔！`);
-        return;
-      }
-      state.points -= item.cost;
-      if (!state.ownedItems) state.ownedItems = {};
-      state.ownedItems[id] = (state.ownedItems[id] || 0) + 1;
-      saveState();
-      logUsageEvent('兌換獎品', `${item.en} (${item.zh})`, `花費:${item.cost}分｜擁有:${state.ownedItems[id]}個｜剩餘:${state.points}分`);
-      renderAvatars();
-      showStarBurst();
-      alert(`🎁 兌換成功！扣除 ${item.cost.toLocaleString()} 分，「${item.en} (${item.zh})」已放入背包（目前擁有 ${state.ownedItems[id]} 個）！`);
+      const item = AVATARS.find(a => a.id===id); if (!item || state.points < item.cost) return;
+      state.points -= item.cost; state.ownedItems[id] = (state.ownedItems[id]||0)+1; saveState(); renderAvatars(); showStarBurst();
     }
-
     function renderReview() {
       const box = document.getElementById('reviewList');
       const items = Object.values(state.srsRecords).filter(r => r.wrongCount > 0 || r.zone !== 'normal');
-      if (!items.length) {
-        box.innerHTML = '<p style="color:var(--muted);">目前沒有錯題或排程複習單字，繼續保持！</p>';
-        return;
-      }
-      const now = Date.now();
-      box.innerHTML = items.map(m => {
-        const isDue = m.nextReviewAt <= now;
-        const zoneLabel = m.zone === 'retry' ? '💪 再加油區 (3天週期)' : m.zone === 'mastered' ? `🌟 精熟區 (${m.masterCycles >= 3 ? '1個月' : '7天'}週期)` : '📝 觀察中';
-        return `
-          <div class="rank-row">
-            <div>
-              <div><strong>${m.word}</strong> <span style="color:var(--muted);">(${m.meaning})</span></div>
-              <div style="font-size:11px; color:var(--muted); margin-top:2px;">${zoneLabel} ・ 累計錯誤 ${m.wrongCount} 次</div>
-            </div>
-            <span class="badge ${isDue ? 'badge-warn' : 'badge-ok'}">${isDue ? '⏰ 已到期' : '待複習'}</span>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function startDueReview() {
-      const items = Object.values(state.srsRecords).filter(r => r.wrongCount > 0 || r.zone !== 'normal');
-      if (!items.length) {
-        alert('目前沒有需要加強複習的單字！');
-        return;
-      }
-      switchTab('quiz', document.querySelectorAll('.nav-item')[0]);
-      buildRound(items.slice(0, 10), false, true);
-    }
-
-    async function submitScoreToCloud() {
-      if (!state.gasUrl) {
-        alert('請先至「字庫同步」分頁設定 Google Apps Script 網址');
-        return;
-      }
-      const av = AVATARS.find(a => a.id === state.avatarId) || AVATARS[0];
-      const gradeLabel = state.grade.startsWith('custom:')
-        ? `自訂·${state.grade.slice(7)}`
-        : (state.grade === 'elementary' ? '國小' : '國中');
-      const params = new URLSearchParams({
-        action: 'submitScore',
-        nickname: state.nickname || '訪客同學',
-        avatarIcon: av.icon,
-        avatarName: `${av.en} (${av.zh})`,
-        grade: gradeLabel,
-        difficulty: state.difficulty,
-        score: String(state.points),
-        streak: String(state.streak)
-      });
-      try {
-        const res = await fetch(`${state.gasUrl}?${params.toString()}`);
-        const data = await res.json();
-        if (data.status === 'success') {
-          logUsageEvent('上傳排行榜', `${state.points}分`, `連勝:${state.streak}`);
-          renderLeaderboard(data.leaderboard || []);
-          alert(`🎉 「${state.nickname}」的成績（${state.points.toLocaleString()} 分）已成功上傳至排行榜！`);
-          return;
-        }
-        throw new Error(data.message || '伺服器回傳異常');
-      } catch (err) {
-        try {
-          await fetch(state.gasUrl, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(Object.fromEntries(params))
-          });
-          alert(`🎉 「${state.nickname}」的成績（${state.points.toLocaleString()} 分）已送出至雲端！`);
-        } catch (e2) {
-          alert('上傳失敗：' + err.message);
-        }
-      }
-    }
-
-    function renderLeaderboard(list) {
-      const box = document.getElementById('leaderboardList');
-      if (!list || !list.length) {
-        box.innerHTML = '<p style="color:var(--muted); font-size:14px;">尚無排行榜資料，快來搶下第一名！</p>';
-        return;
-      }
-      box.innerHTML = list.map((r, i) => `
-        <div class="rank-row">
-          <div style="display:flex; align-items:center; gap:8px;">
-            <strong style="width:22px;">${i + 1}.</strong>
-            <span style="font-size:22px;">${r.avatarIcon}</span>
-            <div>
-              <div style="font-weight:700;">${r.nickname} <span class="badge">${r.grade}</span></div>
-              <div style="font-size:11px; color:var(--muted);">${r.avatarName} ・ 連勝 ${r.streak}</div>
-            </div>
-          </div>
-          <div style="font-weight:700; color:var(--primary);">⭐ ${Number(r.score).toLocaleString()}</div>
-        </div>
+      box.innerHTML = !items.length ? '<p style="color:var(--muted);">目前沒有錯題或排程複習單字！</p>' : items.map(m => `
+        <div class="rank-row"><div><strong>${m.word}</strong> (${m.meaning})</div><span class="badge badge-warn">錯 ${m.wrongCount} 次</span></div>
       `).join('');
     }
-
+    function startDueReview() {
+      const items = Object.values(state.srsRecords).filter(r => r.wrongCount > 0 || r.zone !== 'normal');
+      if (!items.length) { alert('目前沒有需要加強的單字！'); return; }
+      switchTab('quiz', document.querySelectorAll('.nav-item')[0]); buildRound(items.slice(0, 10), false, true);
+    }
+    async function submitScoreToCloud() {
+      if (!state.gasUrl) return;
+      const av = AVATARS.find(a => a.id === state.avatarId) || AVATARS[0];
+      const params = new URLSearchParams({
+        action: 'submitScore', nickname: state.nickname || '訪客同學', avatarIcon: av.icon,
+        avatarName: `${av.en} (${av.zh})`, grade: state.grade === 'junior' ? '國中' : '國小',
+        difficulty: state.difficulty, score: String(state.points), streak: String(state.streak)
+      });
+      const res = await fetch(`${state.gasUrl}?${params.toString()}`);
+      const data = await res.json();
+      if (data.status === 'success') { renderLeaderboard(data.leaderboard || []); alert('🎉 成績已上傳！'); }
+    }
+    function renderLeaderboard(list) {
+      const box = document.getElementById('leaderboardList');
+      box.innerHTML = (!list || !list.length) ? '<p style="color:var(--muted);">尚無資料</p>' : list.map((r, i) => `
+        <div class="rank-row"><div><strong>${i+1}.</strong> ${r.avatarIcon} ${r.nickname}</div><div>⭐ ${Number(r.score).toLocaleString()}</div></div>
+      `).join('');
+    }
     function switchTab(tab, el) {
-      if (tab !== 'quiz' && isPracticing) {
-        showReadyScreen();
-      }
+      if (tab !== 'quiz' && isPracticing) showReadyScreen();
       document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
       document.getElementById('tab-' + tab).classList.add('active');
       if (el) el.classList.add('active');
       if (tab === 'avatars') renderAvatars();
       if (tab === 'review') renderReview();
-      if (tab === 'leaderboard' && state.gasUrl) {
-        fetch(`${state.gasUrl}?action=leaderboard`).then(r => r.json()).then(renderLeaderboard);
-      }
+      if (tab === 'leaderboard' && state.gasUrl) fetch(`${state.gasUrl}?action=leaderboard`).then(r => r.json()).then(renderLeaderboard);
     }
 
     applyTheme(state.theme || 'adventure');
+    updateLdModeUI();
     renderHeroCharacter();
     updateHeader();
     buildRound(null, false);
     if (state.gasUrl) {
       syncFromGoogleSheet(true);
-      logUsageEvent('開啟App', '', '進入主畫面');
+      logUsageEvent('學生上線', '進入主畫面', `目前模式：${state.ldFriendlyMode ? '友善記憶模式' : '一般模式'}`);
     }
   </script>
 </body>
