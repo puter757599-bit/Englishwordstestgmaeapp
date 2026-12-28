@@ -417,7 +417,7 @@
           </div>
         </div>
 
-        <!-- 新增：學障友善記憶模式開關 -->
+        <!-- 學障友善記憶模式開關 -->
         <div class="ld-bar">
           <div>
             <div>🌟 友善記憶模式（無倒數・音節色塊・溫和重試）</div>
@@ -479,7 +479,7 @@
             </div>
             <div class="meaning-text" id="qMeaning">載入字庫中...</div>
             <div class="phonetic-text" id="qHint"></div>
-            <!-- 學障友善：彩色音節視覺提示條 -->
+            <!-- 學障友善：彩色音節視覺提示條（答錯或跳過後才顯示，避免劇透） -->
             <div id="ldSyllableHintStrip" class="ld-syl-strip" style="display:none;"></div>
             <div style="margin-top:12px; display:flex; gap:6px; justify-content:center; flex-wrap:wrap;">
               <button class="diff-btn" style="padding:8px 14px;" onclick="speakWord(1.0)">🔊 正常發音</button>
@@ -792,14 +792,15 @@
         } else {
           startQuestionTimer();
         }
-        renderLdSyllableHint();
+        renderLdSyllableHint(false);
       }
     }
 
     function renderLdSyllableHint(forceShow = false) {
       const strip = document.getElementById('ldSyllableHintStrip');
       if (!strip || !currentWord) return;
-      if (state.ldFriendlyMode && (forceShow || currentMech === 'syllable_puzzle' || hasAttemptedWrongOnCurrent)) {
+      // 修正重點：只有在「答錯後要溫和重試」或「強制顯示（forceShow）」時才亮出彩色音節解答，避免出題時直接劇透
+      if (state.ldFriendlyMode && (forceShow || hasAttemptedWrongOnCurrent)) {
         const parts = splitIntoSyllables(currentWord);
         strip.innerHTML = parts.map(p => `<span class="ld-syl-pill">${p}</span>`).join('');
         strip.style.display = 'flex';
@@ -1128,7 +1129,7 @@
         ? `📁 「${state.grade.slice(7)}」已就緒（共 ${total} 題）`
         : `📘 ${state.grade === 'junior' ? '國中字庫' : '國小字庫'}已就緒（本輪 ${total} 題）`;
       subEl.textContent = state.ldFriendlyMode
-        ? '已開啟「🌟 友善記憶模式」：無倒數壓力、彩色音節提示、可慢速聆聽！'
+        ? '已開啟「🌟 友善記憶模式」：無倒數壓力、答錯可看音節色塊再試一次！'
         : `目前設定：每題 ${getDurationByMechanic(resolveQuestionMechanic(0))} 秒倒數，按下「開始練習」出發`;
     }
 
