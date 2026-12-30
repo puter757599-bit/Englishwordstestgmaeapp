@@ -64,20 +64,68 @@
     }
     body[data-theme="space"]::before { content: "🚀   🪐   ⭐   🛸   🌕"; }
 
-    /* 學障友善切換條與彩色音節色塊 */
+    /* 專注降噪：友善記憶模式開啟時，減少飄浮動畫與視覺干擾 */
+    body.ld-focus-active::before {
+      display: none !important;
+    }
+    body.ld-focus-active {
+      background: #F6F4EE !important;
+    }
+    body.ld-focus-active .avatar-circle,
+    body.ld-focus-active .hero-stage,
+    body.ld-focus-active #readyMascotDisplay,
+    body.ld-focus-active #stageCompanionIcon {
+      animation: none !important;
+    }
+    body.ld-focus-active .word-box {
+      background: #FFFDF8;
+      border: 2.5px solid #D9C9A3;
+      padding: 20px 16px;
+    }
+
+    /* 友善記憶模式切換條與選項 */
     .ld-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: linear-gradient(135deg, #F3F0FF 0%, #E7F5FF 100%);
+      border: 2px solid #B197FC;
+      border-radius: 16px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #4B2E9B;
+    }
+    .ld-bar-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: linear-gradient(135deg, #F3F0FF 0%, #E7F5FF 100%);
-      border: 2px solid #B197FC;
-      border-radius: 16px;
-      padding: 9px 12px;
-      margin-bottom: 12px;
-      font-size: 13px;
-      font-weight: 800;
-      color: #5F3DC4;
+    }
+    .ld-sub-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1.5px dashed rgba(132, 94, 247, 0.35);
+      font-size: 12px;
+      font-weight: 700;
+      color: #364FC7;
+    }
+    .ld-mini-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255,255,255,0.85);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1.5px solid #C5D8FF;
+      cursor: pointer;
+    }
+    .ld-mini-check input {
+      margin: 0;
+      accent-color: #7950F2;
     }
     .ld-toggle-btn {
       padding: 6px 12px;
@@ -99,28 +147,141 @@
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 6px;
-      margin: 8px 0 4px;
+      gap: 8px;
+      margin: 10px 0 6px;
     }
     .ld-syl-pill {
-      padding: 4px 12px;
-      border-radius: 10px;
-      font-size: 19px;
+      padding: 6px 14px;
+      border-radius: 12px;
+      font-size: 22px;
       font-weight: 900;
-      letter-spacing: 1px;
+      letter-spacing: 1.5px;
       border: 2px solid #74C0FC;
       background: #E7F5FF;
       color: #1864AB;
+      cursor: pointer;
     }
     .ld-syl-pill:nth-child(3n+2) {
       border-color: #FFD43B;
       background: #FFF3BF;
-      color: #B25E00;
+      color: #9C5100;
     }
     .ld-syl-pill:nth-child(3n+3) {
       border-color: #8CE99A;
       background: #D3F9D8;
+      color: #237032;
+    }
+
+    /* 微型先學再測暖身卡 */
+    .study-card-box {
+      background: #FFFDF7;
+      border: 2.5px solid #94D82D;
+      border-radius: 20px;
+      padding: 18px 16px;
+      margin: 12px 0;
+      text-align: center;
+    }
+    .study-badge {
+      display: inline-block;
+      background: #EBFBEE;
       color: #2B8A3E;
+      border: 1.5px solid #8CE99A;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .study-tip-box {
+      background: #F4F9FF;
+      border: 1.5px solid #CBE3FA;
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-top: 10px;
+      font-size: 13px;
+      color: #2B4C7E;
+      text-align: left;
+      line-height: 1.55;
+    }
+
+    /* 字母槽位引導條 */
+    .letter-slot-guide {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin: 8px 0 12px;
+    }
+    .letter-slot {
+      min-width: 28px;
+      height: 36px;
+      padding: 0 6px;
+      border-bottom: 3px solid #74C0FC;
+      background: #FFFFFF;
+      border-radius: 8px 8px 0 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 900;
+      color: #1C7ED6;
+    }
+    .letter-slot.filled {
+      border-bottom-color: #58CC02;
+      color: #2B8A3E;
+    }
+    .letter-slot.blank {
+      color: #ADB5BD;
+    }
+
+    /* 逐字母差異比對回饋 */
+    .diff-compare-box {
+      background: #FFF9F5;
+      border: 2px solid #FFD8A8;
+      border-radius: 16px;
+      padding: 12px;
+      margin: 10px 0;
+      text-align: center;
+    }
+    .diff-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      margin: 6px 0;
+    }
+    .diff-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #64748B;
+      margin-right: 4px;
+      min-width: 56px;
+      text-align: right;
+    }
+    .diff-char {
+      min-width: 26px;
+      height: 32px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 900;
+      padding: 0 5px;
+    }
+    .diff-ok { background: #D3F9D8; color: #237032; border: 1.5px solid #8CE99A; }
+    .diff-bad { background: #FFE3E3; color: #C92A2A; border: 1.5px solid #FFA8A8; text-decoration: underline wavy #E03131; }
+    .diff-miss { background: #FFF3BF; color: #9C5100; border: 1.5px dashed #FCC419; }
+    .confuse-hint {
+      font-size: 12px;
+      font-weight: 800;
+      color: #5F3DC4;
+      background: #F3F0FF;
+      border-radius: 10px;
+      padding: 6px 10px;
+      margin-top: 8px;
+      display: inline-block;
     }
 
     .hero-card {
@@ -278,33 +439,34 @@
       border: 2.5px dashed #F6C453; border-radius: 20px; padding: 18px 14px;
       text-align: center; margin: 12px 0; position: relative; animation: popIn 0.25s ease-out;
     }
-    .meaning-text { font-size: 28px; font-weight: 900; color: #2B3A4A; margin: 6px 0; }
-    .phonetic-text { font-size: 15px; font-weight: 700; color: #6B7C93; }
+    .meaning-text { font-size: 28px; font-weight: 900; color: #2B3A4A; margin: 6px 0; letter-spacing: 0.5px; }
+    .phonetic-text { font-size: 15px; font-weight: 700; color: #526277; line-height: 1.45; }
     input[type="text"], textarea {
       width: 100%; padding: 12px 14px; border-radius: 16px; border: 2px solid #CBE3FA;
       font-size: 16px; font-family: inherit; background: #FFF; color: var(--text);
     }
     input[type="text"]:focus, textarea:focus, select:focus { outline: none; border-color: var(--primary); }
     .spell-input {
-      text-align: center; font-size: 24px !important; font-weight: 900; letter-spacing: 3px;
+      text-align: center; font-size: 25px !important; font-weight: 900; letter-spacing: 3.5px;
       background: #F8FCFF !important; box-shadow: inset 0 2px 6px rgba(74,144,226,0.08);
     }
     .syllable-slot-area {
-      min-height: 54px; border: 2.5px dashed #A5D8FF; background: #F0F9FF;
-      border-radius: 16px; padding: 8px; display: flex; flex-wrap: wrap;
+      min-height: 58px; border: 2.5px dashed #A5D8FF; background: #F0F9FF;
+      border-radius: 16px; padding: 10px; display: flex; flex-wrap: wrap;
       justify-content: center; gap: 8px; margin-bottom: 12px;
     }
     .syllable-pool { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin-bottom: 10px; }
     .syl-tile {
-      padding: 9px 16px; border-radius: 14px; border: 2px solid #74C0FC;
+      padding: 10px 18px; border-radius: 14px; border: 2px solid #74C0FC;
       background: linear-gradient(180deg, #FFFFFF 0%, #E7F5FF 100%);
-      color: #1864AB; font-size: 19px; font-weight: 900; cursor: pointer;
+      color: #1864AB; font-size: 20px; font-weight: 900; letter-spacing: 1px; cursor: pointer;
       box-shadow: 0 4px 0 #74C0FC; transition: transform 0.08s;
     }
     .syl-tile:nth-child(3n+2) { border-color: #FFD43B; background: linear-gradient(180deg, #FFFDF0 0%, #FFF3BF 100%); color: #B25E00; box-shadow: 0 4px 0 #FCC419; }
     .syl-tile:nth-child(3n+3) { border-color: #8CE99A; background: linear-gradient(180deg, #F6FFF8 0%, #D3F9D8 100%); color: #2B8A3E; box-shadow: 0 4px 0 #69DB7C; }
     .syl-tile:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,0.15); }
-    .syl-tile.used { opacity: 0.3; pointer-events: none; transform: translateY(2px); }
+    .syl-tile.used { opacity: 0.28; pointer-events: none; transform: translateY(2px); }
+    .syl-tile.in-slot { position: relative; }
     .complete-banner {
       background: linear-gradient(180deg, #FFFDF2 0%, #EBFBEE 100%);
       border: 2.5px solid #8CE99A; border-radius: 22px; padding: 22px 16px;
@@ -343,7 +505,7 @@
     .avatar-card.selected { border: 3px solid #FF9F1C; background: linear-gradient(180deg, #FFFDF5 0%, #FFF3BF 100%); box-shadow: 0 5px 0 #F59F00; }
     .avatar-en { font-weight: 900; font-size: 15px; color: var(--text); margin-top: 6px; line-height: 1.25; }
     .avatar-zh { font-size: 12px; color: var(--muted); font-weight: 700; margin-top: 2px; margin-bottom: 6px; line-height: 1.2; }
-    .rank-row { display: flex; align-items: center; justify-content: space-between; padding: 11px 12px; border-bottom: 1.5px dashed #E2ECF5; font-size: 14px; }
+    .rank-row { display: flex; align-items: center; justify-content: space-between; padding: 11px 12px; border-bottom: 1.5px dashed #E2ECF5; font-size: 14px; gap: 8px; }
     .rank-row:last-child { border-bottom: none; }
     .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 800; background: #E7F5FF; color: #1971C2; }
     .badge-warn { background: #FFF5F5; color: #E03131; }
@@ -417,13 +579,29 @@
           </div>
         </div>
 
-        <!-- 學障友善記憶模式開關 -->
+        <!-- 友善記憶模式開關 -->
         <div class="ld-bar">
-          <div>
-            <div>🌟 友善記憶模式（無倒數・音節色塊・溫和重試）</div>
-            <div style="font-size:11px; font-weight:700; opacity:0.85;">減輕拼寫壓力，答錯可看音節色塊再試一次！</div>
+          <div class="ld-bar-top">
+            <div>
+              <div>🌟 友善記憶模式（無倒數・音節色塊・溫和重試）</div>
+              <div style="font-size:11px; font-weight:700; opacity:0.88;">自動降噪護眼、提供逐字比對與音節拆解，減輕記憶負擔！</div>
+            </div>
+            <button type="button" class="ld-toggle-btn active" id="ldModeBtn" onclick="toggleLdMode()">已開啟 ✓</button>
           </div>
-          <button type="button" class="ld-toggle-btn active" id="ldModeBtn" onclick="toggleLdMode()">已開啟 ✓</button>
+          <div class="ld-sub-options" id="ldSubOptions">
+            <label class="ld-mini-check">
+              <input type="checkbox" id="chkStudyFirst" onchange="toggleStudyFirst(this.checked)" />
+              👀 先看再測（每題暖身記憶卡）
+            </label>
+            <label class="ld-mini-check">
+              <input type="checkbox" id="chkRound5" onchange="toggleShortRound(this.checked)" />
+              🎯 5 題小回合（輕鬆完成）
+            </label>
+            <label class="ld-mini-check">
+              <input type="checkbox" id="chkCalmFocus" onchange="toggleCalmFocus(this.checked)" />
+              🧘 專注降噪背景
+            </label>
+          </div>
         </div>
 
         <div class="controls-row">
@@ -443,15 +621,15 @@
         <div class="diff-grid">
           <button class="diff-btn active" id="diff-easy" onclick="setDiff('easy')">
             🌱 初級
-            <span class="diff-sub" id="sub-easy">(音節拼圖・50s・10-30分)</span>
+            <span class="diff-sub" id="sub-easy">(音節拼圖・10-30分)</span>
           </button>
           <button class="diff-btn" id="diff-medium" onclick="setDiff('medium')">
             ⚡ 中級
-            <span class="diff-sub" id="sub-medium">(克漏字・40s・50-80分)</span>
+            <span class="diff-sub" id="sub-medium">(克漏字・50-80分)</span>
           </button>
           <button class="diff-btn" id="diff-hard" onclick="setDiff('hard')">
             🔥 高級
-            <span class="diff-sub" id="sub-hard">(純聽寫・30s・100-150分)</span>
+            <span class="diff-sub" id="sub-hard">(純聽寫・100-150分)</span>
           </button>
         </div>
 
@@ -468,46 +646,72 @@
         </div>
 
         <div id="quizPlayArea" style="display:none;">
-          <div class="word-box">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-              <span class="badge" id="qModeBadge">依挑戰等級出題</span>
-              <span class="badge" id="qTimerBadge">♾️ 安心練習</span>
-            </div>
-            <div id="activeCompanionStage" style="display:flex; align-items:center; justify-content:center; gap:8px; background:rgba(255,255,255,0.85); border:2px solid #FFE066; border-radius:999px; padding:4px 14px; width:fit-content; margin:0 auto 8px; box-shadow:0 2px 0 #FCC419;">
-              <span id="stageCompanionIcon" style="font-size:26px; animation:bounceSoft 2s ease-in-out infinite;">🥚</span>
-              <span id="stageCompanionSpeech" style="font-size:12px; font-weight:800; color:#9C6500;">An Egg 陪你一起加油！</span>
-            </div>
-            <div class="meaning-text" id="qMeaning">載入字庫中...</div>
-            <div class="phonetic-text" id="qHint"></div>
-            <!-- 學障友善：彩色音節視覺提示條（答錯或跳過後才顯示，避免劇透） -->
-            <div id="ldSyllableHintStrip" class="ld-syl-strip" style="display:none;"></div>
+          <!-- 微型先學再測暖身卡（僅在開啟「先看再測」時，於作答前出現） -->
+          <div id="studyFirstCard" class="study-card-box" style="display:none;">
+            <span class="study-badge">👀 記憶暖身卡・先記再拼</span>
+            <div class="meaning-text" id="studyMeaning">蘋果</div>
+            <div class="phonetic-text" id="studyPhonetic"></div>
+            <div id="studySyllableStrip" class="ld-syl-strip"></div>
+            <div style="font-size:12px; color:var(--muted); font-weight:700; margin-top:2px;">點一下彩色音節塊可以單獨聽發音</div>
             <div style="margin-top:12px; display:flex; gap:6px; justify-content:center; flex-wrap:wrap;">
-              <button class="diff-btn" style="padding:8px 14px;" onclick="speakWord(1.0)">🔊 正常發音</button>
-              <button class="diff-btn" style="padding:8px 14px;" onclick="speakWord(0.7)">🐢 慢速發音</button>
-              <button class="diff-btn" style="padding:8px 14px;" onclick="speakWord(0.55)">🐌 超慢速</button>
+              <button type="button" class="diff-btn" style="padding:8px 12px;" onclick="speakWord(0.85)">🔊 正常念</button>
+              <button type="button" class="diff-btn" style="padding:8px 12px;" onclick="speakWord(0.6)">🐢 慢速念</button>
+              <button type="button" class="diff-btn" style="padding:8px 12px;" onclick="spellOutWord()">🔤 逐字拼讀</button>
             </div>
+            <div id="studyTipBox" class="study-tip-box" style="display:none;"></div>
+            <button type="button" class="btn btn-sage" style="margin-top:14px; font-size:17px;" onclick="enterQuizFromStudy()">
+              我記住了！遮起來挑戰 →
+            </button>
           </div>
 
-          <div id="puzzleArea" style="display:none;">
-            <div class="syllable-slot-area" id="puzzleSlots" onclick="clearPuzzleSelection()"></div>
-            <div class="syllable-pool" id="puzzlePool"></div>
-            <div style="text-align:right; margin-bottom:8px;">
-              <button class="diff-btn" style="padding:6px 12px;" onclick="clearPuzzleSelection()">↩️ 重排積木</button>
+          <!-- 正式作答區 -->
+          <div id="activeQuizSection">
+            <div class="word-box">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <span class="badge" id="qModeBadge">依挑戰等級出題</span>
+                <span class="badge" id="qTimerBadge">♾️ 安心練習</span>
+              </div>
+              <div id="activeCompanionStage" style="display:flex; align-items:center; justify-content:center; gap:8px; background:rgba(255,255,255,0.85); border:2px solid #FFE066; border-radius:999px; padding:4px 14px; width:fit-content; margin:0 auto 8px; box-shadow:0 2px 0 #FCC419;">
+                <span id="stageCompanionIcon" style="font-size:26px; animation:bounceSoft 2s ease-in-out infinite;">🥚</span>
+                <span id="stageCompanionSpeech" style="font-size:12px; font-weight:800; color:#9C6500;">An Egg 陪你一起加油！</span>
+              </div>
+              <div class="meaning-text" id="qMeaning">載入字庫中...</div>
+              <div class="phonetic-text" id="qHint"></div>
+              <!-- 友善記憶：彩色音節視覺提示條（只在答錯或強制提示後顯示，避免出題時劇透） -->
+              <div id="ldSyllableHintStrip" class="ld-syl-strip" style="display:none;"></div>
+              <div style="margin-top:12px; display:flex; gap:6px; justify-content:center; flex-wrap:wrap;">
+                <button type="button" class="diff-btn" style="padding:8px 12px;" onclick="speakWord(1.0)">🔊 正常發音</button>
+                <button type="button" class="diff-btn" style="padding:8px 12px;" onclick="speakWord(0.7)">🐢 慢速發音</button>
+                <button type="button" class="diff-btn" style="padding:8px 12px;" onclick="spellOutWord()">🔤 逐字拼讀</button>
+              </div>
             </div>
-          </div>
 
-          <div id="textInputArea">
-            <input type="text" id="spellInput" class="spell-input" placeholder="請輸入英文單字..." autocomplete="off" autocapitalize="none" spellcheck="false" onkeydown="if(event.key==='Enter') checkAnswer()" />
-          </div>
+            <div id="puzzleArea" style="display:none;">
+              <div style="font-size:12px; font-weight:700; color:var(--muted); text-align:center; margin-bottom:6px;">
+                點選下方積木會朗讀音節；點選上方積木可單獨退回
+              </div>
+              <div class="syllable-slot-area" id="puzzleSlots"></div>
+              <div class="syllable-pool" id="puzzlePool"></div>
+              <div style="text-align:right; margin-bottom:8px;">
+                <button type="button" class="diff-btn" style="padding:6px 12px;" onclick="clearPuzzleSelection()">↩️ 全部重排</button>
+              </div>
+            </div>
 
-          <div id="feedbackMsg" style="min-height:28px; text-align:center; font-weight:800; margin:10px 0; line-height:1.5;"></div>
+            <div id="textInputArea">
+              <div id="letterSlotGuide" class="letter-slot-guide" style="display:none;"></div>
+              <input type="text" id="spellInput" class="spell-input" placeholder="請輸入英文單字..." autocomplete="off" autocapitalize="none" spellcheck="false" oninput="updateLetterSlotGuide()" onkeydown="if(event.key==='Enter') checkAnswer()" />
+            </div>
 
-          <div class="row-grid-2">
-            <button class="btn btn-outline" id="leftActionBtn" onclick="skipWord()">跳過 / 看答案</button>
-            <button class="btn btn-primary" onclick="checkAnswer()">送出答案 ✓</button>
-          </div>
-          <div id="ldRetryRow" style="display:none; margin-top:8px;">
-            <button class="btn btn-sage" onclick="retryCurrentWordWithScaffold()">🔁 跟著色塊再拼一次（加深記憶）</button>
+            <div id="feedbackMsg" style="min-height:28px; text-align:center; font-weight:800; margin:10px 0; line-height:1.5;"></div>
+            <div id="diffCompareBox" class="diff-compare-box" style="display:none;"></div>
+
+            <div class="row-grid-2">
+              <button type="button" class="btn btn-outline" id="leftActionBtn" onclick="onLeftActionClick()">跳過 / 看答案</button>
+              <button type="button" class="btn btn-primary" id="submitBtn" onclick="checkAnswer()">送出答案 ✓</button>
+            </div>
+            <div id="ldRetryRow" style="display:none; margin-top:8px;">
+              <button type="button" class="btn btn-sage" onclick="retryCurrentWordWithScaffold()">🔁 跟著彩色音節再拼一次（加深記憶）</button>
+            </div>
           </div>
         </div>
 
@@ -516,11 +720,11 @@
           <div class="complete-sub" id="roundSummaryText">
             已完成本組挑戰，本輪獲得 <strong id="roundScoreText">0</strong> 分！
           </div>
-          <button class="btn btn-accent" onclick="continueNextTen()">
+          <button type="button" class="btn btn-accent" onclick="continueNextTen()">
             🚀 繼續挑戰（再練下一組不重複單字）
           </button>
           <div style="margin-top:10px;">
-            <button class="btn btn-outline" style="padding:10px; font-size:14px;" onclick="submitScoreToCloud()">📤 上傳目前總積分至排行榜</button>
+            <button type="button" class="btn btn-outline" style="padding:10px; font-size:14px;" onclick="submitScoreToCloud()">📤 上傳目前總積分至排行榜</button>
           </div>
         </div>
       </div>
@@ -529,12 +733,12 @@
     <!-- 分頁 2：加油區 -->
     <section id="tab-review" class="tab-page">
       <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px;">
           <h2 class="section-title" style="margin:0;">💪 間隔重複記憶區</h2>
-          <button class="btn btn-sage btn-sm" onclick="startDueReview()">🎯 練習到期單字</button>
+          <button type="button" class="btn btn-sage btn-sm" onclick="startDueReview()">🎯 練習到期單字</button>
         </div>
-        <p style="font-size:13px; color:var(--muted); margin-top:0;">
-          • <strong>再加油區</strong>：錯誤超過 3 次自動納入，每 <strong>3 天</strong>複習一次。<br>
+        <p style="font-size:13px; color:var(--muted); margin-top:0; line-height:1.55;">
+          • <strong>再加油區</strong>：友善模式下答錯 <strong>2 次</strong>（一般模式 3 次）即自動納入，每 <strong>3 天</strong>複習一次。<br>
           • <strong>精熟區</strong>：連續答對 3 次晉升精熟，每 <strong>7 天</strong>複習一次；再連續 3 次精熟改為每 <strong>1 個月</strong>複習。
         </p>
         <div id="reviewList"></div>
@@ -570,7 +774,7 @@
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
           <h2 class="section-title" style="margin:0;">🏆 雲端英雄排行榜</h2>
-          <button class="btn btn-accent btn-sm" onclick="submitScoreToCloud()">📤 上傳積分</button>
+          <button type="button" class="btn btn-accent btn-sm" onclick="submitScoreToCloud()">📤 上傳積分</button>
         </div>
         <div id="leaderboardList"><p style="color:var(--muted); font-size:14px;">載入排行榜中...</p></div>
       </div>
@@ -581,7 +785,7 @@
       <div class="card">
         <h2 class="section-title">📊 從 Google 試算表同步單字</h2>
         <p style="font-size:14px; color:var(--muted);">依目前選擇的學段或自訂群組自動讀取試算表分頁：</p>
-        <button class="btn btn-primary" onclick="syncFromGoogleSheet(false)">🔄 一鍵同步 Google 試算表單字</button>
+        <button type="button" class="btn btn-primary" onclick="syncFromGoogleSheet(false)">🔄 一鍵同步 Google 試算表單字</button>
         <div id="syncStatusBanner" class="status-banner status-ok">✅ 已內建連線《英文單字背誦app》雲端資料庫</div>
         <details style="margin-top:12px; background:#FAF8F5; padding:12px; border-radius:12px; border:1px solid var(--border);">
           <summary style="font-weight:700; cursor:pointer; font-size:14px;">⚙️ GitHub 雲端連線設定（已內建預設網址）</summary>
@@ -589,8 +793,8 @@
             <label style="font-size:12px; color:var(--muted); display:block; margin-bottom:4px;">目前預設連線的 Apps Script API 網址：</label>
             <input type="text" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
             <div class="row-grid-2" style="margin-top:8px;">
-              <button class="btn btn-outline" style="padding:10px; font-size:14px;" onclick="resetDefaultGasUrl()">↩️ 恢復預設網址</button>
-              <button class="btn btn-sage" style="padding:10px; font-size:14px;" onclick="saveGasUrl()">💾 儲存並連線</button>
+              <button type="button" class="btn btn-outline" style="padding:10px; font-size:14px;" onclick="resetDefaultGasUrl()">↩️ 恢復預設網址</button>
+              <button type="button" class="btn btn-sage" style="padding:10px; font-size:14px;" onclick="saveGasUrl()">💾 儲存並連線</button>
             </div>
           </div>
         </details>
@@ -598,7 +802,7 @@
 
       <div class="card">
         <h2 class="section-title">✏️ 自訂單字庫群組（新增／修改／刪除）</h2>
-        <p style="font-size:13px; color:var(--muted); margin-top:0;">輸入群組名稱（例如：<strong>明天必考</strong>），支援 <strong>word, meaning, phonetic, syllable</strong> 四欄匯入：</p>
+        <p style="font-size:13px; color:var(--muted); margin-top:0;">輸入群組名稱（例如：<strong>明天必考</strong>），支援 <strong>word, meaning, phonetic, syllable</strong>（選填第 5、6 欄：<strong>example, tip</strong>）匯入：</p>
         <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px;">
           <input type="text" id="customFolderInput" placeholder="輸入群組名稱（例如：明天必考）" maxlength="30" />
           <select id="customFolderSelect" style="width:auto; min-width:135px;" onchange="onSelectExistingFolder()">
@@ -616,18 +820,18 @@
           </div>
           <div id="previewFolderWords" style="font-size:13px; color:var(--muted); line-height:1.6;">尚未加入單字</div>
         </div>
-        <textarea id="customWordsInput" rows="5" placeholder="app, 應用程式, /æp/, app&#10;apple, 蘋果, /ˈæp.əl/, ap-ple&#10;autumn, 秋天, /ˈɔː.təm/, au-tumn"></textarea>
-        <button class="btn btn-sage" style="margin-top:10px;" onclick="importCustomWords()">💾 寫入雲端群組並開始練習</button>
+        <textarea id="customWordsInput" rows="5" placeholder="apple, 蘋果, /ˈæp.əl/, ap-ple, I eat an apple., 注意中間有兩個 p&#10;banana, 香蕉, /bəˈnɑː.nə/, ba-na-na"></textarea>
+        <button type="button" class="btn btn-sage" style="margin-top:10px;" onclick="importCustomWords()">💾 寫入雲端群組並開始練習</button>
       </div>
     </section>
   </main>
 
   <nav class="bottom-nav">
-    <button class="nav-item active" onclick="switchTab('quiz', this)"><span class="nav-icon">🎯</span>聽寫闖關</button>
-    <button class="nav-item" onclick="switchTab('review', this)"><span class="nav-icon">💪</span>加油區</button>
-    <button class="nav-item" onclick="switchTab('avatars', this)"><span class="nav-icon">🎁</span>兌換區</button>
-    <button class="nav-item" onclick="switchTab('leaderboard', this)"><span class="nav-icon">🏆</span>排行榜</button>
-    <button class="nav-item" onclick="switchTab('sync', this)"><span class="nav-icon">📊</span>字庫同步</button>
+    <button type="button" class="nav-item active" onclick="switchTab('quiz', this)"><span class="nav-icon">🎯</span>聽寫闖關</button>
+    <button type="button" class="nav-item" onclick="switchTab('review', this)"><span class="nav-icon">💪</span>加油區</button>
+    <button type="button" class="nav-item" onclick="switchTab('avatars', this)"><span class="nav-icon">🎁</span>兌換區</button>
+    <button type="button" class="nav-item" onclick="switchTab('leaderboard', this)"><span class="nav-icon">🏆</span>排行榜</button>
+    <button type="button" class="nav-item" onclick="switchTab('sync', this)"><span class="nav-icon">📊</span>字庫同步</button>
   </nav>
 
   <script>
@@ -695,16 +899,16 @@
 
     const FALLBACK_WORDS = {
       elementary: [
-        { word: 'apple', meaning: '蘋果', phonetic: '/ˈæp.əl/', syllable: 'ap-ple' },
-        { word: 'banana', meaning: '香蕉', phonetic: '/bəˈnɑː.nə/', syllable: 'ba-na-na' },
-        { word: 'crayon', meaning: '蠟筆', phonetic: '/ˈkreɪ.ɒn/', syllable: 'cray-on' },
-        { word: 'dog', meaning: '狗', phonetic: '/dɒɡ/', syllable: 'dog' },
-        { word: 'elephant', meaning: '大象', phonetic: '/ˈel.ɪ.fənt/', syllable: 'el-e-phant' }
+        { word: 'apple', meaning: '蘋果', phonetic: '/ˈæp.əl/', syllable: 'ap-ple', example: 'I eat an apple.', tip: '中間有兩個 p（雙胞胎 p）。' },
+        { word: 'banana', meaning: '香蕉', phonetic: '/bəˈnɑː.nə/', syllable: 'ba-na-na', example: 'The banana is yellow.', tip: '三個音節：ba - na - na，母音都是 a！' },
+        { word: 'crayon', meaning: '蠟筆', phonetic: '/ˈkreɪ.ɒn/', syllable: 'cray-on', example: 'I have a red crayon.', tip: '前面是 cray，後面加 on。' },
+        { word: 'dog', meaning: '狗', phonetic: '/dɒɡ/', syllable: 'dog', example: 'The dog is happy.', tip: '注意開頭是 d（肚子在左邊），不是 b。' },
+        { word: 'elephant', meaning: '大象', phonetic: '/ˈel.ɪ.fənt/', syllable: 'el-e-phant', example: 'An elephant is big.', tip: 'ph 發 /f/ 的音！' }
       ],
       junior: [
-        { word: 'ambitious', meaning: '有抱負的；野心勃勃的', phonetic: '/æmˈbɪʃ.əs/', syllable: 'am-bi-tious' },
-        { word: 'environment', meaning: '環境', phonetic: '/ɪnˈvaɪ.rən.mənt/', syllable: 'en-vi-ron-ment' },
-        { word: 'knowledge', meaning: '知識', phonetic: '/ˈnɒl.ɪdʒ/', syllable: 'knowl-edge' }
+        { word: 'ambitious', meaning: '有抱負的；野心勃勃的', phonetic: '/æmˈbɪʃ.əs/', syllable: 'am-bi-tious', example: 'She is ambitious.', tip: '字尾 -tious 念 /ʃəs/。' },
+        { word: 'environment', meaning: '環境', phonetic: '/ɪnˈvaɪ.rən.mənt/', syllable: 'en-vi-ron-ment', example: 'Protect our environment.', tip: '中間有 iron（鐵）這個字喔！' },
+        { word: 'knowledge', meaning: '知識', phonetic: '/ˈnɒl.ɪdʒ/', syllable: 'knowl-edge', example: 'Knowledge is power.', tip: '開頭的 k 不發音，後面有 edge。' }
       ]
     };
 
@@ -722,6 +926,9 @@
       difficulty: 'easy',
       theme: 'adventure',
       ldFriendlyMode: true,
+      studyFirst: true,
+      shortRound5: false,
+      calmFocus: true,
       gasUrl: DEFAULT_GAS_URL,
       wordBanks: FALLBACK_WORDS,
       customFolder: '明天必考',
@@ -733,6 +940,9 @@
     };
     if (!state.gasUrl || !state.gasUrl.endsWith('/exec') || state.gasUrl.length < DEFAULT_GAS_URL.length) state.gasUrl = DEFAULT_GAS_URL;
     if (state.ldFriendlyMode === undefined) state.ldFriendlyMode = true;
+    if (state.studyFirst === undefined) state.studyFirst = true;
+    if (state.shortRound5 === undefined) state.shortRound5 = false;
+    if (state.calmFocus === undefined) state.calmFocus = true;
     if (!state.mode) state.mode = 'by_difficulty';
     if (!state.usedWords) state.usedWords = [];
     if (!state.srsRecords) state.srsRecords = {};
@@ -755,6 +965,7 @@
     let roundWrongCount = 0;
     let roundWrongWords = [];
     let hasAttemptedWrongOnCurrent = false;
+    let waitingNextAfterWrong = false;
     let selectedTiles = [];
     let shuffledTiles = [];
     let timer = null;
@@ -768,16 +979,29 @@
       space: { title: '🚀 星際太空單字探險', mascot: '🛸🧑‍🚀', readyHeadline: '太空船倒數準備升空啦！', burst: '🚀🪐⭐🛸🌠' }
     };
 
+    function getTargetRoundSize() {
+      return (state.ldFriendlyMode && state.shortRound5) ? 5 : 10;
+    }
+
+    function applyCalmFocusClass() {
+      document.body.classList.toggle('ld-focus-active', !!(state.ldFriendlyMode && state.calmFocus));
+    }
+
     function updateLdModeUI() {
       const btn = document.getElementById('ldModeBtn');
-      if (!btn) return;
-      if (state.ldFriendlyMode) {
-        btn.classList.add('active');
-        btn.textContent = '已開啟 ✓';
-      } else {
-        btn.classList.remove('active');
-        btn.textContent = '已關閉';
+      const subOpts = document.getElementById('ldSubOptions');
+      if (btn) {
+        btn.classList.toggle('active', !!state.ldFriendlyMode);
+        btn.textContent = state.ldFriendlyMode ? '已開啟 ✓' : '已關閉';
       }
+      if (subOpts) subOpts.style.display = state.ldFriendlyMode ? 'flex' : 'none';
+      const chkStudy = document.getElementById('chkStudyFirst');
+      const chkRound5 = document.getElementById('chkRound5');
+      const chkCalm = document.getElementById('chkCalmFocus');
+      if (chkStudy) chkStudy.checked = !!state.studyFirst;
+      if (chkRound5) chkRound5.checked = !!state.shortRound5;
+      if (chkCalm) chkCalm.checked = !!state.calmFocus;
+      applyCalmFocusClass();
       if (!isPracticing) updateReadyBanner();
     }
 
@@ -793,20 +1017,163 @@
           startQuestionTimer();
         }
         renderLdSyllableHint(false);
+        updateLetterSlotGuide();
       }
     }
 
+    function toggleStudyFirst(val) {
+      state.studyFirst = !!val;
+      saveState();
+      if (!isPracticing) updateReadyBanner();
+    }
+
+    function toggleShortRound(val) {
+      state.shortRound5 = !!val;
+      saveState();
+      if (!isPracticing) buildRound(null, false, false);
+    }
+
+    function toggleCalmFocus(val) {
+      state.calmFocus = !!val;
+      saveState();
+      applyCalmFocusClass();
+    }
+
+    // 智慧音節切分（優先使用資料庫 syllable，無資料時以母音群規則啟發式切分）
+    function splitIntoSyllables(wordObj) {
+      if (wordObj && wordObj.syllable && wordObj.syllable.includes('-')) {
+        return wordObj.syllable.split('-').map(s => s.trim()).filter(Boolean);
+      }
+      const w = String((wordObj && wordObj.word) || wordObj || '').trim();
+      if (w.length <= 3) return [w];
+      const regex = /[^aeiouy]*[aeiouy]+(?:[^aeiouy](?![aeiouy]))*/gi;
+      const matches = w.match(regex);
+      if (matches && matches.length > 1) {
+        const cleaned = [];
+        for (const m of matches) {
+          if (cleaned.length && m.length === 1 && !/[aeiouy]/i.test(m)) {
+            cleaned[cleaned.length - 1] += m;
+          } else {
+            cleaned.push(m);
+          }
+        }
+        return cleaned;
+      }
+      const mid = Math.ceil(w.length / 2);
+      return [w.slice(0, mid), w.slice(mid)];
+    }
+
+    function escapeAttr(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    // 彩色音節提示條：嚴格遵守「不在測驗出題時劇透」，僅在暖身卡或答錯重試/強制顯示時呈現
     function renderLdSyllableHint(forceShow = false) {
       const strip = document.getElementById('ldSyllableHintStrip');
       if (!strip || !currentWord) return;
-      // 修正重點：只有在「答錯後要溫和重試」或「強制顯示（forceShow）」時才亮出彩色音節解答，避免出題時直接劇透
       if (state.ldFriendlyMode && (forceShow || hasAttemptedWrongOnCurrent)) {
         const parts = splitIntoSyllables(currentWord);
-        strip.innerHTML = parts.map(p => `<span class="ld-syl-pill">${p}</span>`).join('');
+        strip.innerHTML = parts.map(p => `<button type="button" class="ld-syl-pill" onclick="speakText('${escapeAttr(p)}', 0.7)">${p}</button>`).join('');
         strip.style.display = 'flex';
       } else {
         strip.style.display = 'none';
       }
+    }
+
+    // 字母數量槽位引導條（協助工作記憶追蹤長度，避免漏字或多字）
+    function updateLetterSlotGuide() {
+      const guide = document.getElementById('letterSlotGuide');
+      if (!guide || !currentWord || currentMech === 'syllable_puzzle') {
+        if (guide) guide.style.display = 'none';
+        return;
+      }
+      if (!state.ldFriendlyMode) {
+        guide.style.display = 'none';
+        return;
+      }
+      const target = currentWord.word;
+      const typed = (document.getElementById('spellInput')?.value || '').trim();
+      let html = '';
+      for (let i = 0; i < target.length; i++) {
+        const ch = typed[i];
+        if (target[i] === ' ') {
+          html += `<span style="width:12px;"></span>`;
+        } else if (ch) {
+          html += `<span class="letter-slot filled">${escapeAttr(ch)}</span>`;
+        } else if (currentMech === 'cloze_dictation' && (i === 0 || i === target.length - 1 || i % 2 === 0)) {
+          html += `<span class="letter-slot">${escapeAttr(target[i])}</span>`;
+        } else if (currentMech === 'full_dictation' && i === 0) {
+          html += `<span class="letter-slot">${escapeAttr(target[0])}</span>`;
+        } else {
+          html += `<span class="letter-slot blank">_</span>`;
+        }
+      }
+      guide.innerHTML = html;
+      guide.style.display = 'flex';
+    }
+
+    // 偵測常見鏡像／易混淆字母
+    function detectConfusablePair(userStr, targetStr) {
+      const pairs = [
+        ['b', 'd', 'b（肚子朝右）與 d（肚子朝左）'],
+        ['p', 'q', 'p（圈圈在右）與 q（圈圈在左）'],
+        ['m', 'n', 'm（兩座小山）與 n（一座小山）'],
+        ['i', 'e', '母音 i 與 e'],
+        ['a', 'e', '母音 a 與 e']
+      ];
+      const u = userStr.toLowerCase();
+      const t = targetStr.toLowerCase();
+      const len = Math.min(u.length, t.length);
+      for (let i = 0; i < len; i++) {
+        if (u[i] !== t[i]) {
+          for (const [c1, c2, msg] of pairs) {
+            if ((u[i] === c1 && t[i] === c2) || (u[i] === c2 && t[i] === c1)) {
+              return `小提醒：第 ${i + 1} 個字母容易把 ${msg} 搞混喔！`;
+            }
+          }
+        }
+      }
+      if (u.length < t.length) return `小提醒：你少了 ${t.length - u.length} 個字母，數一數上方底線格子再試一次！`;
+      if (u.length > t.length) return `小提醒：你多打了 ${u.length - t.length} 個字母，可以照著格子對照看看！`;
+      return '';
+    }
+
+    // 逐字母比對視覺回饋
+    function renderDiffCompare(userAns, targetWord) {
+      const box = document.getElementById('diffCompareBox');
+      if (!box) return;
+      if (!userAns) {
+        box.style.display = 'none';
+        return;
+      }
+      const u = userAns.toLowerCase();
+      const t = targetWord.toLowerCase();
+      const maxLen = Math.max(u.length, t.length);
+      let userRow = '';
+      let targetRow = '';
+      for (let i = 0; i < maxLen; i++) {
+        const uc = u[i] || '';
+        const tc = t[i] || '';
+        if (uc && tc && uc === tc) {
+          userRow += `<span class="diff-char diff-ok">${escapeAttr(uc)}</span>`;
+          targetRow += `<span class="diff-char diff-ok">${escapeAttr(tc)}</span>`;
+        } else if (!uc && tc) {
+          userRow += `<span class="diff-char diff-miss">＿</span>`;
+          targetRow += `<span class="diff-char diff-ok">${escapeAttr(tc)}</span>`;
+        } else if (uc && !tc) {
+          userRow += `<span class="diff-char diff-bad">${escapeAttr(uc)}</span>`;
+          targetRow += `<span class="diff-char diff-miss">×</span>`;
+        } else {
+          userRow += `<span class="diff-char diff-bad">${escapeAttr(uc)}</span>`;
+          targetRow += `<span class="diff-char diff-ok">${escapeAttr(tc)}</span>`;
+        }
+      }
+      const confuse = detectConfusablePair(u, t);
+      box.innerHTML =
+        `<div class="diff-row"><span class="diff-label">你拼的：</span>${userRow}</div>` +
+        `<div class="diff-row"><span class="diff-label">正確的：</span>${targetRow}</div>` +
+        (confuse ? `<div class="confuse-hint">${confuse}</div>` : '');
+      box.style.display = 'block';
     }
 
     function applyTheme(themeKey) {
@@ -822,6 +1189,7 @@
       if (appTitle) appTitle.textContent = cfg.title;
       updateCompanionUI();
       renderHeroCharacter();
+      applyCalmFocusClass();
     }
 
     function setTheme(themeKey) {
@@ -971,12 +1339,13 @@
       const nickInput = document.getElementById('nicknameInput');
       if (nickInput && document.activeElement !== nickInput) nickInput.value = state.nickname || '';
       const gradeSel = document.getElementById('gradeSelect');
+      const roundSize = getTargetRoundSize();
       if (gradeSel) {
         const folders = state.customFolders || {};
         const folderNames = Object.keys(folders);
         let optionsHtml = `
-          <option value="elementary">📘 國小 (每日10字)</option>
-          <option value="junior">📗 國中 (每日10字)</option>
+          <option value="elementary">📘 國小 (每日${roundSize}字)</option>
+          <option value="junior">📗 國中 (每日${roundSize}字)</option>
         `;
         if (folderNames.length > 0) {
           optionsHtml += `<optgroup label="📂 自訂單字庫群組">`;
@@ -1031,7 +1400,7 @@
       document.getElementById('hdrAvatarName').textContent = `${av.en} (${av.zh})`;
       document.getElementById('pillPoints').textContent = state.points.toLocaleString();
       document.getElementById('pillStreak').textContent = state.streak;
-      document.getElementById('pillProgress').textContent = `${Math.min(currentIdx, sessionQueue.length)}/${sessionQueue.length || 10}`;
+      document.getElementById('pillProgress').textContent = `${Math.min(currentIdx, sessionQueue.length)}/${sessionQueue.length || getTargetRoundSize()}`;
       syncInputs();
       renderCustomFolderUI();
       const banner = document.getElementById('syncStatusBanner');
@@ -1112,7 +1481,12 @@
       if (state.mode === 'syllable_puzzle') return 'syllable_puzzle';
       if (state.mode === 'cloze_dictation') return 'cloze_dictation';
       if (state.mode === 'full_dictation') return 'full_dictation';
-      if (state.mode === 'progressive_3') return qIndex < 3 ? 'syllable_puzzle' : qIndex < 7 ? 'cloze_dictation' : 'full_dictation';
+      if (state.mode === 'progressive_3') {
+        const len = sessionQueue.length || getTargetRoundSize();
+        const t1 = Math.max(1, Math.round(len * 0.3));
+        const t2 = Math.max(t1 + 1, Math.round(len * 0.7));
+        return qIndex < t1 ? 'syllable_puzzle' : qIndex < t2 ? 'cloze_dictation' : 'full_dictation';
+      }
       return state.difficulty === 'easy' ? 'syllable_puzzle' : state.difficulty === 'medium' ? 'cloze_dictation' : 'full_dictation';
     }
 
@@ -1124,12 +1498,14 @@
       const titleEl = document.getElementById('readyTitle');
       const subEl = document.getElementById('readySubtitle');
       if (!titleEl || !subEl) return;
-      const total = sessionQueue.length || 10;
+      const total = sessionQueue.length || getTargetRoundSize();
       titleEl.textContent = state.grade && state.grade.startsWith('custom:')
         ? `📁 「${state.grade.slice(7)}」已就緒（共 ${total} 題）`
         : `📘 ${state.grade === 'junior' ? '國中字庫' : '國小字庫'}已就緒（本輪 ${total} 題）`;
       subEl.textContent = state.ldFriendlyMode
-        ? '已開啟「🌟 友善記憶模式」：無倒數壓力、答錯可看音節色塊再試一次！'
+        ? (state.studyFirst
+          ? '已開啟「友善記憶模式 + 先看再測」：每題先認識音節再遮起來挑戰，無倒數壓力！'
+          : '已開啟「友善記憶模式」：無倒數壓力、答錯可看音節色塊與逐字比對！')
         : `目前設定：每題 ${getDurationByMechanic(resolveQuestionMechanic(0))} 秒倒數，按下「開始練習」出發`;
     }
 
@@ -1168,6 +1544,7 @@
     function buildRound(customList = null, excludeUsed = false, autoStart = false) {
       clearInterval(timer);
       resetRoundStats();
+      const targetLen = getTargetRoundSize();
       if (customList && customList.length) {
         sessionQueue = [...customList].sort(() => Math.random() - 0.5);
       } else if (state.grade && state.grade.startsWith('custom:')) {
@@ -1189,13 +1566,13 @@
         const dueWords = Object.values(state.srsRecords).filter(r => r.zone !== 'normal' && r.nextReviewAt <= now);
         const usedSet = new Set(excludeUsed ? state.usedWords : []);
         const freshBank = bank.filter(w => !usedSet.has(w.word));
-        const pool = freshBank.length >= 10 ? freshBank : bank;
-        if (freshBank.length < 10 && excludeUsed) state.usedWords = [];
-        const merged = [...dueWords.slice(0, 3), ...[...pool].sort(() => Math.random() - 0.5)];
+        const pool = freshBank.length >= targetLen ? freshBank : bank;
+        if (freshBank.length < targetLen && excludeUsed) state.usedWords = [];
+        const merged = [...dueWords.slice(0, Math.min(3, targetLen - 1)), ...[...pool].sort(() => Math.random() - 0.5)];
         const unique = []; const seen = new Set();
         for (const item of merged) {
           if (!seen.has(item.word)) { seen.add(item.word); unique.push(item); }
-          if (unique.length >= 10) break;
+          if (unique.length >= targetLen) break;
         }
         sessionQueue = unique;
       }
@@ -1231,8 +1608,49 @@
       }, 1000);
     }
 
+    // 呈現微型先學再測暖身卡
+    function showStudyFirstCard() {
+      clearInterval(timer);
+      const studyCard = document.getElementById('studyFirstCard');
+      const activeQuiz = document.getElementById('activeQuizSection');
+      if (!studyCard || !activeQuiz || !currentWord) return;
+      studyCard.style.display = 'block';
+      activeQuiz.style.display = 'none';
+
+      document.getElementById('studyMeaning').textContent = currentWord.meaning;
+      document.getElementById('studyPhonetic').textContent = currentWord.phonetic || '';
+      const parts = splitIntoSyllables(currentWord);
+      document.getElementById('studySyllableStrip').innerHTML = parts
+        .map(p => `<button type="button" class="ld-syl-pill" onclick="speakText('${escapeAttr(p)}', 0.7)">${p}</button>`)
+        .join('');
+
+      const tipBox = document.getElementById('studyTipBox');
+      const lines = [];
+      if (currentWord.example) lines.push(`📘 <strong>例句：</strong>${escapeAttr(currentWord.example)}`);
+      if (currentWord.tip) lines.push(`💡 <strong>記憶小撇步：</strong>${escapeAttr(currentWord.tip)}`);
+      if (lines.length) {
+        tipBox.innerHTML = lines.join('<br>');
+        tipBox.style.display = 'block';
+      } else {
+        tipBox.style.display = 'none';
+      }
+      speakWord(0.75);
+    }
+
+    function enterQuizFromStudy() {
+      document.getElementById('studyFirstCard').style.display = 'none';
+      document.getElementById('activeQuizSection').style.display = 'block';
+      renderQuestion();
+      speakWord(state.ldFriendlyMode ? 0.75 : 1.0);
+      startQuestionTimer();
+      if (currentMech !== 'syllable_puzzle') {
+        document.getElementById('spellInput')?.focus();
+      }
+    }
+
     function loadQuestion() {
       clearInterval(timer);
+      waitingNextAfterWrong = false;
       if (currentIdx >= sessionQueue.length) {
         const total = sessionQueue.length || 1;
         const acc = Math.round((roundCorrectCount / total) * 100);
@@ -1267,24 +1685,23 @@
       currentMech = resolveQuestionMechanic(currentIdx);
       document.getElementById('spellInput').value = '';
       document.getElementById('feedbackMsg').textContent = '';
+      document.getElementById('diffCompareBox').style.display = 'none';
       document.getElementById('ldRetryRow').style.display = 'none';
+      document.getElementById('leftActionBtn').textContent = '跳過 / 看答案';
       applyTheme(state.theme || 'adventure');
       renderHeroCharacter();
       updateHeader();
       updateCompanionUI();
-      renderQuestion();
-      speakWord(state.ldFriendlyMode ? 0.75 : 1.0);
-      startQuestionTimer();
-    }
 
-    function splitIntoSyllables(wordObj) {
-      if (wordObj.syllable && wordObj.syllable.includes('-')) {
-        return wordObj.syllable.split('-').map(s => s.trim()).filter(Boolean);
+      if (state.ldFriendlyMode && state.studyFirst) {
+        showStudyFirstCard();
+      } else {
+        document.getElementById('studyFirstCard').style.display = 'none';
+        document.getElementById('activeQuizSection').style.display = 'block';
+        renderQuestion();
+        speakWord(state.ldFriendlyMode ? 0.75 : 1.0);
+        startQuestionTimer();
       }
-      const w = wordObj.word;
-      if (w.length <= 3) return [w];
-      const mid = Math.ceil(w.length / 2);
-      return [w.slice(0, mid), w.slice(mid)];
     }
 
     function buildClozeHint(word) {
@@ -1303,7 +1720,7 @@
 
       const modeNames = {
         by_difficulty: '🎯 依挑戰等級出題',
-        progressive_3: `📈 三階段漸進闖關 (${currentIdx < 3 ? '第1階段·音節拼圖' : currentIdx < 7 ? '第2階段·聽寫克漏字' : '第3階段·全真聽寫'})`,
+        progressive_3: '📈 三階段漸進闖關',
         syllable_puzzle: '🧩 音節積木拼圖',
         cloze_dictation: '✍️ 聽寫克漏字',
         full_dictation: '🎧 全真聽寫挑戰'
@@ -1331,10 +1748,11 @@
         puzzleArea.style.display = 'none';
         textInputArea.style.display = 'block';
         hintEl.textContent = state.ldFriendlyMode
-          ? `💡 首字母提示：${currentWord.word[0]} _ _ （共 ${currentWord.word.length} 個字母）`
+          ? `💡 共 ${currentWord.word.length} 個字母（對照下方底線格子慢慢輸入）`
           : '🎧 全真聽寫模式：請聆聽發音輸入完整英文單字';
       }
       renderLdSyllableHint(false);
+      updateLetterSlotGuide();
     }
 
     function renderPuzzleTiles() {
@@ -1342,7 +1760,7 @@
       const poolBox = document.getElementById('puzzlePool');
       const usedIds = new Set(selectedTiles.map(t => t.id));
       slotBox.innerHTML = selectedTiles.length
-        ? selectedTiles.map(t => `<span class="syl-tile">${t.text}</span>`).join('')
+        ? selectedTiles.map((t, pos) => `<button type="button" class="syl-tile in-slot" title="點我退回" onclick="removeTileAt(${pos})">${t.text} ✕</button>`).join('')
         : '<span style="color:var(--muted); font-size:13px; align-self:center;">點選下方音節積木組合成單字</span>';
       poolBox.innerHTML = shuffledTiles.map(t => `
         <button type="button" class="syl-tile ${usedIds.has(t.id) ? 'used' : ''}" onclick="pickTile(${t.id})">${t.text}</button>
@@ -1353,9 +1771,19 @@
       const tile = shuffledTiles.find(t => t.id === id);
       if (!tile) return;
       selectedTiles.push(tile);
+      speakText(tile.text, 0.72);
       renderPuzzleTiles();
     }
-    function clearPuzzleSelection() { selectedTiles = []; renderPuzzleTiles(); }
+
+    function removeTileAt(pos) {
+      selectedTiles.splice(pos, 1);
+      renderPuzzleTiles();
+    }
+
+    function clearPuzzleSelection() {
+      selectedTiles = [];
+      renderPuzzleTiles();
+    }
 
     function showStarBurst() {
       const el = document.createElement('div');
@@ -1365,12 +1793,38 @@
       setTimeout(() => el.remove(), 900);
     }
 
+    function speakText(text, rate = 0.85) {
+      if (!text || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US';
+      u.rate = rate;
+      window.speechSynthesis.speak(u);
+    }
+
     function speakWord(rate) {
+      if (!currentWord) return;
+      speakText(currentWord.word, rate);
+    }
+
+    // 多感官逐字拼讀：a - p - p - l - e ... apple
+    function spellOutWord() {
       if (!currentWord || !('speechSynthesis' in window)) return;
       window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(currentWord.word);
-      u.lang = 'en-US'; u.rate = rate;
-      window.speechSynthesis.speak(u);
+      const letters = currentWord.word.replace(/[^a-zA-Z]/g, '').split('');
+      let i = 0;
+      function speakNext() {
+        if (i < letters.length) {
+          const u = new SpeechSynthesisUtterance(letters[i]);
+          u.lang = 'en-US';
+          u.rate = 0.75;
+          u.onend = () => { i++; setTimeout(speakNext, 140); };
+          window.speechSynthesis.speak(u);
+        } else {
+          setTimeout(() => speakWord(0.8), 250);
+        }
+      }
+      speakNext();
     }
 
     function updateSrsOnCorrect(wordObj) {
@@ -1379,7 +1833,8 @@
       rec.rightStreak += 1;
       if (rec.rightStreak >= 3) {
         if (rec.zone === 'mastered') rec.masterCycles += 1;
-        rec.zone = 'mastered'; rec.rightStreak = 0;
+        rec.zone = 'mastered';
+        rec.rightStreak = 0;
         rec.nextReviewAt = now + (rec.masterCycles >= 3 ? 30 : 7) * DAY_MS;
       } else if (rec.zone === 'retry') {
         rec.nextReviewAt = now + 3 * DAY_MS;
@@ -1390,22 +1845,41 @@
     function updateSrsOnWrong(wordObj) {
       const now = Date.now();
       const rec = state.srsRecords[wordObj.word] || { ...wordObj, wrongCount: 0, rightStreak: 0, zone: 'normal', masterCycles: 0, nextReviewAt: now };
-      rec.wrongCount += 1; rec.rightStreak = 0;
-      if (rec.wrongCount > 3) {
-        rec.zone = 'retry'; rec.masterCycles = 0;
+      rec.wrongCount += 1;
+      rec.rightStreak = 0;
+      const threshold = state.ldFriendlyMode ? 2 : 3;
+      if (rec.wrongCount >= threshold) {
+        rec.zone = 'retry';
+        rec.masterCycles = 0;
         rec.nextReviewAt = now + 3 * DAY_MS;
       }
       state.srsRecords[wordObj.word] = rec;
     }
 
     function retryCurrentWordWithScaffold() {
+      waitingNextAfterWrong = false;
       document.getElementById('ldRetryRow').style.display = 'none';
+      document.getElementById('diffCompareBox').style.display = 'none';
+      document.getElementById('leftActionBtn').textContent = '跳過 / 看答案';
       document.getElementById('feedbackMsg').style.color = '#5F3DC4';
       document.getElementById('feedbackMsg').textContent = '✨ 照著上方彩色音節色塊再試一次，你一定做得到！';
       document.getElementById('spellInput').value = '';
       clearPuzzleSelection();
       renderLdSyllableHint(true);
+      updateLetterSlotGuide();
       speakWord(0.7);
+      if (currentMech !== 'syllable_puzzle') {
+        document.getElementById('spellInput')?.focus();
+      }
+    }
+
+    function onLeftActionClick() {
+      if (waitingNextAfterWrong) {
+        currentIdx++;
+        loadQuestion();
+      } else {
+        skipWord();
+      }
     }
 
     function checkAnswer() {
@@ -1417,6 +1891,7 @@
 
       if (ans.toLowerCase() === currentWord.word.toLowerCase()) {
         clearInterval(timer);
+        waitingNextAfterWrong = false;
         const randomInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
         const bonus = currentMech === 'full_dictation' ? randomInt(100, 150) : currentMech === 'cloze_dictation' ? randomInt(50, 80) : randomInt(10, 30);
         state.points += bonus;
@@ -1428,22 +1903,25 @@
         document.getElementById('feedbackMsg').style.color = '#2B8A3E';
         const cheers = ['🌟 太棒了！', '🎉 好厲害！', '✨ 完美拼出！', '🏆 超級小達人！'];
         const cheerText = cheers[Math.floor(Math.random() * cheers.length)];
-        document.getElementById('feedbackMsg').textContent = `${cheerText} +${bonus} 分`;
+        document.getElementById('feedbackMsg').textContent = hasAttemptedWrongOnCurrent
+          ? `💪 重試成功！記憶又更牢固囉 +${bonus} 分`
+          : `${cheerText} +${bonus} 分`;
+        document.getElementById('diffCompareBox').style.display = 'none';
         document.getElementById('ldRetryRow').style.display = 'none';
         showStarBurst();
         if (getActiveCompanion()) updateCompanionUI(`${getActiveCompanion().en} 歡呼：${cheerText}`);
-        setTimeout(() => { currentIdx++; loadQuestion(); }, 900);
+        setTimeout(() => { currentIdx++; loadQuestion(); }, 950);
       } else {
-        handleWrong(`💡 沒關係！正確音節拼法是：${currentWord.word}`);
+        handleWrong(`💡 沒關係！我們一起看哪裡可以調整：`, false, ans);
       }
     }
 
     function skipWord() {
       clearInterval(timer);
-      handleWrong(`💡 答案是：${currentWord.word}`, true);
+      handleWrong(`💡 答案是：${currentWord.word}（${splitIntoSyllables(currentWord).join(' - ')}）`, true, '');
     }
 
-    function handleWrong(msg, forceNext = false) {
+    function handleWrong(msg, forceNext = false, userAns = '') {
       state.streak = 0;
       if (!hasAttemptedWrongOnCurrent) {
         hasAttemptedWrongOnCurrent = true;
@@ -1457,12 +1935,20 @@
       document.getElementById('feedbackMsg').style.color = '#C92A2A';
       document.getElementById('feedbackMsg').textContent = msg;
       renderLdSyllableHint(true);
+      if (userAns && currentWord) {
+        renderDiffCompare(userAns, currentWord.word);
+      } else {
+        document.getElementById('diffCompareBox').style.display = 'none';
+      }
       if (getActiveCompanion()) updateCompanionUI(`${getActiveCompanion().en} 幫你打氣：看色塊再拼一次！`);
 
       if (state.ldFriendlyMode && !forceNext) {
+        waitingNextAfterWrong = true;
+        document.getElementById('leftActionBtn').textContent = '下一題 →';
         document.getElementById('ldRetryRow').style.display = 'block';
       } else {
-        setTimeout(() => { currentIdx++; loadQuestion(); }, 1500);
+        waitingNextAfterWrong = false;
+        setTimeout(() => { currentIdx++; loadQuestion(); }, 1800);
       }
     }
 
@@ -1475,11 +1961,11 @@
       const names = cloudNames.length > 0 ? cloudNames : [state.customFolder || '明天必考'];
       const sel = document.getElementById('customFolderSelect');
       if (sel) {
-        sel.innerHTML = '<option value="">📂 已建群組</option>' + names.map(n => `<option value="${n}" ${n === state.customFolder ? 'selected' : ''}>📁 ${n} (${(state.customFolders[n] || []).length})</option>`).join('');
+        sel.innerHTML = '<option value="">📂 已建群組</option>' + names.map(n => `<option value="${escapeAttr(n)}" ${n === state.customFolder ? 'selected' : ''}>📁 ${n} (${(state.customFolders[n] || []).length})</option>`).join('');
       }
       const chips = document.getElementById('customFolderChips');
       if (chips) {
-        chips.innerHTML = names.map(n => `<button type="button" class="diff-btn ${n === state.customFolder ? 'active' : ''}" style="padding:5px 10px; font-size:12px;" onclick="selectCustomFolder('${n.replace(/'/g, "\'")}')">📁 ${n} (${(state.customFolders[n] || []).length})</button>`).join('');
+        chips.innerHTML = names.map(n => `<button type="button" class="diff-btn ${n === state.customFolder ? 'active' : ''}" style="padding:5px 10px; font-size:12px;" onclick="selectCustomFolder('${n.replace(/'/g, "\\'")}')">📁 ${n} (${(state.customFolders[n] || []).length})</button>`).join('');
       }
       const titleEl = document.getElementById('previewFolderTitle');
       const wordsEl = document.getElementById('previewFolderWords');
@@ -1490,7 +1976,8 @@
           <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 8px; margin-bottom:5px; background:#FFFFFF; border:1.5px solid #E2ECF5; border-radius:12px; gap:6px;">
             <div style="min-width:0; flex:1;">
               <div style="font-weight:800;">${idx + 1}. ${w.word} <span style="font-weight:700; color:#4A5568;">（${w.meaning}）</span></div>
-              <div style="font-size:11px; color:var(--muted);">${w.phonetic || '無音標'} ｜ 音節：${w.syllable || '自動切分'}</div>
+              <div style="font-size:11px; color:var(--muted);">${w.phonetic || '無音標'} ｜ 音節：${w.syllable || '智慧切分'}</div>
+              ${w.tip ? `<div style="font-size:11px; color:#5F3DC4;">💡 ${escapeAttr(w.tip)}</div>` : ''}
             </div>
             <div style="display:flex; gap:4px;">
               <button type="button" class="diff-btn" style="padding:4px 8px; font-size:11px;" onclick="editCustomWordInFolder(${idx})">✏️</button>
@@ -1510,7 +1997,12 @@
       const newMeaning = prompt('修改中文解釋：', item.meaning); if (!newMeaning) return;
       const newPhonetic = prompt('修改音標：', item.phonetic || ''); if (newPhonetic === null) return;
       const newSyllable = prompt('修改音節（如 ap-ple）：', item.syllable || ''); if (newSyllable === null) return;
-      list[idx] = { word: newWord.trim(), meaning: newMeaning.trim(), phonetic: newPhonetic.trim(), syllable: newSyllable.trim() };
+      const newExample = prompt('修改簡短例句（選填）：', item.example || ''); if (newExample === null) return;
+      const newTip = prompt('修改記憶小撇步（選填）：', item.tip || ''); if (newTip === null) return;
+      list[idx] = {
+        word: newWord.trim(), meaning: newMeaning.trim(), phonetic: newPhonetic.trim(),
+        syllable: newSyllable.trim(), example: newExample.trim(), tip: newTip.trim()
+      };
       saveState(); renderCustomFolderUI();
     }
     async function deleteCustomWordInFolder(idx) {
@@ -1534,8 +2026,15 @@
     function parseCustomWordLines(rawText) {
       return String(rawText || '').split('\n').map(l => l.trim()).filter(Boolean).map(line => {
         const parts = line.includes('\t') ? line.split('\t') : line.split(/[,，]/);
-        return { word: (parts[0]||'').trim(), meaning: (parts[1]||'').trim(), phonetic: (parts[2]||'').trim(), syllable: (parts[3]||'').trim() };
-      }).filter(x => x.word && x.meaning && !(x.word.toLowerCase()==='word' && x.meaning.toLowerCase()==='meaning'));
+        return {
+          word: (parts[0] || '').trim(),
+          meaning: (parts[1] || '').trim(),
+          phonetic: (parts[2] || '').trim(),
+          syllable: (parts[3] || '').trim(),
+          example: (parts[4] || '').trim(),
+          tip: (parts[5] || '').trim()
+        };
+      }).filter(x => x.word && x.meaning && !(x.word.toLowerCase() === 'word' && x.meaning.toLowerCase() === 'meaning'));
     }
     async function importCustomWords() {
       const folderName = (document.getElementById('customFolderInput').value || '').trim() || '明天必考';
@@ -1601,14 +2100,25 @@
     function renderReview() {
       const box = document.getElementById('reviewList');
       const items = Object.values(state.srsRecords).filter(r => r.wrongCount > 0 || r.zone !== 'normal');
-      box.innerHTML = !items.length ? '<p style="color:var(--muted);">目前沒有錯題或排程複習單字！</p>' : items.map(m => `
-        <div class="rank-row"><div><strong>${m.word}</strong> (${m.meaning})</div><span class="badge badge-warn">錯 ${m.wrongCount} 次</span></div>
-      `).join('');
+      const now = Date.now();
+      box.innerHTML = !items.length ? '<p style="color:var(--muted);">目前沒有錯題或排程複習單字！</p>' : items.map(m => {
+        const zoneBadge = m.zone === 'mastered'
+          ? '<span class="badge badge-ok">精熟</span>'
+          : (m.nextReviewAt <= now ? '<span class="badge badge-warn">到期複習</span>' : `<span class="badge">錯 ${m.wrongCount} 次</span>`);
+        return `<div class="rank-row">
+          <div style="flex:1; min-width:0;">
+            <strong>${m.word}</strong> <span style="color:var(--muted); font-size:13px;">(${m.meaning})</span>
+            <div style="font-size:11px; color:var(--muted);">${splitIntoSyllables(m).join(' · ')}</div>
+          </div>
+          <button type="button" class="diff-btn" style="padding:4px 8px; font-size:12px;" onclick="speakText('${escapeAttr(m.word)}', 0.72)">🔊</button>
+          ${zoneBadge}
+        </div>`;
+      }).join('');
     }
     function startDueReview() {
       const items = Object.values(state.srsRecords).filter(r => r.wrongCount > 0 || r.zone !== 'normal');
       if (!items.length) { alert('目前沒有需要加強的單字！'); return; }
-      switchTab('quiz', document.querySelectorAll('.nav-item')[0]); buildRound(items.slice(0, 10), false, true);
+      switchTab('quiz', document.querySelectorAll('.nav-item')[0]); buildRound(items.slice(0, getTargetRoundSize()), false, true);
     }
     async function submitScoreToCloud() {
       if (!state.gasUrl) return;
